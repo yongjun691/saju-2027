@@ -159,8 +159,21 @@ function SajuAppContent() {
               <p className="text-lg font-bold text-white">만세력에서 60갑자 일주 추출 중...</p>
               <p className="text-sm text-slate-400">2027년 정미년의 화(火)·토(土) 기운과 매칭하고 있어요</p>
             </div>
-            <div className="h-40 rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 flex items-center justify-center text-xs text-slate-500">
-              광고 영역 (로딩 중 디스플레이 배너 슬롯)
+            <div className="flex flex-col items-center justify-center space-y-2 pt-2">
+              <div className="rounded-2xl overflow-hidden bg-white shadow-md">
+                <iframe
+                  src="https://ads-partners.coupang.com/widgets.html?id=1064484&template=carousel&trackingCode=AF2146858&subId=&width=320&height=150&tsource="
+                  width="320"
+                  height="150"
+                  frameBorder="0"
+                  scrolling="no"
+                  referrerPolicy="unsafe-url"
+                  title="쿠팡 파트너스 추천 상품"
+                />
+              </div>
+              <p className="text-[11px] text-slate-500 leading-snug">
+                이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+              </p>
             </div>
           </div>
         )}
@@ -345,6 +358,10 @@ function SajuAppContent() {
               <RotateCcw className="w-4 h-4" />
               다른 생년월일로 다시 보기
             </button>
+
+            <p className="text-[11px] text-center text-slate-600 pt-2">
+              이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+            </p>
           </div>
         )}
       </div>
