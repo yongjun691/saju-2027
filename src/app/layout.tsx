@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju-2027.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju-2027app.vercel.app";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -10,23 +10,13 @@ export const metadata: Metadata = {
     template: "%s | 2027 사주 수호령",
   },
   description:
-    "2027년 정미년(붉은 양의 해) 생년월일로 확인하는 나의 60갑자 일주 수호령 캐릭터 카드, 2027년 재물·연애·직장운과 1:1 사주 궁합 테스트.",
-  keywords: [
-    "2027년 신년운세",
-    "정미년 운세",
-    "60갑자 일주",
-    "사주 수호령",
-    "사주 궁합 테스트",
-    "무료 사주",
-    "일주 캐릭터",
-  ],
+    "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 대박 타임라인, 친구·연인과의 1:1 궁합까지 무료로 확인해 보세요!",
   openGraph: {
-    type: "website",
-    locale: "ko_KR",
+    title: "2027 정미년 내 사주 수호령 찾기 🔮",
+    description:
+      "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 대박 타임라인, 1:1 궁합까지 무료로 확인해 보세요!",
     url: SITE_URL,
     siteName: "2027 사주 수호령",
-    title: "2027 정미년 내 사주 수호령 찾기 🔮",
-    description: "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 대박 타이밍·궁합을 확인해 보세요!",
     images: [
       {
         url: "/og-image.png",
@@ -35,16 +25,21 @@ export const metadata: Metadata = {
         alt: "2027 정미년 내 사주 수호령 찾기",
       },
     ],
+    locale: "ko_KR",
+    type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: "2027 정미년 내 사주 수호령 찾기 🔮",
-    description: "생년월일로 뽑는 나의 2027 60갑자 수호령 카드 & 1:1 궁합",
+    description:
+      "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 신년운세를 확인해 보세요!",
     images: ["/og-image.png"],
   },
-  robots: {
-    index: true,
-    follow: true,
+  verification: {
+    google: "FQKZ_JDzbCs01aM70YsuLLOdR8Nm-sB8E4MSoRGAm40",
+    other: {
+      "naver-site-verification": "b7c98919331c5f1ab07a618d97e6c909e4b5e7d5",
+    },
   },
 };
 
@@ -55,9 +50,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className="bg-slate-950 text-slate-100 antialiased">
-        {children}
-      </body>
+      <body className="antialiased bg-slate-950 text-slate-100">{children}</body>
     </html>
   );
 }
