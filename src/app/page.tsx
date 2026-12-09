@@ -21,7 +21,7 @@ function SajuAppContent() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
   const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("1996-09-18");
+  const [birthDate, setBirthDate] = useState("const [birthDate, setBirthDate] = useState("");");
   const [activeTab, setActiveTab] = useState<Tab>("personality");
   const [copied, setCopied] = useState(false);
 
