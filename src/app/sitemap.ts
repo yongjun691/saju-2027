@@ -1,0 +1,31 @@
+import type { MetadataRoute } from "next";
+import { ILJU_DB } from "@/data/iljuData";
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju-2027.vercel.app";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+
+  const iljuPages: MetadataRoute.Sitemap = Object.keys(ILJU_DB).map((id) => ({
+    url: `${SITE_URL}/ilju/${encodeURIComponent(id)}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [
+    {
+      url: SITE_URL,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${SITE_URL}/ilju`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    ...iljuPages,
+  ];
+}
