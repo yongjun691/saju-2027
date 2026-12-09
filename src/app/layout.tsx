@@ -19,7 +19,7 @@ export const metadata: Metadata = {
     siteName: "2027 사주 수호령",
     images: [
       {
-        url: "/og-image.png",
+        url: "/og-image.jpg",
         width: 1200,
         height: 630,
         alt: "2027 정미년 내 사주 수호령 찾기",
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     title: "2027 정미년 내 사주 수호령 찾기 🔮",
     description:
       "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 신년운세를 확인해 보세요!",
-    images: ["/og-image.png"],
+    images: ["/og-image.jpg"],
   },
   verification: {
     google: "FQKZ_JDzbCs01aM70YsuLLOdR8Nm-sB8E4MSoRGAm40",
