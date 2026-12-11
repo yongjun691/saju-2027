@@ -1,14 +1,22 @@
 "use client";
 
-import React, { useState, useRef, Suspense } from "react";
+import React, { useState, useRef, useEffect, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toPng } from "html-to-image";
-import { Sparkles, Download, Share2, Heart, RotateCcw, Check, ExternalLink } from "lucide-react";
+import { Sparkles, Download, Share2, Heart, RotateCcw, Check, ExternalLink, Gift } from "lucide-react";
 import { calculateIlju, calculateCompatibility, SajuResult, CompatibilityResult } from "@/lib/saju";
 import { getIljuData } from "@/data/iljuData";
 import { IljuData } from "@/types/ilju";
 import AnimalAvatar from "@/components/AnimalAvatar";
+
+const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/bSjDJP8u";
+
+const LOADING_MESSAGES = [
+  "만세력에서 60갑자 일주 추출 중...",
+  "2027년 정미년의 화(火)·토(土) 기운과 매칭 중...",
+  "당신만의 2027 수호령 카드를 생성하고 있어요...",
+];
 
 type Step = "input" | "loading" | "result";
 type Tab = "personality" | "fortune" | "scores" | "lucky";
@@ -19,6 +27,7 @@ function SajuAppContent() {
   const inviterName = searchParams.get("name") || "친구";
 
   const [step, setStep] = useState<Step>("input");
+  const [loadingProgress, setLoadingProgress] = useState(0);
   const [name, setName] = useState("");
   const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
   const [birthDate, setBirthDate] = useState("");
@@ -30,6 +39,32 @@ function SajuAppContent() {
   const [compat, setCompat] = useState<CompatibilityResult | null>(null);
 
   const cardRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (step !== "loading") return;
+
+    setLoadingProgress(0);
+    const interval = setInterval(() => {
+      setLoadingProgress((prev) => (prev >= 100 ? 100 : prev + 2));
+    }, 100);
+
+    const timer = setTimeout(() => {
+      clearInterval(interval);
+      setStep("result");
+    }, 5000);
+
+    return () => {
+      clearInterval(interval);
+      clearTimeout(timer);
+    };
+  }, [step]);
+
+  const loadingMessage =
+    loadingProgress < 35
+      ? LOADING_MESSAGES[0]
+      : loadingProgress < 70
+      ? LOADING_MESSAGES[1]
+      : LOADING_MESSAGES[2];
 
   const handleAnalyze = (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,7 +83,6 @@ function SajuAppContent() {
     }
 
     setStep("loading");
-    setTimeout(() => setStep("result"), 2200);
   };
 
   const handleDownloadCard = async () => {
@@ -153,11 +187,17 @@ function SajuAppContent() {
         )}
 
         {step === "loading" && (
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-6">
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-5">
             <div className="text-5xl animate-bounce">🔮</div>
             <div className="space-y-2">
-              <p className="text-lg font-bold text-white">만세력에서 60갑자 일주 추출 중...</p>
-              <p className="text-sm text-slate-400">2027년 정미년의 화(火)·토(土) 기운과 매칭하고 있어요</p>
+              <p className="text-lg font-bold text-white">{loadingMessage}</p>
+              <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
+                <div
+                  className="bg-gradient-to-r from-rose-500 to-amber-400 h-full transition-all duration-100"
+                  style={{ width: `${loadingProgress}%` }}
+                />
+              </div>
+              <p className="text-xs text-slate-400">{loadingProgress}% 분석 완료</p>
             </div>
             <div className="flex flex-col items-center justify-center space-y-2 pt-2">
               <div className="rounded-2xl overflow-hidden bg-white shadow-md">
@@ -334,18 +374,40 @@ function SajuAppContent() {
                       <p className="font-bold text-white mt-0.5">{iljuData.lucky.number}</p>
                     </div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2">
+                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2.5">
                     <p className="text-xs font-bold text-amber-300">🎁 2027 추천 개운 아이템</p>
                     <p className="text-base font-bold text-white">{iljuData.lucky.item}</p>
                     <p className="text-xs text-slate-300">{iljuData.lucky.reason}</p>
-                    <a
-                      href={`https://www.coupang.com/np/search?q=${encodeURIComponent(iljuData.lucky.item)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-bold text-amber-300 underline pt-1"
-                    >
-                      개운템 구경하러 가기 <ExternalLink className="w-3 h-3" />
-                    </a>
+                    <div className="flex flex-col gap-2 pt-1">
+                      <a
+                        href={KAKAO_CURATOR_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="w-full py-2.5 px-3 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
+                      >
+                        <Gift className="w-3.5 h-3.5" />
+                        카카오톡 선물하기에서 개운 선물 보기
+                      </a>
+                      <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 space-y-1 break-all">
+                        <p>이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.</p>
+                        <a
+                          href={KAKAO_CURATOR_URL}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-amber-300 underline block"
+                        >
+                          {KAKAO_CURATOR_URL}
+                        </a>
+                      </div>
+                      <a
+                        href={`https://www.coupang.com/np/search?q=${encodeURIComponent(iljuData.lucky.item)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-amber-300 underline pt-0.5"
+                      >
+                        쿠팡에서 {iljuData.lucky.item} 검색하기 <ExternalLink className="w-3 h-3" />
+                      </a>
+                    </div>
                   </div>
                 </div>
               )}
@@ -359,8 +421,8 @@ function SajuAppContent() {
               다른 생년월일로 다시 보기
             </button>
 
-            <p className="text-[11px] text-center text-slate-600 pt-2">
-              이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+            <p className="text-[11px] text-center text-slate-600 pt-2 leading-relaxed">
+              이 포스팅은 쿠팡 파트너스 및 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.
             </p>
           </div>
         )}
