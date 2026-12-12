@@ -96,6 +96,27 @@ const ALL_TESTS = [
     title: "2027 연애운 & 이상형 촉수 테스트",
     desc: "내 이상형 촉은 어디를 향할까? 2027 연애운 점수까지",
   },
+  {
+    path: "/villain",
+    emoji: "🔥",
+    badge: "NEW",
+    title: "흑화 빌런 & 역린 판독기",
+    desc: "진짜 선 넘으면 깨어나는 내 안의 빌런과 절대 역린",
+  },
+  {
+    path: "/intuition",
+    emoji: "👁️",
+    badge: "NEW",
+    title: "신내림급 촉 vs 팔랑귀 판독기",
+    desc: "내 촉 적중률과 팔랑귀 방어력, 약점 멘트까지",
+  },
+  {
+    path: "/scent-aura",
+    emoji: "🌸",
+    badge: "NEW",
+    title: "오행 아우라 & 인생 향기 테스트",
+    desc: "내 사주 분위기와 딱 맞는 인생 향기 찾기",
+  },
 ];
 
 interface TestFooterProps {
@@ -189,7 +210,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 12종 보기
+            전체 15종 보기
           </Link>
         </div>
 
@@ -225,4 +246,4 @@ export default function TestFooter({
       </p>
     </div>
   );
-}
+}

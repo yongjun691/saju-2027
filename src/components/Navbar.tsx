@@ -17,6 +17,9 @@ const NAV_ITEMS = [
   { href: "/kkondae", label: "꼰대력" },
   { href: "/procrastination", label: "갓생·미루기" },
   { href: "/ideal-love", label: "연애운·이상형" },
+  { href: "/villain", label: "흑화 빌런" },
+  { href: "/intuition", label: "촉·팔랑귀" },
+  { href: "/scent-aura", label: "아우라 향기" },
 ];
 
 export default function Navbar() {
@@ -34,7 +37,7 @@ export default function Navbar() {
             <span>사주×심리.zip</span>
           </Link>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
-            12종 무료 테스트
+            15종 무료 테스트
           </span>
         </div>
 
@@ -63,4 +66,4 @@ export default function Navbar() {
       </div>
     </nav>
   );
-}
+}

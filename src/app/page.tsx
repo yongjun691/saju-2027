@@ -153,10 +153,43 @@ const TEST_CARDS: TestCard[] = [
     desc: "얼굴파? 대화파? 다정파? 불나방파? 내 이상형 촉수 방향과 2027 정미년 연애운 점수까지!",
     tags: ["#2027연애운", "#이상형테스트", "#솔로탈출"],
   },
+  {
+    href: "/villain",
+    category: "relation",
+    emoji: "🔥",
+    badge: "NEW",
+    badgeColor: "bg-red-500/20 text-red-300 border-red-500/30",
+    gradient: "from-red-950/60 via-slate-900 to-slate-900 border-red-500/30",
+    title: "흑화 빌런 & 역린 판독기",
+    desc: "평소엔 순해도 선 넘으면 무서운 사주? 내 흑화 빌런 유형과 절대 건드리면 안 되는 역린까지!",
+    tags: ["#흑화빌런", "#역린", "#성격테스트"],
+  },
+  {
+    href: "/intuition",
+    category: "fun",
+    emoji: "👁️",
+    badge: "NEW",
+    badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/30",
+    gradient: "from-teal-950/60 via-slate-900 to-slate-900 border-teal-500/30",
+    title: "신내림급 촉 vs 팔랑귀 판독기",
+    desc: "사람 볼 때 내 촉은 소름 돋게 맞을까, 말 몇 마디에 넘어갈까? 촉 적중률과 약점 멘트 공개!",
+    tags: ["#촉테스트", "#팔랑귀", "#직감력"],
+  },
+  {
+    href: "/scent-aura",
+    category: "saju",
+    emoji: "🌸",
+    badge: "NEW",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-slate-900 border-sky-500/30",
+    title: "오행 아우라 & 인생 향기 테스트",
+    desc: "생년월일만 넣으면 내 사주 분위기와 딱 맞는 인생 향기와 아우라 온도를 찾아드려요!",
+    tags: ["#인생향수", "#아우라", "#오행"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (12)" },
+  { id: "all", label: "전체 (15)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -194,7 +227,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 12종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 15종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>
@@ -316,4 +349,4 @@ export default function Home() {
       <HubContent />
     </Suspense>
   );
-}
+}
