@@ -5,7 +5,11 @@ import Link from "next/link";
 import { Gift, ExternalLink, ArrowRight, LayoutGrid } from "lucide-react";
 import { getKakaoGiftLinks } from "@/data/giftLinks";
 
-export const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/bSjDJP8u";
+// 공통 큐레이터 링크: 품목이 맞는 상품이 없을 때와 홈 화면에서 사용
+// (선물하기 큐레이터는 상품별 링크만 있고 '선물 모음' 링크는 없음)
+// 현재: 퍼퓸 핸드크림 9가지 향 (선물하기 상품 7793457, 후기 7천 건 이상)
+export const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/O3HJstln";
+const KAKAO_CURATOR_NAME = "퍼퓸 핸드크림";
 
 const ALL_TESTS = [
   {
@@ -110,7 +114,7 @@ export default function TestFooter({
   kakaoUrl,
 }: TestFooterProps) {
   // 결과 유형별 추천 아이템과 같은 품목의 큐레이터 상품(여러 개면 무작위 1개)
-  // 맞는 품목이 없으면 공통 큐레이터 링크 + 일반 안내 문구
+  // 맞는 품목이 없으면 공통 큐레이터 링크(인기 선물) + 그 상품명 안내
   const [randomPick] = useState(() => Math.random());
   const categoryLinks = getKakaoGiftLinks(coupangKeyword);
   const matchedLink =
@@ -120,7 +124,7 @@ export default function TestFooter({
   const giftUrl = kakaoUrl || matchedLink?.url || KAKAO_CURATOR_URL;
   const giftButtonLabel = matchedLink
     ? `카톡 선물하기에서 '${matchedLink.name}' 보기`
-    : "카카오톡 선물하기에서 인기 선물 둘러보기";
+    : `카톡 선물하기 인기 선물 '${KAKAO_CURATOR_NAME}' 보기`;
 
   const currentIdx = ALL_TESTS.findIndex((t) => t.path === currentPath);
   const startIdx = currentIdx >= 0 ? currentIdx + 1 : 0;

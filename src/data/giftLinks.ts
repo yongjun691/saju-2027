@@ -2,7 +2,7 @@
 // 품목마다 같은 종류의 카카오톡 선물하기 상품 큐레이터 링크를 연결합니다.
 // 위에서부터 순서대로 검사해 가장 먼저 키워드가 맞는 품목으로 분류됩니다.
 // kakaoLinks가 비어 있는 품목(또는 어디에도 해당하지 않는 아이템)은
-// TestFooter에서 공통 큐레이터 링크와 일반 안내 문구("인기 선물 둘러보기")를 사용합니다.
+// TestFooter에서 공통 큐레이터 링크(인기 선물)와 그 상품명을 안내합니다.
 
 export interface GiftLink {
   productId: string; // 선물하기 상품번호 (gift.kakao.com/product/번호)
