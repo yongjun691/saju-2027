@@ -16,6 +16,7 @@ import {
 import { calculateIlju, SajuResult } from "@/lib/saju";
 import AdLoading from "@/components/AdLoading";
 import TestFooter from "@/components/TestFooter";
+import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type HelperTypeKey = "mentor" | "cheer" | "catalyst" | "mirror";
@@ -359,11 +360,9 @@ export default function HelperTestPage() {
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-300">생년월일 (2027 인복 오행 추출)</label>
-              <input
-                type="date"
-                required
+              <BirthDateInput
                 value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
+                onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
               />
             </div>

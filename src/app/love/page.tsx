@@ -6,6 +6,7 @@ import { Heart, Sparkles, Download, Share2, RotateCcw, Check, Flame, ShieldAlert
 import { calculateIlju, SajuResult } from "@/lib/saju";
 import AdLoading from "@/components/AdLoading";
 import TestFooter from "@/components/TestFooter";
+import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type LovePatternKey = "allin" | "overthink" | "avoidant" | "fixer";
@@ -330,11 +331,9 @@ export default function LoveTestPage() {
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-300">생년월일 (사주 연애 DNA 추출)</label>
-              <input
-                type="date"
-                required
+              <BirthDateInput
                 value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
+                onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-pink-500"
               />
             </div>

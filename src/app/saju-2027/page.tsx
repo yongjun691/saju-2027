@@ -11,6 +11,7 @@ import { IljuData } from "@/types/ilju";
 import AnimalAvatar from "@/components/AnimalAvatar";
 import AdLoading from "@/components/AdLoading";
 import TestFooter from "@/components/TestFooter";
+import BirthDateInput from "@/components/BirthDateInput";
 
 const LOADING_MESSAGES = [
   "만세력에서 60갑자 일주 추출 중...",
@@ -141,11 +142,9 @@ function Saju2027Content() {
 
             <div className="space-y-2">
               <label className="text-sm font-medium text-slate-300">생년월일</label>
-              <input
-                type="date"
-                required
+              <BirthDateInput
                 value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
+                onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
               />
               <p className="text-xs text-slate-500">
