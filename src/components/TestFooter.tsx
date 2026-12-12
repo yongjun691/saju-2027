@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { Gift, ExternalLink, ArrowRight, LayoutGrid } from "lucide-react";
+import { getKakaoGiftLinks } from "@/data/giftLinks";
 
 export const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/bSjDJP8u";
 
@@ -97,6 +99,7 @@ interface TestFooterProps {
   giftTitle?: string;
   giftReason?: string;
   coupangKeyword?: string;
+  kakaoUrl?: string;
 }
 
 export default function TestFooter({
@@ -104,7 +107,21 @@ export default function TestFooter({
   giftTitle = "이 유형에게 딱 맞는 행운 선물",
   giftReason = "기운을 보완해 주는 작은 선물로 일상의 흐름을 바꿔보세요.",
   coupangKeyword,
+  kakaoUrl,
 }: TestFooterProps) {
+  // 결과 유형별 추천 아이템과 같은 품목의 큐레이터 상품(여러 개면 무작위 1개)
+  // 맞는 품목이 없으면 공통 큐레이터 링크 + 일반 안내 문구
+  const [randomPick] = useState(() => Math.random());
+  const categoryLinks = getKakaoGiftLinks(coupangKeyword);
+  const matchedLink =
+    categoryLinks.length > 0
+      ? categoryLinks[Math.floor(randomPick * categoryLinks.length)]
+      : undefined;
+  const giftUrl = kakaoUrl || matchedLink?.url || KAKAO_CURATOR_URL;
+  const giftButtonLabel = matchedLink
+    ? `카톡 선물하기에서 '${matchedLink.name}' 보기`
+    : "카카오톡 선물하기에서 인기 선물 둘러보기";
+
   const currentIdx = ALL_TESTS.findIndex((t) => t.path === currentPath);
   const startIdx = currentIdx >= 0 ? currentIdx + 1 : 0;
 
@@ -123,24 +140,24 @@ export default function TestFooter({
 
         <div className="flex flex-col gap-2 pt-1">
           <a
-            href={KAKAO_CURATOR_URL}
+            href={giftUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="w-full py-3 px-4 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
           >
-            <Gift className="w-4 h-4" />
-            카카오톡 선물하기에서 추천 선물 보기
+            <Gift className="w-4 h-4 shrink-0" />
+            <span className="truncate">{giftButtonLabel}</span>
           </a>
 
           <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 space-y-1 break-all">
             <p>이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.</p>
             <a
-              href={KAKAO_CURATOR_URL}
+              href={giftUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="text-amber-300 underline block"
             >
-              {KAKAO_CURATOR_URL}
+              {giftUrl}
             </a>
           </div>
 
