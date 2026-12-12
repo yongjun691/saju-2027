@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Navbar from "@/components/Navbar";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju-2027app.vercel.app";
@@ -6,23 +7,23 @@ const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju-2027app.verce
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "2027 정미년 내 사주 수호령 찾기 | 60갑자 신년운세 & 궁합",
-    template: "%s | 2027 사주 수호령",
+    default: "사주×심리.zip | 2027 사주 수호령 · 무료 사주 심리테스트 모음",
+    template: "%s | 사주×심리.zip",
   },
   description:
-    "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 대박 타임라인, 친구·연인과의 1:1 궁합까지 무료로 확인해 보세요!",
+    "2027 정미년 사주 수호령부터 본캐 vs 부캐, 연애 흑역사, 직장인 부자 DNA까지! 가입 없이 1분 만에 확인하는 무료 사주·심리테스트 모음집.",
   openGraph: {
-    title: "2027 정미년 내 사주 수호령 찾기 🔮",
+    title: "사주×심리.zip | 무료 사주·심리테스트 모음 🔮",
     description:
-      "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 대박 타임라인, 1:1 궁합까지 무료로 확인해 보세요!",
+      "2027 사주 수호령, 본캐·부캐, 연애 흑역사, 부자 DNA 테스트와 1:1 궁합까지 무료로 확인해 보세요!",
     url: SITE_URL,
-    siteName: "2027 사주 수호령",
+    siteName: "사주×심리.zip",
     images: [
       {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "2027 정미년 내 사주 수호령 찾기",
+        alt: "사주×심리.zip 무료 사주·심리테스트 모음",
       },
     ],
     locale: "ko_KR",
@@ -30,9 +31,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "2027 정미년 내 사주 수호령 찾기 🔮",
+    title: "사주×심리.zip | 무료 사주·심리테스트 모음 🔮",
     description:
-      "붉은 양의 해, 내 사주를 지키는 캐릭터 카드와 2027년 신년운세를 확인해 보세요!",
+      "2027 사주 수호령부터 본캐·부캐, 연애, 부자 DNA까지 1분 만에 확인하는 무료 사주 심리테스트!",
     images: ["/og-image.jpg"],
   },
   verification: {
@@ -50,7 +51,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <body className="antialiased bg-slate-950 text-slate-100">{children}</body>
+      <body className="antialiased bg-slate-950 text-slate-100">
+        <Navbar />
+        {children}
+      </body>
     </html>
   );
 }

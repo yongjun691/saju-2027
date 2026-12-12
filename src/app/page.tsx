@@ -1,431 +1,299 @@
 "use client";
 
-import React, { useState, useRef, useEffect, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
-import { toPng } from "html-to-image";
-import { Sparkles, Download, Share2, Heart, RotateCcw, Check, ExternalLink, Gift } from "lucide-react";
-import { calculateIlju, calculateCompatibility, SajuResult, CompatibilityResult } from "@/lib/saju";
-import { getIljuData } from "@/data/iljuData";
-import { IljuData } from "@/types/ilju";
-import AnimalAvatar from "@/components/AnimalAvatar";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Sparkles, ArrowRight, BookOpen, Gift } from "lucide-react";
+import { KAKAO_CURATOR_URL } from "@/components/TestFooter";
 
-const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/bSjDJP8u";
+type Category = "all" | "saju" | "relation" | "fun";
 
-const LOADING_MESSAGES = [
-  "만세력에서 60갑자 일주 추출 중...",
-  "2027년 정미년의 화(火)·토(土) 기운과 매칭 중...",
-  "당신만의 2027 수호령 카드를 생성하고 있어요...",
+interface TestCard {
+  href: string;
+  category: Exclude<Category, "all">;
+  emoji: string;
+  badge: string;
+  badgeColor: string;
+  gradient: string;
+  title: string;
+  desc: string;
+  tags: string[];
+}
+
+const TEST_CARDS: TestCard[] = [
+  {
+    href: "/saju-2027",
+    category: "saju",
+    emoji: "🐑",
+    badge: "인기 1위",
+    badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+    gradient: "from-rose-950/70 via-slate-900 to-slate-900 border-rose-500/30",
+    title: "2027 정미년 사주 수호령 & 궁합",
+    desc: "내 60갑자 수호령 카드와 2027 재물·연애·직장운 점수, 친구·연인과 1:1 궁합까지 확인!",
+    tags: ["#2027운세", "#60갑자", "#1대1궁합"],
+  },
+  {
+    href: "/cutoff",
+    category: "relation",
+    emoji: "✂️",
+    badge: "바이럴 HOT",
+    badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+    gradient: "from-rose-950/60 via-slate-900 to-slate-900 border-rose-500/30",
+    title: "내 손절 버튼 & 차단 속도 테스트",
+    desc: "겉으론 웃고 있지만 속으로 이미 손절한 순간은? 내 참을성 한계와 발작 버튼 분석!",
+    tags: ["#손절버튼", "#인간관계", "#팩폭주의"],
+  },
+  {
+    href: "/flirting",
+    category: "relation",
+    emoji: "💘",
+    badge: "공유 1위",
+    badgeColor: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30",
+    gradient: "from-fuchsia-950/60 via-slate-900 to-slate-900 border-fuchsia-500/30",
+    title: "내 도화살 & 플러팅 능력치 테스트",
+    desc: "나도 모르게 사람 홀리는 무의식 유죄 플러팅 기술과 타고난 도화살 수치는 몇 %?",
+    tags: ["#도화살", "#무의식플러팅", "#유죄인간"],
+  },
+  {
+    href: "/pastlife",
+    category: "fun",
+    emoji: "📜",
+    badge: "재미 HOT",
+    badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+    gradient: "from-amber-950/55 via-slate-900 to-slate-900 border-amber-500/30",
+    title: "내 전생 직업 & 현생 치트키",
+    desc: "전생에 천재 거상? 비밀 암행어사? 전생에서 물려받은 숨은 재능과 현생 대박 치트키!",
+    tags: ["#전생직업", "#현생치트키", "#사주카르마"],
+  },
+  {
+    href: "/persona",
+    category: "saju",
+    emoji: "🎭",
+    badge: "추천",
+    badgeColor: "bg-violet-500/20 text-violet-300 border-violet-500/30",
+    gradient: "from-violet-950/60 via-slate-900 to-slate-900 border-violet-500/30",
+    title: "사주 × 본캐 vs 부캐 테스트",
+    desc: "타고난 사주 기질(본캐)과 사회생활 가면(부캐)의 일치율은 몇 %? 번아웃 위험도까지 분석!",
+    tags: ["#본캐부캐", "#가면일치율", "#번아웃"],
+  },
+  {
+    href: "/impression",
+    category: "relation",
+    emoji: "👀",
+    badge: "NEW",
+    badgeColor: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
+    gradient: "from-indigo-950/60 via-slate-900 to-slate-900 border-indigo-500/30",
+    title: "첫인상 vs 친해진 후 반전 테스트",
+    desc: "남들이 보는 내 첫인상과 친해진 후 찐모습의 반전 갭! 초면에 자주 듣는 오해까지 팩폭!",
+    tags: ["#첫인상", "#반전매력", "#겉바속촉"],
+  },
+  {
+    href: "/helper",
+    category: "saju",
+    emoji: "🧭",
+    badge: "NEW",
+    badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    gradient: "from-emerald-950/60 via-slate-900 to-slate-900 border-emerald-500/30",
+    title: "2027 귀인 & 악연 판독기",
+    desc: "2027년 내 운을 뚫어줄 귀인의 특징과 절대 피해야 할 에너지 뱀파이어 유형 감별!",
+    tags: ["#2027귀인", "#악연필터", "#인복사주"],
+  },
+  {
+    href: "/love",
+    category: "relation",
+    emoji: "💔",
+    badge: "추천",
+    badgeColor: "bg-pink-500/20 text-pink-300 border-pink-500/30",
+    gradient: "from-pink-950/60 via-slate-900 to-slate-900 border-pink-500/30",
+    title: "사주 × 연애 흑역사 테스트",
+    desc: "왜 매번 비슷한 사람한테 끌리고 똑같이 싸울까? 내 사주 속 연애 패망 패턴과 찰떡 연인!",
+    tags: ["#연애흑역사", "#금사빠진단", "#찰떡궁합"],
+  },
+  {
+    href: "/money",
+    category: "saju",
+    emoji: "💰",
+    badge: "추천",
+    badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+    gradient: "from-amber-950/50 via-slate-900 to-slate-900 border-amber-500/30",
+    title: "직장인 생존 & 부자 DNA 테스트",
+    desc: "월급 모으기형 vs 투자·사업가형? 내 사주 재물 그릇과 2027년 돈 새는 구멍 막는 법!",
+    tags: ["#부자DNA", "#재물그릇", "#직장인생존"],
+  },
+  {
+    href: "/kkondae",
+    category: "fun",
+    emoji: "☕",
+    badge: "NEW",
+    badgeColor: "bg-orange-500/20 text-orange-300 border-orange-500/30",
+    gradient: "from-orange-950/55 via-slate-900 to-slate-900 border-orange-500/30",
+    title: "숨겨진 꼰대력 & 정신연령 테스트",
+    desc: "나는 진짜 쿨한 MZ일까, 겉만 MZ인 유교보이일까? 내 진짜 정신연령과 발작 포인트!",
+    tags: ["#숨은꼰대력", "#정신연령", "#겉MZ속유교"],
+  },
+  {
+    href: "/procrastination",
+    category: "fun",
+    emoji: "⏰",
+    badge: "NEW",
+    badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
+    gradient: "from-cyan-950/55 via-slate-900 to-slate-900 border-cyan-500/30",
+    title: "갓생력 vs 미루기 DNA 테스트",
+    desc: "작심삼일 확률 몇 %? 내가 자꾸 일을 미루는 진짜 심리적 이유와 나만의 갓생 치트키!",
+    tags: ["#갓생력", "#미루기DNA", "#벼락치기"],
+  },
 ];
 
-type Step = "input" | "loading" | "result";
-type Tab = "personality" | "fortune" | "scores" | "lucky";
+const CATEGORIES: { id: Category; label: string }[] = [
+  { id: "all", label: "전체 (11)" },
+  { id: "saju", label: "🔮 사주·운세" },
+  { id: "relation", label: "💘 연애·관계" },
+  { id: "fun", label: "🤣 밈·팩폭" },
+];
 
-function SajuAppContent() {
+function HubContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const inviterIlju = searchParams.get("from");
-  const inviterName = searchParams.get("name") || "친구";
-
-  const [step, setStep] = useState<Step>("input");
-  const [loadingProgress, setLoadingProgress] = useState(0);
-  const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
-  const [activeTab, setActiveTab] = useState<Tab>("personality");
-  const [copied, setCopied] = useState(false);
-
-  const [saju, setSaju] = useState<SajuResult | null>(null);
-  const [iljuData, setIljuData] = useState<IljuData | null>(null);
-  const [compat, setCompat] = useState<CompatibilityResult | null>(null);
-
-  const cardRef = useRef<HTMLDivElement>(null);
+  const [activeCategory, setActiveCategory] = useState<Category>("all");
 
   useEffect(() => {
-    if (step !== "loading") return;
-
-    setLoadingProgress(0);
-    const interval = setInterval(() => {
-      setLoadingProgress((prev) => (prev >= 100 ? 100 : prev + 2));
-    }, 100);
-
-    const timer = setTimeout(() => {
-      clearInterval(interval);
-      setStep("result");
-    }, 5000);
-
-    return () => {
-      clearInterval(interval);
-      clearTimeout(timer);
-    };
-  }, [step]);
-
-  const loadingMessage =
-    loadingProgress < 35
-      ? LOADING_MESSAGES[0]
-      : loadingProgress < 70
-      ? LOADING_MESSAGES[1]
-      : LOADING_MESSAGES[2];
-
-  const handleAnalyze = (e: React.FormEvent) => {
-    e.preventDefault();
-    const [y, m, d] = birthDate.split("-").map(Number);
-    if (!y || !m || !d) return alert("생년월일을 정확히 입력해 주세요.");
-
-    const result = calculateIlju(y, m, d, calendarType);
-    if (!result) return alert("유효하지 않은 날짜입니다.");
-
-    const data = getIljuData(result.ilju, result.element);
-    setSaju(result);
-    setIljuData(data);
-
     if (inviterIlju) {
-      setCompat(calculateCompatibility(inviterIlju, result.ilju));
+      router.replace(`/saju-2027?${searchParams.toString()}`);
     }
+  }, [inviterIlju, router, searchParams]);
 
-    setStep("loading");
-  };
+  if (inviterIlju) {
+    return (
+      <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4">
+        <p className="text-sm text-slate-400">궁합 화면으로 이동 중...</p>
+      </main>
+    );
+  }
 
-  const handleDownloadCard = async () => {
-    if (!cardRef.current) return;
-    try {
-      const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 });
-      const link = document.createElement("a");
-      link.download = `2027-수호령-${iljuData?.id || "saju"}.png`;
-      link.href = dataUrl;
-      link.click();
-    } catch {
-      alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
-    }
-  };
-
-  const handleCopyInviteLink = () => {
-    if (!saju) return;
-    const url = new URL(window.location.href);
-    url.searchParams.set("from", saju.ilju);
-    url.searchParams.set("name", name.trim() || "나");
-    navigator.clipboard.writeText(url.toString());
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
-  };
+  const filteredCards =
+    activeCategory === "all"
+      ? TEST_CARDS
+      : TEST_CARDS.filter((card) => card.category === activeCategory);
 
   return (
     <main className="min-h-screen bg-slate-950 text-slate-100 flex justify-center px-4 py-8">
       <div className="w-full max-w-md space-y-6">
-        <header className="text-center space-y-2">
+        {/* 히어로 배너 */}
+        <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            2027 정미년(丁未年) 붉은 양의 해
+            가입 없이 1분 컷 · 11종 무료 사주×심리테스트
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            내 2027 사주 수호령 찾기
+          <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
+            사주×심리<span className="text-rose-400">.zip</span>
           </h1>
-          {inviterIlju && step === "input" && (
-            <p className="text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl py-2 px-3">
-              💌 <strong>{inviterName}</strong>님({inviterIlju} 일주)이 궁합을 요청했어요!
-            </p>
-          )}
+          <p className="text-sm text-slate-400 leading-relaxed">
+            타고난 만세력 사주 기질과 지금 내 심리 상태를 결합해
+            <br />
+            소름 돋는 본캐·연애·재물·전생 유형을 풀어드립니다.
+          </p>
         </header>
 
-        {step === "input" && (
-          <form onSubmit={handleAnalyze} className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl">
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">이름 또는 닉네임</label>
-              <input
-                type="text"
-                placeholder="예: 홍길동 (미입력 시 '당신')"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">양력 / 음력</label>
-              <div className="grid grid-cols-2 gap-2">
-                {(["solar", "lunar"] as const).map((type) => (
-                  <button
-                    key={type}
-                    type="button"
-                    onClick={() => setCalendarType(type)}
-                    className={`py-2.5 rounded-xl text-sm font-semibold border transition ${
-                      calendarType === type
-                        ? "bg-rose-600 border-rose-500 text-white"
-                        : "bg-slate-950 border-slate-800 text-slate-400"
-                    }`}
-                  >
-                    {type === "solar" ? "양력" : "음력"}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">생년월일</label>
-              <input
-                type="date"
-                required
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
-              />
-              <p className="text-xs text-slate-500">* 태어난 시간을 몰라도 60갑자 일주 수호령은 정확히 나옵니다.</p>
-            </div>
-
+        {/* 카테고리 필터 탭 */}
+        <div className="grid grid-cols-4 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+          {CATEGORIES.map((cat) => (
             <button
-              type="submit"
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:opacity-95 text-white font-bold text-base shadow-lg shadow-rose-900/30 transition cursor-pointer"
+              key={cat.id}
+              onClick={() => setActiveCategory(cat.id)}
+              className={`py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+                activeCategory === cat.id
+                  ? "bg-rose-600 text-white shadow"
+                  : "text-slate-400 hover:text-white"
+              }`}
             >
-              {inviterIlju ? `${inviterName}님과 2027 궁합 확인하기` : "내 2027 수호령 소환하기"}
+              {cat.label}
             </button>
+          ))}
+        </div>
 
-            <div className="text-center pt-1">
-              <Link href="/ilju" className="text-xs text-slate-400 hover:text-rose-300 underline">
-                60갑자 수호령 도감 전체 구경하기 →
-              </Link>
-            </div>
-          </form>
-        )}
-
-        {step === "loading" && (
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-8 text-center space-y-5">
-            <div className="text-5xl animate-bounce">🔮</div>
-            <div className="space-y-2">
-              <p className="text-lg font-bold text-white">{loadingMessage}</p>
-              <div className="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                <div
-                  className="bg-gradient-to-r from-rose-500 to-amber-400 h-full transition-all duration-100"
-                  style={{ width: `${loadingProgress}%` }}
-                />
-              </div>
-              <p className="text-xs text-slate-400">{loadingProgress}% 분석 완료</p>
-            </div>
-            <div className="flex flex-col items-center justify-center space-y-2 pt-2">
-              <div className="rounded-2xl overflow-hidden bg-white shadow-md">
-                <iframe
-                  src="https://ads-partners.coupang.com/widgets.html?id=1064484&template=carousel&trackingCode=AF2146858&subId=&width=320&height=150&tsource="
-                  width="320"
-                  height="150"
-                  frameBorder="0"
-                  scrolling="no"
-                  referrerPolicy="unsafe-url"
-                  title="쿠팡 파트너스 추천 상품"
-                />
-              </div>
-              <p className="text-[11px] text-slate-500 leading-snug">
-                이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {step === "result" && saju && iljuData && (
-          <div className="space-y-6">
-            {compat && inviterIlju && (
-              <section className="bg-gradient-to-br from-rose-950 to-slate-900 border border-rose-500/40 rounded-3xl p-5 space-y-3">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-rose-300 flex items-center gap-1">
-                    <Heart className="w-4 h-4 fill-rose-400 text-rose-400" />
-                    {inviterName}({inviterIlju}) × {name || "나"}({saju.ilju})
-                  </span>
-                  <span className="text-2xl font-black text-amber-300">{compat.score}점</span>
-                </div>
-                <h2 className="text-lg font-bold text-white">{compat.title}</h2>
-                <div className="flex flex-wrap gap-1.5">
-                  {compat.tags.map((tag) => (
-                    <span key={tag} className="text-xs px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-200">
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-sm text-slate-300 leading-relaxed">{compat.summary}</p>
-              </section>
-            )}
-
-            <div
-              ref={cardRef}
-              style={{
-                background: `linear-gradient(160deg, ${iljuData.colorTheme} 0%, #0f172a 75%)`,
-              }}
-              className="rounded-3xl p-6 border border-white/15 shadow-2xl space-y-5 text-center relative overflow-hidden"
+        {/* 테스트 카드 목록 */}
+        <section className="space-y-3.5">
+          {filteredCards.map((card) => (
+            <Link
+              key={card.href}
+              href={card.href}
+              className={`block p-5 rounded-3xl bg-gradient-to-br ${card.gradient} border hover:scale-[1.01] transition shadow-lg group`}
             >
-              <div className="flex justify-between items-center text-xs text-white/70">
-                <span>2027 정미년 수호령</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-white/15 font-semibold text-white">
-                  {iljuData.id}({iljuData.hanja}) · {iljuData.element}
-                </span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-2.5">
+                  <span className="text-3xl">{card.emoji}</span>
+                  <div>
+                    <span
+                      className={`inline-block text-[10px] px-2 py-0.5 rounded-full border font-bold mb-1 ${card.badgeColor}`}
+                    >
+                      {card.badge}
+                    </span>
+                    <h2 className="text-base font-extrabold text-white group-hover:text-rose-200 transition">
+                      {card.title}
+                    </h2>
+                  </div>
+                </div>
+                <ArrowRight className="w-5 h-5 text-slate-500 group-hover:text-white shrink-0 mt-1 transition" />
               </div>
 
-              <div className="py-4 flex justify-center">
-                <AnimalAvatar jiji={saju.jiji} size="lg" />
-              </div>
+              <p className="text-xs text-slate-300 leading-relaxed mt-3">{card.desc}</p>
 
-              <div className="space-y-1.5">
-                <p className="text-xs text-amber-300 font-semibold">{name || "당신"}님의 수호령</p>
-                <h2 className="text-2xl font-extrabold text-white">{iljuData.characterTitle}</h2>
-                <p className="text-sm text-white/85 pt-1">&ldquo;{iljuData.oneLiner2027}&rdquo;</p>
-              </div>
-
-              <div className="flex justify-center flex-wrap gap-1.5">
-                {iljuData.hashtags.map((tag) => (
-                  <span key={tag} className="text-xs px-2.5 py-1 rounded-full bg-black/30 text-white/90">
+              <div className="flex flex-wrap gap-1.5 mt-3.5">
+                {card.tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-950/70 text-slate-400"
+                  >
                     {tag}
                   </span>
                 ))}
               </div>
+            </Link>
+          ))}
+        </section>
 
-              <div className="grid grid-cols-3 gap-2 pt-2 border-t border-white/10">
-                <div>
-                  <p className="text-[11px] text-white/60">2027 재물운</p>
-                  <p className="text-lg font-black text-amber-300">{iljuData.scores.wealth}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-white/60">2027 연애운</p>
-                  <p className="text-lg font-black text-rose-300">{iljuData.scores.love}</p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-white/60">2027 직장·성취</p>
-                  <p className="text-lg font-black text-emerald-300">{iljuData.scores.career}</p>
-                </div>
-              </div>
+        {/* 60갑자 도감 바로가기 */}
+        <Link
+          href="/ilju"
+          className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-amber-300">
+              <BookOpen className="w-5 h-5" />
             </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <button
-                onClick={handleDownloadCard}
-                className="flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition cursor-pointer"
-              >
-                <Download className="w-4 h-4" />
-                카드 저장하기
-              </button>
-              <button
-                onClick={handleCopyInviteLink}
-                className="flex items-center justify-center gap-2 py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition cursor-pointer"
-              >
-                {copied ? <Check className="w-4 h-4" /> : <Share2 className="w-4 h-4" />}
-                {copied ? "궁합 링크 복사됨!" : "궁합 링크 공유"}
-              </button>
+            <div>
+              <p className="text-sm font-bold text-white">60갑자 사주 수호령 도감</p>
+              <p className="text-xs text-slate-400">모든 일주 캐릭터와 기질 한눈에 구경하기</p>
             </div>
-
-            <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
-              <div className="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-2xl text-xs font-semibold">
-                {[
-                  { id: "personality", label: "기질" },
-                  { id: "fortune", label: "2027 총운" },
-                  { id: "scores", label: "찰떡궁합" },
-                  { id: "lucky", label: "개운템" },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setActiveTab(t.id as Tab)}
-                    className={`py-2 rounded-xl transition cursor-pointer ${
-                      activeTab === t.id ? "bg-slate-800 text-white" : "text-slate-500"
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-
-              {activeTab === "personality" && (
-                <div className="space-y-3 text-sm leading-relaxed text-slate-300">
-                  <p>{iljuData.personality.summary}</p>
-                  <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800">
-                    <p className="text-xs font-bold text-rose-400 mb-1">💡 남들이 모르는 반전 주의점</p>
-                    <p>{iljuData.personality.hiddenSide}</p>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "fortune" && (
-                <div className="space-y-3 text-sm leading-relaxed text-slate-300">
-                  <p>{iljuData.fortune2027.overview}</p>
-                  <div className="p-3.5 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">
-                    <p className="text-amber-300 font-medium">{iljuData.fortune2027.firstHalf}</p>
-                    <p className="text-emerald-300 font-medium">{iljuData.fortune2027.secondHalf}</p>
-                  </div>
-                </div>
-              )}
-
-              {activeTab === "scores" && (
-                <div className="space-y-3 text-sm text-slate-300">
-                  <div className="p-3.5 rounded-2xl bg-emerald-950/40 border border-emerald-800/40">
-                    <p className="text-xs font-bold text-emerald-300 mb-1">💚 2027년 대박 귀인 일주</p>
-                    <p className="font-bold text-white">{iljuData.bestMatches.join(", ")} 일주</p>
-                  </div>
-                  <div className="p-3.5 rounded-2xl bg-rose-950/40 border border-rose-800/40">
-                    <p className="text-xs font-bold text-rose-300 mb-1">🔥 티격태격 자극제 일주</p>
-                    <p className="font-bold text-white">{iljuData.worstMatch} 일주</p>
-                  </div>
-                  <p className="text-xs text-slate-400">
-                    위 &lsquo;궁합 링크 공유&rsquo; 버튼을 눌러 친구나 연인에게 보내면 실제 궁합 점수가 바로 계산됩니다!
-                  </p>
-                </div>
-              )}
-
-              {activeTab === "lucky" && (
-                <div className="space-y-3 text-sm text-slate-300">
-                  <div className="grid grid-cols-2 gap-2">
-                    <div className="p-3 rounded-2xl bg-slate-950 text-center">
-                      <p className="text-xs text-slate-500">행운의 색</p>
-                      <p className="font-bold text-white mt-0.5">{iljuData.lucky.color}</p>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-slate-950 text-center">
-                      <p className="text-xs text-slate-500">행운의 숫자</p>
-                      <p className="font-bold text-white mt-0.5">{iljuData.lucky.number}</p>
-                    </div>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/30 space-y-2.5">
-                    <p className="text-xs font-bold text-amber-300">🎁 2027 추천 개운 아이템</p>
-                    <p className="text-base font-bold text-white">{iljuData.lucky.item}</p>
-                    <p className="text-xs text-slate-300">{iljuData.lucky.reason}</p>
-                    <div className="flex flex-col gap-2 pt-1">
-                      <a
-                        href={KAKAO_CURATOR_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="w-full py-2.5 px-3 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
-                      >
-                        <Gift className="w-3.5 h-3.5" />
-                        카카오톡 선물하기에서 개운 선물 보기
-                      </a>
-                      <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 space-y-1 break-all">
-                        <p>이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.</p>
-                        <a
-                          href={KAKAO_CURATOR_URL}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-amber-300 underline block"
-                        >
-                          {KAKAO_CURATOR_URL}
-                        </a>
-                      </div>
-                      <a
-                        href={`https://www.coupang.com/np/search?q=${encodeURIComponent(iljuData.lucky.item)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-amber-300 underline pt-0.5"
-                      >
-                        쿠팡에서 {iljuData.lucky.item} 검색하기 <ExternalLink className="w-3 h-3" />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </section>
-
-            <button
-              onClick={() => setStep("input")}
-              className="w-full py-3 rounded-2xl border border-slate-800 text-slate-400 hover:text-white text-sm flex items-center justify-center gap-1.5 cursor-pointer"
-            >
-              <RotateCcw className="w-4 h-4" />
-              다른 생년월일로 다시 보기
-            </button>
-
-            <p className="text-[11px] text-center text-slate-600 pt-2 leading-relaxed">
-              이 포스팅은 쿠팡 파트너스 및 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.
-            </p>
           </div>
-        )}
+          <ArrowRight className="w-4 h-4 text-slate-500" />
+        </Link>
+
+        {/* 카톡 선물하기 큐레이터 영역 */}
+        <section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
+          <a
+            href={KAKAO_CURATOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-2.5 px-3 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
+          >
+            <Gift className="w-4 h-4" />
+            오늘의 개운 &amp; 행운 선물 구경하기
+          </a>
+          <p className="text-[11px] text-slate-500 text-center leading-relaxed break-all">
+            이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.
+            <br />
+            <a
+              href={KAKAO_CURATOR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-300/80 underline"
+            >
+              {KAKAO_CURATOR_URL}
+            </a>
+          </p>
+        </section>
       </div>
     </main>
   );
@@ -434,7 +302,7 @@ function SajuAppContent() {
 export default function Home() {
   return (
     <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
-      <SajuAppContent />
+      <HubContent />
     </Suspense>
   );
 }

@@ -1,0 +1,200 @@
+"use client";
+
+import Link from "next/link";
+import { Gift, ExternalLink, ArrowRight, LayoutGrid } from "lucide-react";
+
+export const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/bSjDJP8u";
+
+const ALL_TESTS = [
+  {
+    path: "/saju-2027",
+    emoji: "🐑",
+    badge: "인기 1위",
+    title: "2027 사주 수호령 & 궁합",
+    desc: "60갑자 수호령 카드와 재물·연애·직장운 점수 확인",
+  },
+  {
+    path: "/cutoff",
+    emoji: "✂️",
+    badge: "HOT",
+    title: "내 손절 버튼 & 차단 속도 테스트",
+    desc: "겉으론 웃고 있지만 속으로 이미 손절한 순간은?",
+  },
+  {
+    path: "/flirting",
+    emoji: "💘",
+    badge: "HOT",
+    title: "도화살 & 무의식 플러팅 테스트",
+    desc: "나도 모르게 사람 홀리는 유죄 플러팅 기술 분석",
+  },
+  {
+    path: "/pastlife",
+    emoji: "📜",
+    badge: "인기",
+    title: "내 전생 직업 & 현생 치트키",
+    desc: "전생에 대체 뭘 했길래 현생에서 이러고 살까?",
+  },
+  {
+    path: "/persona",
+    emoji: "🎭",
+    badge: "추천",
+    title: "사주 × 본캐 vs 부캐 테스트",
+    desc: "타고난 사주 기질과 사회생활 가면의 일치율은?",
+  },
+  {
+    path: "/impression",
+    emoji: "👀",
+    badge: "NEW",
+    title: "첫인상 vs 친해진 후 반전 테스트",
+    desc: "남들이 보는 첫인상과 친해진 후 찐모습의 반전 갭",
+  },
+  {
+    path: "/helper",
+    emoji: "🧭",
+    badge: "NEW",
+    title: "2027 귀인 & 악연 판독기",
+    desc: "내 운을 뚫어줄 2027년 귀인과 에너지 뱀파이어 감별",
+  },
+  {
+    path: "/love",
+    emoji: "💔",
+    badge: "추천",
+    title: "사주 × 연애 흑역사 테스트",
+    desc: "매번 비슷한 연애 패턴을 반복하는 진짜 이유",
+  },
+  {
+    path: "/money",
+    emoji: "💰",
+    badge: "추천",
+    title: "직장인 생존 & 부자 DNA 테스트",
+    desc: "월급쟁이형일까, 사업가형일까? 재물 그릇 분석",
+  },
+  {
+    path: "/kkondae",
+    emoji: "☕",
+    badge: "NEW",
+    title: "숨겨진 꼰대력 & 정신연령 테스트",
+    desc: "나는 진짜 쿨한 MZ일까, 겉MZ 속유교보이일까?",
+  },
+  {
+    path: "/procrastination",
+    emoji: "⏰",
+    badge: "NEW",
+    title: "갓생력 vs 미루기 DNA 테스트",
+    desc: "작심삼일 확률과 나한테만 통하는 갓생 치트키",
+  },
+];
+
+interface TestFooterProps {
+  currentPath: string;
+  giftTitle?: string;
+  giftReason?: string;
+  coupangKeyword?: string;
+}
+
+export default function TestFooter({
+  currentPath,
+  giftTitle = "이 유형에게 딱 맞는 행운 선물",
+  giftReason = "기운을 보완해 주는 작은 선물로 일상의 흐름을 바꿔보세요.",
+  coupangKeyword,
+}: TestFooterProps) {
+  const currentIdx = ALL_TESTS.findIndex((t) => t.path === currentPath);
+  const startIdx = currentIdx >= 0 ? currentIdx + 1 : 0;
+
+  const recommendedTests = Array.from({ length: 4 }, (_, i) => {
+    const idx = (startIdx + i) % ALL_TESTS.length;
+    return ALL_TESTS[idx];
+  }).filter((t) => t.path !== currentPath);
+
+  return (
+    <div className="space-y-6">
+      {/* 카카오톡 선물하기 큐레이터 영역 */}
+      <section className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 space-y-3">
+        <p className="text-xs font-bold text-amber-300">🎁 추천 개운 &amp; 힐링 아이템</p>
+        <p className="text-base font-bold text-white">{giftTitle}</p>
+        <p className="text-xs text-slate-300 leading-relaxed">{giftReason}</p>
+
+        <div className="flex flex-col gap-2 pt-1">
+          <a
+            href={KAKAO_CURATOR_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full py-3 px-4 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
+          >
+            <Gift className="w-4 h-4" />
+            카카오톡 선물하기에서 추천 선물 보기
+          </a>
+
+          <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 space-y-1 break-all">
+            <p>이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.</p>
+            <a
+              href={KAKAO_CURATOR_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-amber-300 underline block"
+            >
+              {KAKAO_CURATOR_URL}
+            </a>
+          </div>
+
+          {coupangKeyword && (
+            <a
+              href={`https://www.coupang.com/np/search?q=${encodeURIComponent(coupangKeyword)}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-amber-300 underline pt-0.5"
+            >
+              쿠팡에서 &lsquo;{coupangKeyword}&rsquo; 검색하기 <ExternalLink className="w-3 h-3" />
+            </a>
+          )}
+        </div>
+      </section>
+
+      {/* 다른 테스트 추천 */}
+      <section className="space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <h3 className="text-sm font-bold text-slate-200">
+            🔥 다른 사주×심리 테스트도 해보기
+          </h3>
+          <Link
+            href="/"
+            className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            전체 11종 보기
+          </Link>
+        </div>
+
+        <div className="space-y-2.5">
+          {recommendedTests.map((test) => (
+            <Link
+              key={test.path}
+              href={test.path}
+              className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-rose-500/50 transition group"
+            >
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">{test.emoji}</span>
+                <div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-sm font-bold text-white group-hover:text-rose-300 transition">
+                      {test.title}
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
+                      {test.badge}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">{test.desc}</p>
+                </div>
+              </div>
+              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-rose-300 shrink-0" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <p className="text-[11px] text-center text-slate-600 pt-1 leading-relaxed">
+        이 포스팅은 쿠팡 파트너스 및 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.
+      </p>
+    </div>
+  );
+}

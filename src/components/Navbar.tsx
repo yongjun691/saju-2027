@@ -1,0 +1,65 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const NAV_ITEMS = [
+  { href: "/", label: "홈" },
+  { href: "/saju-2027", label: "2027 수호령" },
+  { href: "/persona", label: "본캐·부캐" },
+  { href: "/love", label: "연애 흑역사" },
+  { href: "/money", label: "부자 DNA" },
+  { href: "/cutoff", label: "손절 버튼" },
+  { href: "/impression", label: "첫인상 반전" },
+  { href: "/flirting", label: "도화살·플러팅" },
+  { href: "/helper", label: "2027 귀인" },
+  { href: "/pastlife", label: "전생 직업" },
+  { href: "/kkondae", label: "꼰대력" },
+  { href: "/procrastination", label: "갓생·미루기" },
+];
+
+export default function Navbar() {
+  const pathname = usePathname();
+
+  return (
+    <nav className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+      <div className="max-w-md mx-auto px-4 py-3 space-y-2.5">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/"
+            className="text-base font-extrabold text-white tracking-tight flex items-center gap-1.5"
+          >
+            <span>🔮</span>
+            <span>사주×심리.zip</span>
+          </Link>
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
+            11종 무료 테스트
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold transition ${
+                  isActive
+                    ? "bg-rose-600 text-white"
+                    : "bg-slate-900 text-slate-400 hover:text-white border border-slate-800"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </nav>
+  );
+}
