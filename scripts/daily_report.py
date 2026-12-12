@@ -8,7 +8,8 @@
   GMAIL_APP_PASSWORD    Gmail 앱 비밀번호 (16자리)
   REPORT_TO_EMAIL       받는 주소 (비어 있으면 GMAIL_USER)
 선택
-  GEMINI_MODEL          기본값 gemini-2.5-flash
+  GEMINI_MODEL          기본값 gemini-3.5-flash
+                        (gemini-2.5-flash는 신규 사용자에게 404로 막혀 기본값에서 뺌)
 """
 
 from __future__ import annotations
@@ -36,9 +37,9 @@ from google.oauth2 import service_account
 
 KST = timezone(timedelta(hours=9))
 SITE_URL = "https://saju-2027app.vercel.app"
-DEFAULT_MODEL = "gemini-2.5-flash"
-# 기본 모델이 종료됐거나 오류일 때 한 번 더 시도할 모델
-FALLBACK_MODEL = "gemini-3.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash"
+# 기본 모델이 오류일 때 한 번 더 시도할 모델 (2026-12 Gemini API 오류 메시지가 권장한 모델)
+FALLBACK_MODEL = "gemini-3.5-flash-lite"
 
 SUMMARY_METRICS = [
     "activeUsers",
@@ -217,15 +218,54 @@ def fallback_html(data: dict, reason: str) -> str:
     )
 
 
+def describe_secrets(user: str, app_password: str) -> None:
+    """시크릿 값은 출력하지 않고 형식만 로그에 남긴다."""
+    print(
+        "[점검] GMAIL_USER: 길이 %d, '@' 포함 %s, gmail.com 주소 %s, 비ASCII 문자 %s"
+        % (
+            len(user),
+            "예" if "@" in user else "아니오",
+            "예" if user.lower().endswith(("@gmail.com", "@googlemail.com")) else "아니오",
+            "있음" if not user.isascii() else "없음",
+        )
+    )
+    print(
+        "[점검] GMAIL_APP_PASSWORD(공백 제거 후): 길이 %d (정상 16), 영문 소문자만 %s, 비ASCII 문자 %s"
+        % (
+            len(app_password),
+            "예" if app_password.isascii() and app_password.isalpha() and app_password.islower() else "아니오",
+            "있음" if not app_password.isascii() else "없음",
+        )
+    )
+
+
 def send_email(user: str, app_password: str, to_addr: str, subject: str, body_html: str) -> None:
+    # 앱 비밀번호는 "abcd efgh ijkl mnop"처럼 공백과 함께 보이므로 공백·줄바꿈을 모두 제거
+    user = user.strip()
+    app_password = "".join(app_password.split())
+    describe_secrets(user, app_password)
+
     message = MIMEMultipart("alternative")
     message["Subject"] = subject
     message["From"] = user
     message["To"] = to_addr
     message.attach(MIMEText(body_html, "html", "utf-8"))
-    with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
+    recipients = [a.strip() for a in to_addr.split(",") if a.strip()]
+
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=60) as smtp:
+            smtp.login(user, app_password)
+            smtp.sendmail(user, recipients, message.as_string())
+        return
+    except smtplib.SMTPServerDisconnected as error:
+        print(f"[경고] 465(SSL) 연결이 끊겨 587(STARTTLS)로 재시도: {error}", file=sys.stderr)
+
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=60) as smtp:
+        smtp.ehlo()
+        smtp.starttls()
+        smtp.ehlo()
         smtp.login(user, app_password)
-        smtp.sendmail(user, [a.strip() for a in to_addr.split(",") if a.strip()], message.as_string())
+        smtp.sendmail(user, recipients, message.as_string())
 
 
 def main() -> None:
