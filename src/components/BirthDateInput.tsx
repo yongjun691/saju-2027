@@ -32,9 +32,9 @@ export default function BirthDateInput({
       inputMode="numeric"
       maxLength={10}
       required
-      placeholder="예: 19960918 (숫자 8자리)"
+      placeholder="숫자 8자리 (YYYYMMDD)"
       pattern="^(19|20)\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$"
-      title="생년월일 숫자 8자리를 정확히 입력해 주세요. (예: 19960918)"
+      title="생년월일 숫자 8자리를 정확히 입력해 주세요."
       value={value}
       onChange={handleChange}
       className={className}

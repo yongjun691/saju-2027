@@ -83,6 +83,13 @@ const ALL_TESTS = [
     title: "갓생력 vs 미루기 DNA 테스트",
     desc: "작심삼일 확률과 나한테만 통하는 갓생 치트키",
   },
+  {
+    path: "/ideal-love",
+    emoji: "💞",
+    badge: "NEW",
+    title: "2027 연애운 & 이상형 촉수 테스트",
+    desc: "내 이상형 촉은 어디를 향할까? 2027 연애운 점수까지",
+  },
 ];
 
 interface TestFooterProps {
@@ -161,7 +168,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 11종 보기
+            전체 12종 보기
           </Link>
         </div>
 
@@ -197,4 +204,4 @@ export default function TestFooter({
       </p>
     </div>
   );
-}
+}

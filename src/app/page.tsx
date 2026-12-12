@@ -142,10 +142,21 @@ const TEST_CARDS: TestCard[] = [
     desc: "작심삼일 확률 몇 %? 내가 자꾸 일을 미루는 진짜 심리적 이유와 나만의 갓생 치트키!",
     tags: ["#갓생력", "#미루기DNA", "#벼락치기"],
   },
+  {
+    href: "/ideal-love",
+    category: "relation",
+    emoji: "💞",
+    badge: "NEW",
+    badgeColor: "bg-pink-500/20 text-pink-300 border-pink-500/30",
+    gradient: "from-pink-950/60 via-slate-900 to-slate-900 border-pink-500/30",
+    title: "2027 연애운 & 이상형 촉수 테스트",
+    desc: "얼굴파? 대화파? 다정파? 불나방파? 내 이상형 촉수 방향과 2027 정미년 연애운 점수까지!",
+    tags: ["#2027연애운", "#이상형테스트", "#솔로탈출"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (11)" },
+  { id: "all", label: "전체 (12)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -183,7 +194,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 11종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 12종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>
@@ -305,4 +316,4 @@ export default function Home() {
       <HubContent />
     </Suspense>
   );
-}
+}
