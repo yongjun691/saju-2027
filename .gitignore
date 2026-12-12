@@ -39,3 +39,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# credentials & secrets (보안 점검 2026-12-13 추가)
+client_secret*.json
+token.json
+.env
+.env.*
+*credentials*.json
+*service-account*.json
+upload_result.json
+upload_result_*.json
