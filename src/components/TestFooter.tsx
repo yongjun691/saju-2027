@@ -117,6 +117,27 @@ const ALL_TESTS = [
     title: "오행 아우라 & 인생 향기 테스트",
     desc: "내 사주 분위기와 딱 맞는 인생 향기 찾기",
   },
+  {
+    path: "/scent",
+    emoji: "🧴",
+    badge: "NEW",
+    title: "2027 개운 향기 & 시그니처 퍼퓸",
+    desc: "부족한 오행을 채우는 2027 개운 향과 상극 향",
+  },
+  {
+    path: "/jealousy",
+    emoji: "🌋",
+    badge: "NEW",
+    title: "질투 레벨 & 집착 온도 테스트",
+    desc: "쿨한 척 vs 속으론 활활? 내 집착 온도는 몇 도",
+  },
+  {
+    path: "/groupchat",
+    emoji: "💬",
+    badge: "NEW",
+    title: "사주 × 단톡방 포지션 테스트",
+    desc: "분위기 메이커 vs 읽씹 유령, 내 단톡 존재감",
+  },
 ];
 
 interface TestFooterProps {
@@ -210,7 +231,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 15종 보기
+            전체 18종 보기
           </Link>
         </div>
 

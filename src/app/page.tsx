@@ -186,10 +186,43 @@ const TEST_CARDS: TestCard[] = [
     desc: "생년월일만 넣으면 내 사주 분위기와 딱 맞는 인생 향기와 아우라 온도를 찾아드려요!",
     tags: ["#인생향수", "#아우라", "#오행"],
   },
+  {
+    href: "/scent",
+    category: "saju",
+    emoji: "🧴",
+    badge: "NEW",
+    badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+    gradient: "from-purple-950/60 via-slate-900 to-slate-900 border-purple-500/30",
+    title: "사주 × 2027 개운 향기 & 시그니처 퍼퓸",
+    desc: "내 사주에 부족한 오행을 채워 줄 2027 개운 향과 잔향 호감도, 피해야 할 상극 향까지!",
+    tags: ["#개운향수", "#시그니처퍼퓸", "#2027운세"],
+  },
+  {
+    href: "/jealousy",
+    category: "relation",
+    emoji: "🌋",
+    badge: "NEW",
+    badgeColor: "bg-lime-500/20 text-lime-300 border-lime-500/30",
+    gradient: "from-lime-950/60 via-slate-900 to-slate-900 border-lime-500/30",
+    title: "질투 레벨 & 집착 온도 테스트",
+    desc: "쿨한 척 vs 속으론 활활? 연인·친구 사이에서 내 질투 표현 방식과 집착 온도는 몇 도?",
+    tags: ["#질투", "#집착온도", "#연애심리"],
+  },
+  {
+    href: "/groupchat",
+    category: "fun",
+    emoji: "💬",
+    badge: "NEW",
+    badgeColor: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    gradient: "from-yellow-950/50 via-slate-900 to-slate-900 border-yellow-500/30",
+    title: "사주 × 단톡방 포지션 테스트",
+    desc: "단톡방에서 나는 분위기 메이커일까, 읽씹 유령일까? 내 단톡 포지션과 존재감 지수!",
+    tags: ["#단톡방", "#읽씹", "#친구태그"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (15)" },
+  { id: "all", label: "전체 (18)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -227,7 +260,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 15종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 18종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>
