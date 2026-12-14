@@ -23,6 +23,9 @@ const NAV_ITEMS = [
   { href: "/scent", label: "2027 개운 향기" },
   { href: "/jealousy", label: "질투 레벨" },
   { href: "/groupchat", label: "단톡방 포지션" },
+  { href: "/drinking", label: "술자리 텐션" },
+  { href: "/recharge", label: "멘탈 충전" },
+  { href: "/reconcile", label: "화해 스타일" },
 ];
 
 export default function Navbar() {
@@ -40,7 +43,7 @@ export default function Navbar() {
             <span>사주×심리.zip</span>
           </Link>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
-            18종 무료 테스트
+            21종 무료 테스트
           </span>
         </div>
 

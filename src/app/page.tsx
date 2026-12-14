@@ -219,10 +219,43 @@ const TEST_CARDS: TestCard[] = [
     desc: "단톡방에서 나는 분위기 메이커일까, 읽씹 유령일까? 내 단톡 포지션과 존재감 지수!",
     tags: ["#단톡방", "#읽씹", "#친구태그"],
   },
+  {
+    href: "/drinking",
+    category: "fun",
+    emoji: "🍻",
+    badge: "NEW",
+    badgeColor: "bg-green-500/20 text-green-300 border-green-500/30",
+    gradient: "from-green-950/60 via-slate-900 to-slate-900 border-green-500/30",
+    title: "사주 × 술자리 텐션 & 흑역사 봉인력",
+    desc: "술만 들어가면 본캐 등판? 골든벨형부터 귀가 닌자형까지, 내 술자리 캐릭터와 이불킥 확률!",
+    tags: ["#술자리", "#흑역사", "#술친구태그"],
+  },
+  {
+    href: "/recharge",
+    category: "fun",
+    emoji: "🔋",
+    badge: "NEW",
+    badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+    gradient: "from-blue-950/60 via-slate-900 to-slate-900 border-blue-500/30",
+    title: "멘탈 방전 & 충전 방식 테스트",
+    desc: "쉬어도 피곤하다면 충전 방법이 틀린 것! 사주로 보는 내 멘탈 배터리 사용 설명서",
+    tags: ["#번아웃", "#멘탈충전", "#힐링"],
+  },
+  {
+    href: "/reconcile",
+    category: "relation",
+    emoji: "🕊️",
+    badge: "NEW",
+    badgeColor: "bg-stone-400/20 text-stone-200 border-stone-400/30",
+    gradient: "from-stone-900/70 via-slate-900 to-slate-900 border-stone-400/30",
+    title: "사주 × 싸운 뒤 화해 스타일 테스트",
+    desc: "싸우고 나서 먼저 연락하는 쪽은 누구? 연인·친구와 다툰 뒤 내 화해 패턴과 뒤끝 지수!",
+    tags: ["#화해", "#연애싸움", "#뒤끝지수"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (18)" },
+  { id: "all", label: "전체 (21)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -260,7 +293,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 18종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 21종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>
