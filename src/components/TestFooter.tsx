@@ -4,6 +4,8 @@ import { useState } from "react";
 import Link from "next/link";
 import { Gift, ExternalLink, ArrowRight, LayoutGrid } from "lucide-react";
 import { getKakaoGiftLinks } from "@/data/giftLinks";
+import { getCoupangLink } from "@/data/coupangLinks";
+import CoupangBanner from "@/components/CoupangBanner";
 
 // 공통 큐레이터 링크: 품목이 맞는 상품이 없을 때와 홈 화면에서 사용
 // (선물하기 큐레이터는 상품별 링크만 있고 '선물 모음' 링크는 없음)
@@ -217,6 +219,13 @@ export default function TestFooter({
     ? `카톡 선물하기에서 '${matchedLink.name}' 보기`
     : `카톡 선물하기 인기 선물 '${KAKAO_CURATOR_NAME}' 보기`;
 
+  // 쿠팡 파트너스 링크가 등록된 품목이면 그 링크, 없으면 일반 검색 링크
+  const coupangLink = getCoupangLink(coupangKeyword);
+  const coupangLabel = coupangLink?.url ? coupangLink.query : coupangKeyword;
+  const coupangUrl =
+    coupangLink?.url ||
+    `https://www.coupang.com/np/search?q=${encodeURIComponent(coupangKeyword ?? "")}`;
+
   const currentIdx = ALL_TESTS.findIndex((t) => t.path === currentPath);
   const startIdx = currentIdx >= 0 ? currentIdx + 1 : 0;
 
@@ -258,16 +267,21 @@ export default function TestFooter({
 
           {coupangKeyword && (
             <a
-              href={`https://www.coupang.com/np/search?q=${encodeURIComponent(coupangKeyword)}`}
+              href={coupangUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-amber-300 underline pt-0.5"
             >
-              쿠팡에서 &lsquo;{coupangKeyword}&rsquo; 검색하기 <ExternalLink className="w-3 h-3" />
+              쿠팡에서 &lsquo;{coupangLabel}&rsquo; 보기 <ExternalLink className="w-3 h-3" />
             </a>
           )}
         </div>
       </section>
+
+      {/* 쿠팡 배너: 위아래 버튼·링크와 떨어뜨려 실수 클릭을 막음 */}
+      <div className="py-8">
+        <CoupangBanner />
+      </div>
 
       {/* 다른 테스트 추천 */}
       <section className="space-y-3">
