@@ -349,6 +349,21 @@ function HubContent() {
           </p>
         </header>
 
+        {/* 선물 추천기 바로가기 */}
+        <Link
+          href="/gift"
+          className="flex items-center justify-between p-4 rounded-2xl bg-gradient-to-r from-amber-500/20 to-orange-500/10 border border-amber-500/40 hover:border-amber-400 transition"
+        >
+          <div className="flex items-center gap-3">
+            <span className="text-3xl">🎁</span>
+            <div>
+              <p className="text-sm font-extrabold text-white">뭐 사 주지? 30초 선물 추천기</p>
+              <p className="text-xs text-slate-300">성별·연령대·예산만 고르면 선물 3개 추천</p>
+            </div>
+          </div>
+          <ArrowRight className="w-4 h-4 text-amber-300 shrink-0" />
+        </Link>
+
         {/* 카테고리 필터 탭 */}
         <div className="grid grid-cols-4 gap-1.5 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
           {CATEGORIES.map((cat) => (

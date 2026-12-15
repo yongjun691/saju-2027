@@ -283,6 +283,21 @@ export default function TestFooter({
         <CoupangBanner />
       </div>
 
+      {/* 선물 추천기 바로가기 */}
+      <Link
+        href="/gift"
+        className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-amber-500/40 hover:border-amber-400 transition"
+      >
+        <div className="flex items-center gap-3">
+          <span className="text-2xl">🎁</span>
+          <div>
+            <p className="text-sm font-bold text-white">이 사람한테 뭐 사 주지?</p>
+            <p className="text-xs text-slate-400 mt-0.5">성별·연령대·예산만 고르면 선물 3개 추천</p>
+          </div>
+        </div>
+        <ArrowRight className="w-4 h-4 text-amber-300 shrink-0" />
+      </Link>
+
       {/* 다른 테스트 추천 */}
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">

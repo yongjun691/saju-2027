@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 
 const NAV_ITEMS = [
   { href: "/", label: "홈" },
+  { href: "/gift", label: "🎁 선물 추천" },
   { href: "/saju-2027", label: "2027 수호령" },
   { href: "/persona", label: "본캐·부캐" },
   { href: "/love", label: "연애 흑역사" },
