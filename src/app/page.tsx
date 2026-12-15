@@ -252,10 +252,54 @@ const TEST_CARDS: TestCard[] = [
     desc: "싸우고 나서 먼저 연락하는 쪽은 누구? 연인·친구와 다툰 뒤 내 화해 패턴과 뒤끝 지수!",
     tags: ["#화해", "#연애싸움", "#뒤끝지수"],
   },
+  {
+    href: "/travel",
+    category: "saju",
+    emoji: "🧳",
+    badge: "NEW",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-amber-950/50 border-sky-400/30",
+    title: "사주 × 역마살 & 여행 스타일 테스트",
+    desc: "내 사주에 역마 기운이 있을까? 역마 지수와 여행만 가면 튀어나오는 내 본모습까지!",
+    tags: ["#역마살", "#여행스타일", "#여행친구태그"],
+  },
+  {
+    href: "/pokerface",
+    category: "fun",
+    emoji: "🃏",
+    badge: "NEW",
+    badgeColor: "bg-zinc-400/20 text-zinc-200 border-zinc-400/30",
+    gradient: "from-zinc-800/70 via-slate-900 to-red-950/40 border-zinc-400/30",
+    title: "거짓말 들통 포인트 & 포커페이스 테스트",
+    desc: "나만 모르는 내 거짓말 티 나는 순간! 포커페이스 지수와 들통 확률은 몇 %?",
+    tags: ["#포커페이스", "#거짓말", "#친구태그"],
+  },
+  {
+    href: "/comfort",
+    category: "relation",
+    emoji: "🫂",
+    badge: "NEW",
+    badgeColor: "bg-orange-500/20 text-orange-300 border-orange-500/30",
+    gradient: "from-orange-950/60 via-slate-900 to-rose-950/50 border-orange-400/30",
+    title: "고민 상담 스타일 & 위로 능력치 테스트",
+    desc: "친구가 울면서 전화했을 때 나는 공감봇일까, 해결사일까? 내 위로 능력치와 팩폭 위험도!",
+    tags: ["#고민상담", "#위로", "#공감vs해결"],
+  },
+  {
+    href: "/dopamine",
+    category: "fun",
+    emoji: "📱",
+    badge: "NEW",
+    badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
+    gradient: "from-fuchsia-950/60 via-slate-900 to-cyan-950/60 border-cyan-400/30",
+    title: "사주 × 도파민 중독 & 숏폼 탈출력",
+    desc: "1.5배속에 무한 스크롤, 영상 보면서 또 폰? 내 도파민 중독 지수와 집중력 골든타임은 몇 분!",
+    tags: ["#도파민중독", "#숏폼탈출", "#집중력"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (21)" },
+  { id: "all", label: "전체 (25)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -293,7 +337,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 21종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 25종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>

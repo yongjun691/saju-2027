@@ -159,6 +159,34 @@ const ALL_TESTS = [
     title: "사주 × 싸운 뒤 화해 스타일 테스트",
     desc: "싸우고 먼저 연락하는 쪽은? 내 화해 패턴",
   },
+  {
+    path: "/travel",
+    emoji: "🧳",
+    badge: "NEW",
+    title: "사주 × 역마살 & 여행 스타일",
+    desc: "엑셀 총무형 vs 방랑형, 내 역마 지수는",
+  },
+  {
+    path: "/pokerface",
+    emoji: "🃏",
+    badge: "NEW",
+    title: "거짓말 들통 포인트 & 포커페이스",
+    desc: "얼굴이 자백하는 편? 내 들통 확률은",
+  },
+  {
+    path: "/comfort",
+    emoji: "🫂",
+    badge: "NEW",
+    title: "고민 상담 스타일 & 위로 능력치",
+    desc: "공감봇 vs 해결사, 내 위로 능력치는",
+  },
+  {
+    path: "/dopamine",
+    emoji: "📱",
+    badge: "NEW",
+    title: "사주 × 도파민 중독 & 숏폼 탈출력",
+    desc: "숏폼 감옥 vs 디지털 수도승, 내 집중력은",
+  },
 ];
 
 interface TestFooterProps {
@@ -252,7 +280,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 21종 보기
+            전체 25종 보기
           </Link>
         </div>
 
