@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { ILJU_DB } from "@/data/iljuData";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju-2027.vercel.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju2027.com";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

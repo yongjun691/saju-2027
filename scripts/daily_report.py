@@ -36,7 +36,7 @@ from google.analytics.data_v1beta.types import (
 from google.oauth2 import service_account
 
 KST = timezone(timedelta(hours=9))
-SITE_URL = "https://saju-2027app.vercel.app"
+SITE_URL = "https://saju2027.com"
 DEFAULT_MODEL = "gemini-3.5-flash"
 # 기본 모델이 오류일 때 한 번 더 시도할 모델 (2026-12 Gemini API 오류 메시지가 권장한 모델)
 FALLBACK_MODEL = "gemini-3.5-flash-lite"
