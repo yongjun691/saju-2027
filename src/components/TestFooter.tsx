@@ -189,6 +189,41 @@ const ALL_TESTS = [
     title: "사주 × 도파민 중독 & 숏폼 탈출력",
     desc: "숏폼 감옥 vs 디지털 수도승, 내 집중력은",
   },
+  {
+    path: "/hwagae",
+    emoji: "📚",
+    badge: "NEW",
+    title: "사주 × 화개살 & 덕질 DNA",
+    desc: "정주행형 vs 비밀 덕후, 내 화개 지수는",
+  },
+  {
+    path: "/breakup",
+    emoji: "🥀",
+    badge: "NEW",
+    title: "사주 × 이별 후 미련 & 후유증",
+    desc: "프사 탐정 vs 칼정리, 내 미련 지수는",
+  },
+  {
+    path: "/decision",
+    emoji: "🤷",
+    badge: "NEW",
+    title: "사주 × 결정장애 & 선택 스타일",
+    desc: "아무거나 거절러 vs 3초 컷, 내 후회 확률은",
+  },
+  {
+    path: "/nunchi",
+    emoji: "📡",
+    badge: "NEW",
+    title: "사주 × 눈치력 만렙 & 거절 난이도",
+    desc: "예스맨 vs 단호박, 내 거절 난이도는",
+  },
+  {
+    path: "/spending",
+    emoji: "🛒",
+    badge: "NEW",
+    title: "사주 × 새벽 지름신 & 2027 개운 소비 성향",
+    desc: "새벽 결제형 vs 최저가 감별사, 내 지름신은",
+  },
 ];
 
 interface TestFooterProps {
@@ -309,7 +344,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 25종 보기
+            전체 30종 보기
           </Link>
         </div>
 

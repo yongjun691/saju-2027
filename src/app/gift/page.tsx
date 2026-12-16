@@ -359,7 +359,7 @@ function GiftFinder() {
           href="/"
           className="flex items-center justify-center gap-2 py-3.5 rounded-2xl border border-slate-800 text-slate-300 hover:text-white text-sm font-semibold transition"
         >
-          <LayoutGrid className="w-4 h-4" /> 사주×심리 테스트 25종 보러 가기
+          <LayoutGrid className="w-4 h-4" /> 사주×심리 테스트 30종 보러 가기
         </Link>
       </div>
     </main>

@@ -31,6 +31,11 @@ const NAV_ITEMS = [
   { href: "/pokerface", label: "포커페이스" },
   { href: "/comfort", label: "위로 능력치" },
   { href: "/dopamine", label: "도파민 중독" },
+  { href: "/hwagae", label: "화개살·덕질" },
+  { href: "/breakup", label: "이별 후유증" },
+  { href: "/decision", label: "결정장애" },
+  { href: "/nunchi", label: "눈치·거절" },
+  { href: "/spending", label: "새벽 지름신" },
 ];
 
 export default function Navbar() {
@@ -48,7 +53,7 @@ export default function Navbar() {
             <span>사주×심리.zip</span>
           </Link>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
-            25종 무료 테스트
+            30종 무료 테스트
           </span>
         </div>
 

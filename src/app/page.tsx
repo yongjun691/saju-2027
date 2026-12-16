@@ -296,10 +296,65 @@ const TEST_CARDS: TestCard[] = [
     desc: "1.5배속에 무한 스크롤, 영상 보면서 또 폰? 내 도파민 중독 지수와 집중력 골든타임은 몇 분!",
     tags: ["#도파민중독", "#숏폼탈출", "#집중력"],
   },
+  {
+    href: "/hwagae",
+    category: "saju",
+    emoji: "📚",
+    badge: "NEW",
+    badgeColor: "bg-violet-500/20 text-violet-300 border-violet-500/30",
+    gradient: "from-violet-950/60 via-slate-900 to-indigo-950/60 border-violet-400/30",
+    title: "사주 × 화개살 & 덕질 DNA 테스트",
+    desc: "한번 꽂히면 끝장 보는 사주? 내 사주 속 화개 지수와 입덕부터 탈덕까지의 덕질 패턴!",
+    tags: ["#화개살", "#덕질", "#과몰입"],
+  },
+  {
+    href: "/breakup",
+    category: "relation",
+    emoji: "🥀",
+    badge: "NEW",
+    badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+    gradient: "from-rose-950/60 via-slate-900 to-indigo-950/60 border-rose-400/30",
+    title: "사주 × 이별 후 미련 & 후유증 테스트",
+    desc: "헤어진 다음 날 나는 멀쩡할까, 새벽 2시에 프사를 볼까? 내 미련 지수와 이별 후폭풍 패턴!",
+    tags: ["#이별", "#미련", "#후폭풍"],
+  },
+  {
+    href: "/decision",
+    category: "fun",
+    emoji: "🤷",
+    badge: "NEW",
+    badgeColor: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30",
+    gradient: "from-emerald-950/60 via-slate-900 to-lime-950/60 border-emerald-400/30",
+    title: "사주 × 결정장애 & 선택 스타일 테스트",
+    desc: "점심 메뉴 고르는 데 30분, 결론은 '아무거나'? 내 결정장애 지수와 선택 후회 확률은 몇 %!",
+    tags: ["#결정장애", "#아무거나", "#친구태그"],
+  },
+  {
+    href: "/nunchi",
+    category: "relation",
+    emoji: "📡",
+    badge: "NEW",
+    badgeColor: "bg-indigo-500/20 text-indigo-300 border-indigo-500/30",
+    gradient: "from-indigo-950/60 via-slate-900 to-teal-950/60 border-indigo-400/30",
+    title: "사주 × 눈치력 만렙 & 거절 난이도",
+    desc: "남 부탁 거절 못 하고 혼자 앓는 사주? 내 눈치 레이더 감도와 거절 멘트 발사 난이도!",
+    tags: ["#눈치", "#거절못하는사람", "#인간관계"],
+  },
+  {
+    href: "/spending",
+    category: "fun",
+    emoji: "🛒",
+    badge: "NEW",
+    badgeColor: "bg-pink-500/20 text-pink-300 border-pink-500/30",
+    gradient: "from-pink-950/60 via-slate-900 to-amber-950/60 border-pink-400/30",
+    title: "사주 × 새벽 지름신 & 2027 개운 소비 성향",
+    desc: "무료배송 맞추려다 3만 원 더 쓰는 사람? 내 지름신 강림 확률과 2027 개운 소비 포인트!",
+    tags: ["#지름신", "#무료배송", "#텅장"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (25)" },
+  { id: "all", label: "전체 (30)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -337,7 +392,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 25종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 30종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>
