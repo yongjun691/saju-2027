@@ -224,6 +224,34 @@ const ALL_TESTS = [
     title: "사주 × 새벽 지름신 & 2027 개운 소비 성향",
     desc: "새벽 결제형 vs 최저가 감별사, 내 지름신은",
   },
+  {
+    path: "/charisma",
+    emoji: "🐯",
+    badge: "NEW",
+    title: "사주 × 괴강살 & 기 센 사람 판독기",
+    desc: "포스 대장 vs 순두부, 내 기세 지수는",
+  },
+  {
+    path: "/foodie",
+    emoji: "🍜",
+    badge: "NEW",
+    title: "사주 × 먹복 & 식탐 본능",
+    desc: "한 입만 vs 큰손, 내 먹복 지수는",
+  },
+  {
+    path: "/secret-keeper",
+    emoji: "🔐",
+    badge: "NEW",
+    title: "사주 × 입 무게 & 비밀 유출 확률",
+    desc: "금고형 vs 전파형, 내 유출 확률은",
+  },
+  {
+    path: "/gift-sense",
+    emoji: "🎀",
+    badge: "NEW",
+    title: "사주 × 선물 센스 & 2027 개운 럭키템",
+    desc: "취향 저격 vs 링크 요청, 내 센스 점수는",
+  },
 ];
 
 interface TestFooterProps {
@@ -344,7 +372,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 30종 보기
+            전체 34종 보기
           </Link>
         </div>
 

@@ -36,6 +36,10 @@ const NAV_ITEMS = [
   { href: "/decision", label: "결정장애" },
   { href: "/nunchi", label: "눈치·거절" },
   { href: "/spending", label: "새벽 지름신" },
+  { href: "/charisma", label: "괴강살·기세" },
+  { href: "/foodie", label: "먹복·식탐" },
+  { href: "/secret-keeper", label: "입 무게·비밀" },
+  { href: "/gift-sense", label: "선물 센스·럭키템" },
 ];
 
 export default function Navbar() {
@@ -53,7 +57,7 @@ export default function Navbar() {
             <span>사주×심리.zip</span>
           </Link>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
-            30종 무료 테스트
+            34종 무료 테스트
           </span>
         </div>
 
@@ -62,7 +66,7 @@ export default function Navbar() {
             const isActive =
               item.href === "/"
                 ? pathname === "/"
-                : pathname.startsWith(item.href);
+                : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link

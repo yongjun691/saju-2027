@@ -351,10 +351,54 @@ const TEST_CARDS: TestCard[] = [
     desc: "무료배송 맞추려다 3만 원 더 쓰는 사람? 내 지름신 강림 확률과 2027 개운 소비 포인트!",
     tags: ["#지름신", "#무료배송", "#텅장"],
   },
+  {
+    href: "/charisma",
+    category: "saju",
+    emoji: "🐯",
+    badge: "NEW",
+    badgeColor: "bg-amber-500/20 text-amber-300 border-amber-500/30",
+    gradient: "from-amber-950/60 via-slate-900 to-red-950/60 border-amber-400/30",
+    title: "사주 × 괴강살 & 기 센 사람 판독기",
+    desc: "가만히 있어도 '기 세 보인다'는 말 듣는 사주? 내 기세 지수와 첫인상 오해 확률은 몇 %!",
+    tags: ["#괴강살", "#기센사주", "#카리스마"],
+  },
+  {
+    href: "/foodie",
+    category: "fun",
+    emoji: "🍜",
+    badge: "NEW",
+    badgeColor: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    gradient: "from-yellow-950/60 via-slate-900 to-orange-950/60 border-yellow-400/30",
+    title: "사주 × 먹복 & 식탐 본능 테스트",
+    desc: "배부른데 디저트 배는 따로? 내 사주의 먹복 지수와 '한 입만' 위험도!",
+    tags: ["#먹복", "#한입만", "#밥친구태그"],
+  },
+  {
+    href: "/secret-keeper",
+    category: "relation",
+    emoji: "🔐",
+    badge: "NEW",
+    badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+    gradient: "from-blue-950/60 via-slate-900 to-slate-950/60 border-blue-400/30",
+    title: "사주 × 입 무게 & 비밀 유출 확률 테스트",
+    desc: "'너한테만 말하는 건데'를 나는 몇 명에게 했을까? 내 입 무게와 비밀 유출 확률!",
+    tags: ["#입무게", "#너한테만", "#비밀친구"],
+  },
+  {
+    href: "/gift-sense",
+    category: "saju",
+    emoji: "🎀",
+    badge: "NEW",
+    badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/30",
+    gradient: "from-teal-950/60 via-slate-900 to-pink-950/60 border-teal-400/30",
+    title: "사주 × 선물 센스 & 2027 개운 럭키템",
+    desc: "선물 고르는 센스는 몇 점? 내 선물 취향과 2027년 나에게 맞는 개운 럭키템까지!",
+    tags: ["#선물센스", "#2027럭키템", "#생일친구태그"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (30)" },
+  { id: "all", label: "전체 (34)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -392,7 +436,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 30종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 34종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>
