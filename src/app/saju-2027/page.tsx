@@ -1,5 +1,6 @@
 "use client";
 
+import { quizEvent } from "@/lib/quiz-events";
 import React, { useState, useRef, useCallback, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -31,6 +32,12 @@ function Saju2027Content() {
   const [name, setName] = useState("");
   const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
   const [birthDate, setBirthDate] = useState("");
+  const started = useRef(false);
+  const begin = () => {
+    if (started.current) return;
+    started.current = true;
+    quizEvent("test_start", "saju-2027", "ko");
+  };
   const [activeTab, setActiveTab] = useState<Tab>("personality");
   const [copied, setCopied] = useState(false);
 
@@ -41,6 +48,7 @@ function Saju2027Content() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
+    quizEvent("result_view", "saju-2027", "ko");
     setStep("result");
   }, []);
 
@@ -53,6 +61,7 @@ function Saju2027Content() {
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
     const data = getIljuData(result.ilju, result.element);
+    begin();
     setSaju(result);
     setIljuData(data);
 
@@ -60,6 +69,7 @@ function Saju2027Content() {
       setCompat(calculateCompatibility(inviterIlju, result.ilju));
     }
 
+    quizEvent("test_complete", "saju-2027", "ko");
     setStep("loading");
   };
 
@@ -71,6 +81,7 @@ function Saju2027Content() {
       link.download = `2027-수호령-${iljuData?.id || "saju"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "saju-2027", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
@@ -81,6 +92,7 @@ function Saju2027Content() {
     const url = new URL(`${window.location.origin}/saju-2027`);
     url.searchParams.set("from", saju.ilju);
     url.searchParams.set("name", name.trim() || "나");
+    quizEvent("share_click", "saju-2027", "ko");
     navigator.clipboard.writeText(url.toString());
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -144,7 +156,7 @@ function Saju2027Content() {
               <label className="text-sm font-medium text-slate-300">생년월일</label>
               <BirthDateInput
                 value={birthDate}
-                onChange={setBirthDate}
+                onChange={(value) => { begin(); setBirthDate(value); }}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
               />
               <p className="text-xs text-slate-500">
@@ -341,7 +353,7 @@ function Saju2027Content() {
             </section>
 
             <button
-              onClick={() => setStep("input")}
+              onClick={() => { started.current = false; setStep("input"); }}
               className="w-full py-3 rounded-2xl border border-slate-800 text-slate-400 hover:text-white text-sm flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />

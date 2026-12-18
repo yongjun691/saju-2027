@@ -1,5 +1,6 @@
 "use client";
 
+import { quizEvent } from "@/lib/quiz-events";
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
 import {
@@ -223,6 +224,12 @@ export default function PastLifeTestPage() {
   const [name, setName] = useState("");
   const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
   const [birthDate, setBirthDate] = useState("");
+  const started = useRef(false);
+  const begin = () => {
+    if (started.current) return;
+    started.current = true;
+    quizEvent("test_start", "pastlife", "ko");
+  };
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -238,6 +245,7 @@ export default function PastLifeTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
+    quizEvent("result_view", "pastlife", "ko");
     setStep("result");
   }, []);
 
@@ -249,6 +257,7 @@ export default function PastLifeTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    begin();
     setSaju(result);
     setCurrentQ(0);
     setScores({ merchant: 0, inspector: 0, gourmet: 0, strategist: 0 });
@@ -266,6 +275,7 @@ export default function PastLifeTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
+      quizEvent("test_complete", "pastlife", "ko");
       setStep("loading");
     }
   };
@@ -278,12 +288,14 @@ export default function PastLifeTestPage() {
       link.download = `전생직업-테스트-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "pastlife", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "pastlife", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/pastlife`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -354,7 +366,7 @@ export default function PastLifeTestPage() {
               <label className="text-sm font-medium text-slate-300">생년월일 (전생 카르마 추적)</label>
               <BirthDateInput
                 value={birthDate}
-                onChange={setBirthDate}
+                onChange={(value) => { begin(); setBirthDate(value); }}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-500"
               />
             </div>
@@ -504,7 +516,7 @@ export default function PastLifeTestPage() {
             </section>
 
             <button
-              onClick={() => setStep("input")}
+              onClick={() => { started.current = false; setStep("input"); }}
               className="w-full py-3 rounded-2xl border border-slate-800 text-slate-400 hover:text-white text-sm flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />

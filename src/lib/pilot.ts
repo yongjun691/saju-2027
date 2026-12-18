@@ -1,0 +1,28 @@
+export const paths = ["/", "/saju-2027", "/pastlife", "/flirting", "/gift"] as const;
+export const koreanOnly = [
+  "persona", "love", "money", "cutoff", "impression", "helper", "kkondae",
+  "procrastination", "ideal-love", "villain", "intuition", "scent-aura", "scent",
+  "jealousy", "groupchat", "drinking", "recharge", "reconcile", "travel",
+  "pokerface", "comfort", "dopamine", "hwagae", "breakup", "decision", "nunchi",
+  "spending", "charisma", "foodie", "secret-keeper", "gift-sense", "ilju",
+];
+export function isPilot(path: string) {
+  return paths.some(item => item === path);
+}
+export function koreanPath(path: string) {
+  return path === "/en" ? "/" : path.startsWith("/en/") ? path.slice(3) : path;
+}
+export function englishPath(path: string) {
+  return path === "/" || !isPilot(path) ? "/en" : "/en" + path;
+}
+export function countryOf(headers: Headers) {
+  const code = headers.get("x-vercel-ip-country")?.trim().toUpperCase();
+  return code && /^[A-Z]{2}$/.test(code) && !["XX","ZZ"].includes(code) ? code : "";
+}
+export function preferredLocale(headers: Headers, choice?: string) {
+  if (choice === "ko" || choice === "en") return choice;
+  const country = countryOf(headers);
+  if (country) return country === "KR" ? "ko" : "en";
+  const browser = headers.get("accept-language")?.split(",")[0].trim().toLowerCase();
+  return !browser || browser === "*" || /^ko(?:-|;|$)/.test(browser) ? "ko" : "en";
+}

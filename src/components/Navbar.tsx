@@ -1,5 +1,6 @@
 "use client";
 
+import { englishPath } from "@/lib/pilot";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -44,6 +45,7 @@ const NAV_ITEMS = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  if (pathname === "/en" || pathname.startsWith("/en/")) return null;
 
   return (
     <nav className="sticky top-0 z-50 bg-slate-950/90 backdrop-blur border-b border-slate-800">
@@ -56,6 +58,7 @@ export default function Navbar() {
             <span>🔮</span>
             <span>사주×심리.zip</span>
           </Link>
+          <a href={englishPath(pathname) + "?lang=en"} className="ml-auto mr-3 py-2 text-xs font-bold text-amber-200" lang="en">English</a>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
             34종 무료 테스트
           </span>

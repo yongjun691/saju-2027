@@ -32,6 +32,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
+    ...["/en", "/en/saju-2027", "/en/flirting", "/en/pastlife", "/en/gift"].map((path) => ({
+      url: SITE_URL + path, lastModified: now,
+    })),
     ...iljuPages,
   ];
 }

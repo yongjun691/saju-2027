@@ -1,0 +1,66 @@
+.ks{--gold:#ffda95;--muted:#bec3d6;--line:#35394d;--paper:#151b31;--accent:#ffb1ae;color:#fff8ed;background:radial-gradient(ellipse at 55% -6%,#37244a 0%,transparent 36rem),#090e20;min-height:100dvh;line-height:1.55;font:16px/1.55 Arial,sans-serif;padding:0 20px 28px;color-scheme:dark}
+.ks *{box-sizing:border-box}
+.ks button,.ks select{cursor:pointer}
+.ks :is(button,a,input,select):focus-visible{outline:3px solid #ffd294;outline-offset:4px}
+.ks .knav,.knav>div,.ks .knav a,.ks .kcta,.ks .kplain,.kactions,.kactions button,.kpicks a,.ks .kentry strong,.kpicks small{display:flex;align-items:center;gap:8px}
+.ks .knav{max-width:768px;margin:auto;justify-content:space-between;border-bottom:1px solid var(--line);padding:19px 0;font-size:14px}
+.ks .knav>div{gap:20px}
+.ks .ksbrand{font-size:19px;letter-spacing:-.045em;font-weight:700}
+.ks .ksbrand svg,.ks .kentry strong,.kpicks a,.ks .knotice a,.ks .kplain{color:var(--gold)}
+.ks .kmain{max-width:530px;margin:0 auto;padding-top:clamp(32px,6vh,68px)}
+.ks .kover,.ks small,.ks .kdomain{font-size:11px;text-transform:uppercase;color:var(--gold);letter-spacing:.16em;font-weight:700}
+.ks h1,.ks h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.038em;line-height:1.06;text-wrap:balance}
+.ks h1{margin:13px 0 14px;font-size:clamp(41px,8.4vw,58px);outline:none}
+.ks h1 em{color:var(--accent);font-weight:400}
+.ks .kquiz h1{font-size:clamp(32px,7vw,44px);margin-bottom:20px}
+.ks .klead,.ks .kfoot,.ks footer,.ks .khint,.ks .kbox p,.ks .kentry p,.ks .kpicks p{color:var(--muted)}
+.ks .klead{max-width:445px;font-size:16px;margin-bottom:27px}
+.ks .kstack{display:grid;gap:14px}
+.ks .kentry,.ks .kbox,.ks .kpicks,.ks .kanswer,.ks .knotice{border:1px solid var(--line);background:var(--paper);border-radius:22px;padding:24px}
+.ks .kentry{display:flex;align-items:center;gap:16px;padding:22px 19px;background:linear-gradient(128deg,#252339,#12192e);transition:border-color .2s}
+.ks .kentry:hover,.ks .kanswer:hover,.ks .kactions button:hover{border-color:var(--gold)}
+.ks .kentry h2{font-size:clamp(23px,4vw,30px);margin:4px 0 7px}
+.ks .kentry p{font-size:14px;line-height:1.42}
+.ks .kentry svg{flex-shrink:0}
+.ks .kentry img,.ks .kcard img,.ks .kreveal img{flex:none;border-radius:50%;box-shadow:0 0 0 1px #94764b,0 0 0 5px #191a2a,0 0 0 6px #a781573b;object-fit:cover;aspect-ratio:1}
+.ks .kentry img{width:18%}
+.ks .kentry0{flex-direction:row-reverse;background:linear-gradient(130deg,#59283c,#241d33 86%);border-color:#824455;gap:20px;padding:26px 22px}
+.ks .kentry0 img{width:32%}
+.ks .kentry0 h2{font-size:clamp(29px,6vw,39px)}
+.ks .kentry0 strong{margin-top:15px;font-size:14px}
+.ks .kentry2{background:linear-gradient(130deg,#24203d,#17182b)}
+.ks .kfoot,.ks footer,.ks .khint,.ks [role=status]{font-size:13px;text-align:center}
+.ks .kfoot,.ks footer{margin-top:28px}
+.ks footer{font-size:12px;color:#a5acc3}
+.ks .kbox{display:grid;gap:20px}
+.ks label,.ks h3{font-size:15px;color:#ffdfad;font-weight:bold}
+.ks input:not([type=checkbox]),.ks select{display:block;width:100%;min-width:0;min-height:49px;padding:11px 12px;font-size:16px;color:#fff;border-radius:12px;background:#0a1022;border:1px solid #444961;margin-top:7px;font-weight:400}
+.ks .kcheck{display:flex;gap:8px}
+.ks .kcta,.ks .kplain,.ks .kactions button{font-weight:bold;justify-content:center;padding:14px;border-radius:14px}
+.ks .kcta{background:linear-gradient(110deg,#ff9d9d,#ffcf83);color:#311428;min-height:51px}
+.ks .kcta:hover{filter:brightness(1.06)}
+.ks .kplain{margin:8px auto;font-size:14px}
+.ks progress{width:100%;border:0;height:5px;display:block;appearance:none;border-radius:6px;overflow:hidden;margin:10px 0 14px;accent-color:var(--accent)}
+.ks progress::-webkit-progress-bar{background:#35415b}
+.ks progress::-webkit-progress-value{background:var(--accent)}
+.ks .kanswer{padding:16px;display:flex;gap:15px;align-items:center;text-align:left;font-size:16px;border-radius:16px;min-height:70px}
+.ks .kanswer span{font-size:13px;color:var(--gold);background:#302d42;border-radius:100%;padding:6px 11px}
+.ks .kreveal{text-align:center}
+.ks .kcard{text-align:center;border:1px solid #866066;background:radial-gradient(ellipse at center top,#58304c,#1e1e36 67%,#151729);border-radius:22px;padding:22px 22px 15px;color:#fff6ed}
+.ks .kcard img,.ks .kreveal img{margin:21px auto}
+.ks .kcard h2{font-size:clamp(31px,5vw,40px);margin-bottom:13px}
+.ks .kcard p{font-size:15px;color:#e8dce2;margin:0 auto;max-width:370px}
+.ks .kscores{margin:19px auto 12px;padding:15px 0 0;border-top:1px solid #ffffff30;display:grid;grid-template-columns:repeat(3,1fr)}
+.ks .kscores span{font-size:13px;color:#e8dce2}
+.ks .kscores b{display:block;font-size:26px;color:var(--gold)}
+.ks .kdomain{color:#cbb9ca;font-size:10px}
+.ks .kactions{margin:13px 0}
+.ks .kactions button{border:1px solid #58475a;flex:1;background:#24243b;font-size:14px;padding:12px 5px}
+.ks [role=status]{margin:10px 0;color:var(--gold)}
+.ks [role=alert]{color:#ffada2}
+.ks .kbox section p{margin-top:5px;font-size:15px}
+.ks .kpicks,.ks .knotice{margin:18px 0;background:#201e30;border-color:#58475a}
+.ks .kpicks p{font-size:13px;margin-top:10px}
+.ks .kpicks>div{margin-top:12px}
+.ks .kpicks a,.ks .knotice a{font-size:14px;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.ks{padding:0 16px 25px}.ks .knav>div{gap:12px}.ks .knav{font-size:13px}.ks .ksbrand{font-size:16px}.ks .kentry{gap:14px;padding:20px 16px}.ks .kentry:not(.kentry0)>svg{display:none}.ks .kentry0 strong{font-size:13px}.ks .kentry p{font-size:13px}.ks .kbox{padding:19px}.ks .kactions button{font-size:13px}.ks .kentry0 img{width:29%}}

@@ -1,5 +1,6 @@
 "use client";
 
+import { quizEvent } from "@/lib/quiz-events";
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
 import {
@@ -223,6 +224,12 @@ export default function FlirtingTestPage() {
   const [name, setName] = useState("");
   const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
   const [birthDate, setBirthDate] = useState("");
+  const started = useRef(false);
+  const begin = () => {
+    if (started.current) return;
+    started.current = true;
+    quizEvent("test_start", "flirting", "ko");
+  };
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -238,6 +245,7 @@ export default function FlirtingTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
+    quizEvent("result_view", "flirting", "ko");
     setStep("result");
   }, []);
 
@@ -249,6 +257,7 @@ export default function FlirtingTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    begin();
     setSaju(result);
     setCurrentQ(0);
     setScores({ sweet: 0, tsundere: 0, eye: 0, humor: 0 });
@@ -266,6 +275,7 @@ export default function FlirtingTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
+      quizEvent("test_complete", "flirting", "ko");
       setStep("loading");
     }
   };
@@ -278,12 +288,14 @@ export default function FlirtingTestPage() {
       link.download = `도화살플러팅-테스트-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "flirting", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "flirting", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/flirting`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);
@@ -354,7 +366,7 @@ export default function FlirtingTestPage() {
               <label className="text-sm font-medium text-slate-300">생년월일 (도화살 기운 추출)</label>
               <BirthDateInput
                 value={birthDate}
-                onChange={setBirthDate}
+                onChange={(value) => { begin(); setBirthDate(value); }}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-fuchsia-500"
               />
             </div>
@@ -506,7 +518,7 @@ export default function FlirtingTestPage() {
             </section>
 
             <button
-              onClick={() => setStep("input")}
+              onClick={() => { started.current = false; setStep("input"); }}
               className="w-full py-3 rounded-2xl border border-slate-800 text-slate-400 hover:text-white text-sm flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-4 h-4" />

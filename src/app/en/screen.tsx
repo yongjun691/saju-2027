@@ -1,0 +1,175 @@
+"use client";
+import { useRef, useState, useEffect, type FormEvent } from "react";
+import KoreanLunarCalendar from "korean-lunar-calendar";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, Copy, Download, Sparkles, RotateCcw } from "lucide-react";
+import { calculateIlju, calculateCompatibility, type SajuResult } from "@/lib/saju";
+import { quizEvent } from "@/lib/quiz-events";
+import { menu, questions, reading, type Quiz } from "./quizzes";
+import { guardian } from "./guardian";
+import { Picks } from "./shop";
+
+type Result = ReturnType<typeof reading>;
+type Phase = "birth" | "questions" | "reveal" | "result";
+
+export default function QuizScreen({quiz}:{quiz:Quiz}) {
+  const entry = menu[quiz], qs=questions[quiz];
+  const started=useRef(false);
+  function begin(){
+    if(started.current) return;
+    started.current=true;
+    quizEvent("test_start",quiz,"en");
+  }
+  const [step,setStep]=useState<Phase>("birth");
+  const [date,setDate]=useState("");
+  const [lunar,setLunar]=useState(false);
+  const [leap,setLeap]=useState(false);
+  const [day,setDay]=useState<SajuResult|null>(null);
+  const [answers,setAnswers]=useState<number[]>([]);
+  const [message,setMessage]=useState("");
+  const [shareFallback,setShareFallback]=useState("");
+  const [invite,setInvite]=useState("");
+  const card=useRef<HTMLDivElement>(null);
+  const heading=useRef<HTMLHeadingElement>(null);
+  const [result,setResult]=useState<Result|null>(null);
+  useEffect(()=>{
+    if(step!=="birth"){
+      heading.current?.focus({preventScroll:true});
+      window.scrollTo(0,0);
+    }
+  },[answers.length,step]);
+
+  function finish(s:SajuResult, choices:number[]){
+    setResult(reading(quiz,s,choices));
+    quizEvent("test_complete",quiz,"en");
+    setStep("reveal");
+  }
+  function start(e:FormEvent) {
+    e.preventDefault();
+    if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)) {
+      setMessage("Enter a full birth date in YYYY-MM-DD format.");
+      return;
+    }
+    const [year,month,d]=date.split("-").map(Number);
+    const now = new Date();
+    const s=year>=1000 && calculateIlju(year,month,d,lunar?"lunar":"solar",lunar&&leap);
+    let solar={year,month,day:d};
+    if(s && lunar) {
+      const calendar = new KoreanLunarCalendar();
+      calendar.setLunarDate(year,month,d,leap);
+      solar=calendar.getSolarCalendar();
+    }
+    if(s && new Date(solar.year,solar.month-1,solar.day)>now){
+      setMessage("Choose a birth date no later than today.");
+      return;
+    }
+    if(!s || !guardian(s.ilju)) {
+      setMessage("Check your birth date and calendar. Please enter a valid date in the past.");
+      return;
+    }
+    const friend=new URLSearchParams(window.location.hash.slice(1)).get("match") || new URLSearchParams(window.location.search).get("from");
+    setInvite(quiz==="saju-2027" && friend && guardian(friend) ? friend : "");
+    setDay(s);
+    setAnswers([]);
+    setMessage("");
+    begin();
+    if(qs.length) setStep("questions");
+    else finish(s,[]);
+  }
+  function choose(value:number) {
+    if(!day || answers.length>=qs.length) return;
+    const next=[...answers,value];
+    setAnswers(next);
+    if(next.length===qs.length)finish(day,next);
+  }
+  async function save(){
+    if(!card.current) return;
+    try{
+      const {toPng}=await import("html-to-image");
+      await Promise.all(Array.from(card.current.querySelectorAll("img")).map(img=>img.decode()));
+      const image=await toPng(card.current,{pixelRatio:2,skipFonts:true});
+      const a=document.createElement("a");
+      a.download="K-Saju-"+quiz+".png";
+      a.href=image;
+      a.click();
+      quizEvent("card_save",quiz,"en");
+      setMessage("Card ready. Check your downloads.");
+    } catch {setMessage("Your browser couldn’t save this card. Try taking a screenshot.");}
+  }
+  async function share(){
+    if(!day)return;
+    quizEvent("share_click",quiz,"en");
+    const url=new URL("/"+quiz,location.origin);
+    if(quiz==="saju-2027")url.searchParams.set("from",day.ilju);
+    try{
+      await navigator.clipboard.writeText(url.href);
+      setMessage("Link copied. Send it to a friend!");
+      setShareFallback("");
+    } catch {
+      setMessage("Copy the link below to share.");
+      setShareFallback(url.href);
+    }
+  }
+  const q=qs[answers.length];
+  const match=invite && day ? calculateCompatibility(invite,day.ilju).score : null;
+  return <main className={"kmain kquiz k"+quiz}>
+    <p className="kover">{step==="questions"?"Question "+(answers.length+1)+" of "+qs.length:"K-Saju.zip · "+entry.label}</p>
+    <h1 tabIndex={-1} ref={heading}>{step==="birth"?entry.title:step==="questions"?q[0]:step==="reveal"?"Your card is ready":quiz==="saju-2027"?"Meet your guardian":quiz==="pastlife"?"Your past life":"Your flirting style"}</h1>
+    {step==="birth" && <>
+      <p className="klead">{entry.sub}</p>
+      <form className="kbox" onSubmit={start}>
+        <label>Birth date{lunar ?
+          <input required type="text" inputMode="numeric" maxLength={10} placeholder="YYYY-MM-DD" value={date}
+            onChange={e=>{
+              begin();
+              const n=e.target.value.replace(/[^0-9]/g,"").slice(0,8);
+              setDate([n.slice(0,4),n.slice(4,6),n.slice(6)].filter(Boolean).join("-"));
+              setMessage("");
+            }} />
+          : <input type="date" required value={date} min="1000-01-01" onChange={e=>{begin();setDate(e.target.value);setMessage("");}}/>}</label>
+        <label>Calendar<select value={lunar?"lunar":"solar"} onChange={e=>{setLunar(e.target.value==="lunar");setLeap(false);setDate("");setMessage("");}}>
+          <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
+        </select></label>
+        {lunar && <label className="kcheck"><input type="checkbox" checked={leap} onChange={e=>setLeap(e.target.checked)}/> Lunar leap month</label>}
+        <p className="khint">Use the date where you were born. No birth time or name needed.</p>
+        {message && <p role="alert">{message}</p>}
+        <button className="kcta" type="submit">{entry.action}<ArrowRight size={18}/></button>
+      </form>
+    </>}
+    {step==="questions" && <div className="kstack">
+      <progress max={qs.length} value={answers.length+1}/>
+      {q.slice(1).map((answer,i)=>{
+        if(typeof answer==="string")return null;
+        return <button type="button" key={answers.length+"-"+i} className="kanswer" onClick={()=>choose(answer[1])}>
+          <span>{"ABCD"[i]}</span>{answer[0]}</button>;
+      })}
+      <button className="kplain" onClick={()=>answers.length?setAnswers(answers.slice(0,-1)):setStep("birth")}>← Back</button>
+    </div>}
+    {step==="reveal" && <div className="kbox kreveal">
+      <Image src={"/images/animals/"+entry.animal+".webp"} width={130} height={130} alt=""/>
+      <p>Discover your day element and see what it brings to your story.</p>
+      <button className="kcta" onClick={()=>{setStep("result");quizEvent("result_view",quiz,"en");}}>See my result <Sparkles size={17}/></button>
+    </div>}
+    {step==="result" && result && day && <>
+      <div className="kcard" ref={card}>
+        <small>✦ &nbsp; {entry.label} · {result.element} &nbsp; ✦</small>
+        <Image src={"/images/animals/"+result.animal+".webp"} width={136} height={136} alt={result.animal}/>
+        <h2>{result.title}</h2><p>{result.story}</p>
+        <div className="kscores">{result.labels.map((label,i)=><div key={label}><span>{label}</span><b>{result.scores[i]}</b></div>)}</div>
+        <div className="kdomain">SAJU2027.COM</div>
+      </div>
+      <div className="kactions"><button onClick={save}><Download size={16}/>Save card</button>
+      <button onClick={share}><Copy size={16}/>{quiz==="saju-2027"?"Copy match link":"Copy quiz link"}</button></div>
+      {quiz==="saju-2027" && <p className="khint">Your match link shares your guardian type, never your birth date.</p>}
+      <p role="status">{message}</p>
+      {shareFallback && <input aria-label="Share link" readOnly value={shareFallback} onFocus={e=>e.target.select()}/>}
+      {match!==null && <div className="knotice"><strong>You and {guardian(invite)?.[0]} · {match}/100</strong>
+        <p>{match>=90?"A natural team. Try making something together.":match>=75?"An easy rhythm. Take turns planning a day out.":"A lively contrast. Compare what each of you finds fun."}</p></div>}
+      <div className="kbox">{result.lines.map(([title,body])=><section key={title}><h3>{title}</h3><p>{body}</p></section>)}</div>
+      <Picks items={[result.item]} quiz={quiz}/>
+      <button className="kplain" onClick={()=>{started.current=false;setStep("birth");setResult(null);setMessage("");setShareFallback("");setDate("");setAnswers([]);setDay(null);window.scrollTo(0,0);}}><RotateCcw size={15}/>Try again</button>
+      <Link href="/en" className="kcta">Explore all three quizzes <ArrowRight size={17}/></Link>
+    </>}
+  </main>;
+}
