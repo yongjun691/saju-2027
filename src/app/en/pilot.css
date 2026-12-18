@@ -64,3 +64,9 @@
 .ks .kpicks>div{margin-top:12px}
 .ks .kpicks a,.ks .knotice a{font-size:14px;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){.ks{padding:0 16px 25px}.ks .knav>div{gap:12px}.ks .knav{font-size:13px}.ks .ksbrand{font-size:16px}.ks .kentry{gap:14px;padding:20px 16px}.ks .kentry:not(.kentry0)>svg{display:none}.ks .kentry0 strong{font-size:13px}.ks .kentry p{font-size:13px}.ks .kbox{padding:19px}.ks .kactions button{font-size:13px}.ks .kentry0 img{width:29%}}
+.ks .ksection{margin-top:34px}
+.ks .ksection>.kover{margin-bottom:12px}
+.ks .kmini{padding:16px;gap:14px}
+.ks .kmini img{width:15%}
+.ks .kmini h2{font-size:clamp(19px,3.4vw,22px);margin:0 0 5px}
+.ks .kmini p{font-size:13px}

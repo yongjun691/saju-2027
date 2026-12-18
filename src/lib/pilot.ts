@@ -1,11 +1,14 @@
-export const paths = ["/", "/saju-2027", "/pastlife", "/flirting", "/gift"] as const;
-export const koreanOnly = [
+// Pages with an English version at /en/<path>. Keep in step with src/app/en/extras.ts.
+export const translated = [
   "persona", "love", "money", "cutoff", "impression", "helper", "kkondae",
   "procrastination", "ideal-love", "villain", "intuition", "scent-aura", "scent",
   "jealousy", "groupchat", "drinking", "recharge", "reconcile", "travel",
   "pokerface", "comfort", "dopamine", "hwagae", "breakup", "decision", "nunchi",
-  "spending", "charisma", "foodie", "secret-keeper", "gift-sense", "ilju",
-];
+  "spending", "charisma", "foodie", "secret-keeper", "gift-sense",
+] as const;
+export const paths = ["/", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
+// Korean-only pages (the 60 day-pillar dictionary).
+export const koreanOnly = ["ilju"];
 export function isPilot(path: string) {
   return paths.some(item => item === path);
 }

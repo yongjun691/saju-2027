@@ -78,17 +78,35 @@ for(let i=1;i<=60;i++){
   assert.ok(calculateCompatibility("병자",s.ilju).score>=52);
 }
 assert.equal(seen.size,60);
-for(const quiz of ["pastlife","flirting"]){
-  assert.equal(questions[quiz].length,6);
+const sample=calculateIlju(1995,4,15);
+const quizIds=Object.keys(questions).filter(id=>id!=="saju-2027");
+assert.equal(quizIds.length,33);
+let patterns=0;
+for(const quiz of quizIds){
+  const qs=questions[quiz];
+  assert.equal(qs.length,6,quiz);
+  const width=qs[0].length-1;
+  for (const q of qs) assert.ok(q.length-1===width && q.slice(1).every(x=>typeof x[0]==="string" && x[0] && Number.isInteger(x[1]) && x[1]>=0),quiz);
   const titles=new Set();
-  for (const q of questions[quiz]) assert.deepEqual(q.slice(1).map(x=>x[1]).sort(),[0,1,2,3]);
-  for(let mask=0;mask<4096;mask++){
-    const answers=questions[quiz].map((q,i)=>q[1+((mask>>(2*i))&3)][1]);
-    const r=reading(quiz,{ilju:"병자",jiji:"자",element:"화"},answers);
-    assert.ok(r.title && r.item && r.scores.every(score=>score>0 && score<100));
+  for(let mask=0;mask<width**6;mask++){
+    let m=mask;
+    const answers=qs.map(q=>{const v=q[1+(m%width)][1]; m=Math.floor(m/width); return v;});
+    const r=reading(quiz,sample,answers);
+    assert.ok(r.title && r.item && r.story && r.lines.length>=3,quiz);
+    assert.equal(r.labels.length,r.scores.length,quiz);
+    for(const score of r.scores) if(typeof score==="number") assert.ok(score>=1 && score<=99,quiz+" "+score);
     titles.add(r.title);
+    patterns++;
   }
-  assert.equal(titles.size,4);
+  assert.ok(titles.size>=3,quiz);
+}
+for(let i=1;i<=60;i++){
+  const d=new Date(Date.UTC(1998,0,i));
+  const s=calculateIlju(1998,d.getUTCMonth()+1,d.getUTCDate());
+  for(const quiz of quizIds){
+    const r=reading(quiz,s,questions[quiz].map(q=>q[1][1]));
+    assert.ok(r.title && r.item,quiz+" "+s.ilju);
+  }
 }
 const checks=[
   ["/","KR",null],["/","US","/en"],["/en","KR","/"],["/en","GB",null],
@@ -96,7 +114,7 @@ const checks=[
   ["/flirting","CA","/en/flirting"],["/gift","GB","/en/gift"],
   ["/saju-2027?name=sample&utm_campaign=one","US","/en/saju-2027?utm_campaign=one"],
   ["/saju-2027","KR",null],["/unknown","US",null],
-  ["/love","US","/en?original=%2Flove"],["/en?lang=ko","US","/"],
+  ["/love","US","/en/love"],["/ilju","US","/en?original=%2Filju"],["/secret-keeper","KR",null],["/en?lang=ko","US","/"],
   ["/?lang=en","KR","/en"],["/flirting?lang=auto","US","/en/flirting"],
   ["/","US",null,"saju_lang=ko"],["/","KR","/en","saju_lang=en"]
 ];
@@ -118,7 +136,7 @@ for(const [route,country,target,cookie] of checks){
   verify(res.headers,target,route);
   if(route.includes("lang="))assert.match(res.headers.get("set-cookie"),/saju_lang=/);
 }
-console.log("PASS 60 guardian cards, 8192 quiz patterns, URL mapping, cookie, UTM and affiliate cases.");
+console.log("PASS 60 guardian cards, "+patterns+" answer patterns across "+quizIds.length+" quizzes, URL mapping, cookie, UTM and affiliate cases.");
 async function smoke() {
   for(const [route,country,target,cookie] of checks){
     const h=headers(country);
@@ -128,7 +146,7 @@ async function smoke() {
     assert.equal(r.status,target?307:route==="/unknown"?404:200,route);
     await r.text();
   }
-  for(const path of ["/en","/en/gift","/en/saju-2027","/en/flirting","/en/pastlife"]){
+  for(const path of ["/en","/en/gift","/en/saju-2027",...quizIds.map(id=>"/en/"+id)]){
     const html=await(await fetch(origin+path,{headers:headers("US")})).text();
     assert.ok(html.includes("K-Saju.zip") && !html.includes("gift-link.kakao.com") && !html.includes("link.coupang.com"),path);
   }
@@ -140,6 +158,6 @@ async function smoke() {
     const payload=await r.json();
     assert.deepEqual(payload.market,marketFor(countryOf(headers(country)),process.env),country);
   }
-  console.log("PASS local HTTP redirects, 5 English routes, Amazon markets and KR exclusion.");
+  console.log("PASS local HTTP redirects, "+(quizIds.length+3)+" English routes, Amazon markets and KR exclusion.");
 }
 if(process.env.PILOT_ORIGIN)smoke().catch(e=>{console.error(e);process.exitCode=1;});

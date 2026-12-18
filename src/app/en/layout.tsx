@@ -3,8 +3,8 @@ import { EnglishNav } from "./navigation";
 import "./pilot.css";
 
 export const metadata: Metadata = {
-  title: "K-Saju.zip | Three free Korean astrology quizzes",
-  description:"Meet your 2027 guardian, visit a past life in Korea or find your flirting style. Free, no sign-up.",
+  title: "K-Saju.zip | 34 free Korean astrology quizzes",
+  description:"Meet your 2027 guardian, visit a past life in Korea, find your flirting style and 31 more saju quizzes. Free, no sign-up.",
   openGraph: { siteName:"K-Saju.zip", locale:"en_US", type:"website" },
 };
 export default function EnglishLayout({children}:{children:React.ReactNode}) {

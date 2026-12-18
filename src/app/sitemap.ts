@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ILJU_DB } from "@/data/iljuData";
+import { translated } from "@/lib/pilot";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju2027.com";
 
@@ -32,7 +33,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    ...["/en", "/en/saju-2027", "/en/flirting", "/en/pastlife", "/en/gift"].map((path) => ({
+    ...["/en", "/en/saju-2027", "/en/flirting", "/en/pastlife", "/en/gift", ...translated.map((slug) => "/en/" + slug)].map((path) => ({
       url: SITE_URL + path, lastModified: now,
     })),
     ...iljuPages,

@@ -1,14 +1,24 @@
 import type { SajuResult } from "@/lib/saju";
 import { details, elements } from "./guardian";
+import { extras } from "./extras";
 
-export const menu = {
+const core = {
   "saju-2027": { title:"Your 2027 guardian", sub:"Which of the 60 guardians is yours? Get your card, then compare it with a friend.", action:"Reveal my guardian", animal:"dragon", label:"Guardian" },
   pastlife: { title:"Who were you in a past life?", sub:"Step into old Korea. Six choices reveal the job you held and the talent you kept.", action:"Step back in time", animal:"horse",label:"Past life" },
   flirting: { title:"What’s your flirting style?", sub:"Six little moments reveal your dohwa, the Korean idea of magnetic charm.", action:"Find my style", animal:"rabbit",label:"Flirting" },
 };
-export type Quiz = keyof typeof menu;
-type Question = [string, ...[string,number][]];
-export const questions: Record<Quiz, Question[]> = {
+type Core = keyof typeof core;
+type Entry = { title:string; sub:string; action:string; animal:string; label:string; heading:string; cat:"saju"|"relation"|"fun" };
+const coreHeadings: Record<Core,[string,"saju"|"relation"|"fun"]> = {
+  "saju-2027":["Meet your guardian","saju"], pastlife:["Your past life","fun"], flirting:["Your flirting style","relation"],
+};
+export const menu: Record<string, Entry> = {
+  ...Object.fromEntries((Object.keys(core) as Core[]).map(id=>[id,{...core[id],heading:coreHeadings[id][0],cat:coreHeadings[id][1]}])),
+  ...Object.fromEntries(Object.entries(extras).map(([id,x])=>[id,{title:x.title,sub:x.sub,action:x.action,animal:x.animal,label:x.label,heading:x.heading,cat:x.cat}])),
+};
+export type Quiz = string;
+export type Question = [string, ...[string,number][]];
+const coreQuestions: Record<Core, Question[]> = {
   "saju-2027": [],
   pastlife: [
     ["You wake up in Hanyang, the old capital of Korea. What comes first?",["Check market prices. I have a business idea.",0],["Find an inn serving hot rice soup.",2],["Watch quietly to see who has power.",3],["Help a villager being treated unfairly.",1]],
@@ -28,8 +38,13 @@ export const questions: Record<Quiz, Question[]> = {
   ],
 };
 
+export const questions: Record<Quiz, Question[]> = {
+  ...coreQuestions,
+  ...Object.fromEntries(Object.entries(extras).map(([id,x])=>[id,x.q])),
+};
+
 type Profile = [string,string,string,string,string,string,number,number,number];
-const profiles: Record<Exclude<Quiz,"saju-2027">,Profile[]> = {
+const profiles: Record<Exclude<Core,"saju-2027">,Profile[]> = {
   pastlife:[
     ["The market magnate","You could walk into the market with an empty purse and walk out with a deal.","At the Mapo docks, traders came to you for a second opinion. You knew what someone needed before they finished a sentence.","You’re still the one who spots a good idea and knows exactly who would buy it.","Pitch one small idea to someone who would actually use it.","Gold coin key ring",86,93,88],
     ["The secret royal inspector","An ordinary scholar on the road, the king’s eyes and ears after dark.","You travelled in plain clothes and kept careful notes until the moment came to reveal your royal badge.","When two stories disagree, you know which question to ask next.","Save your strongest evidence for a moment when it can help someone.","Metal pen set",90,79,91],
@@ -43,11 +58,100 @@ const profiles: Record<Exclude<Quiz,"saju-2027">,Profile[]> = {
     ["The witty romantic","One minute you’re making them laugh. The next, you mean every word.","Your running joke suddenly gives way to a very specific, very real compliment.","A joke at the wrong time can hide how much you care.","Let one honest moment stand without a punchline.","Citrus perfume",84,79,90],
   ],
 };
-export function reading(quiz:Quiz, saju:SajuResult, answers:number[]) {
+const ELEMENT_INDEX = { 목:0, 화:1, 토:2, 금:3, 수:4 } as const;
+// Element of each stem and branch, as on the Korean scent page.
+const STEM_EL: Record<string, number> = { 갑:0, 을:0, 병:1, 정:1, 무:2, 기:2, 경:3, 신:3, 임:4, 계:4 };
+const BRANCH_EL: Record<string, number> = { 자:4, 축:2, 인:0, 묘:0, 진:2, 사:1, 오:1, 미:2, 신:3, 유:3, 술:2, 해:4 };
+const TIE_ORDER = [0, 3, 4, 1, 2];        // wood, metal, water, fire, earth
+const CONTROLLED_BY = [3, 4, 0, 1, 2];    // metal controls wood, water fire, wood earth, fire metal, earth water
+function weakestElement(s: SajuResult) {
+  const counts = [0, 0, 0, 0, 0];
+  for (const gapja of [s.yearGapja, s.monthGapja, s.dayGapja]) {
+    if (gapja[0] in STEM_EL) counts[STEM_EL[gapja[0]]]++;
+    if (gapja[1] in BRANCH_EL) counts[BRANCH_EL[gapja[1]]]++;
+  }
+  return [...TIE_ORDER].sort((a, b) => counts[a] - counts[b])[0];
+}
+export type Reading = { title:string; story:string; item:string; scores:(number|string)[]; labels:string[]; units:string[];
+  element:string; animal:string; lines:[string,string][] };
+function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
+  const x = extras[quiz];
+  const g = details(saju);
+  const [element, trait] = elements[saju.element];
+  const totals = x.r.map(()=>0);
+  answers.forEach(value => totals[value]++);
+  const idx = totals.indexOf(Math.max(...totals));
+  const el = ELEMENT_INDEX[saju.element];
+  if (x.persona) {
+    // Same gap analysis as the Korean page: same element, generating pair, or a clash.
+    const self = x.persona[el], mask = x.persona[idx];
+    const pseed = saju.ilju.charCodeAt(0) % 9;
+    const near = (el + 1) % 5 === idx || (idx + 1) % 5 === el;
+    const gap = el === idx
+      ? [86 + pseed, "Low", "The no-mask, same-inside-and-out type", "You live as your birth temperament, so there’s little inner conflict. A healthy mind!",
+        "You don’t bother acting like someone else in front of people. Not everyone will love it, but you last a long time with people who like the real you.",
+        "Honesty can land like a fastball, so add a cushioning phrase or two only on important occasions and you’re perfect."]
+      : near
+      ? [63 + pseed, "Medium", "The socially savvy pro", "A balanced type whose true self and mask coexist naturally, with a sharp sense for reading the room.",
+        "Outside you wear the mask flexibly to fit the moment, but once you shut your door at home your battery drains fast. People think you’re naturally warm, but you’re spending a huge amount of energy.",
+        "Secure one no-plans recharge day a week with notifications off and nobody to please. That’s how you last."]
+      : [31 + pseed, "Very high", "The double life, 180° apart", "An angel mask outside, while inside you’ve already rehearsed quitting and cutting people off!",
+        "You’re getting through social life wearing a mask that’s the opposite of your birth temperament. People see you as capable and easy-going, but inside you’re likely wearing down a little every day.",
+        "You don’t have to be a good person to everyone. This week, politely turn down just one easy favour someone asks of you. You’ll breathe again."];
+    return { title: gap[2] as string, story: gap[3] as string, item: self[4], scores: [gap[0] as number, gap[1] as string],
+      labels: ["Self–mask match", "Burnout risk"], units: ["%", ""], element, animal: g.animal,
+      lines: [["Your true self · " + element, self[0] + ". " + self[1]], ["Your social mask", mask[2] + ". " + mask[3]],
+        ["The gap between them", gap[4] as string], ["Try this", gap[5] as string]] };
+  }
+  const [title, line, story, plus, minus, tip, item] = x.r[idx].text;
+  const seed = saju.ilju.charCodeAt(0) % 7;
+  const bonus = x.eb[el] ?? [];
+  const value = x.flag ? saju[x.flag.on] : "";
+  const hit = x.flag ? x.flag.list.includes(value) ? x.flag : x.flag.alt?.list.includes(value) ? x.flag.alt : null : null;
+  const flag: { bonus: number; bonus2: number; yes: string } | null = hit
+    ? { bonus: hit.bonus, bonus2: hit === x.flag ? x.flag.bonus2 ?? 0 : 0, yes: hit.yes } : null;
+  const scores = x.r[idx].base.map((base, i): number|string => {
+    const extra = i === 0 ? (flag ? flag.bonus : x.flag?.miss ?? 0) : i === 1 ? (flag ? flag.bonus2 : x.flag?.miss2 ?? 0) : 0;
+    const add = bonus[i] ?? 0;
+    if (x.style === "temp" && i === 0) return (base + add + (seed % 5) * 0.1).toFixed(1);
+    if (x.style === "aura" && i === 0) return base + add + (seed % 3);
+    const vary = x.style === "old" ? [seed, (seed * 2) % 7, (seed * 3) % 8][i]
+      : x.style === "intuition" ? [seed, (seed * 2) % 9][i]
+      : x.style === "temp" ? seed
+      : [seed, seed % 4, (seed * 3) % 8][i];
+    const n = Math.min(99, Math.max(1, base + add + extra + vary));
+    if (x.tiers && i === x.tiers.i) return x.tiers.cut.find(([min]) => n >= min)?.[1] ?? n;
+    if (x.ratio && i === x.ratio.i) return n >= 50 ? x.ratio.hi + " " + n + "%" : x.ratio.lo + " " + (100 - n) + "%";
+    return n;
+  });
+  const lines: [string,string][] = [["Your story", story], [x.heads[0], plus], [x.heads[1], minus]];
+  if (x.scent) {
+    const weak = weakestElement(saju), w = x.scent.el[weak], avoid = x.scent.el[CONTROLLED_BY[weak]];
+    const filled = weak === 1 || weak === 2;
+    scores[0] = Math.min(99, x.r[idx].base[0] + seed + (filled ? 2 : 0));
+    lines.push(["Your 2027 lucky note", w.main + " × " + x.scent.accent[idx]],
+      ["Why this note", "Of the six characters in your year, month and day pillars (birth hour not included), the element you have least of is " + w.name + ", " + w.meaning + ". So your 2027 scent family is " + w.family + ", with " + w.main + " as the main note. " + (filled
+        ? "2027 is a jeongmi (丁未) year, strong in fire and earth, so the year itself helps fill in your missing " + w.name + ". The scent rides that flow."
+        : "2027 is a jeongmi (丁未) year, strong in fire and earth, so the year alone won’t fill in your missing " + w.name + ". A scent you smell every day helps top it up.")],
+      ["Scent to avoid", avoid.heavy + ". In the five elements, " + avoid.name + " controls " + w.name + ", so a heavy " + avoid.family + " scent can smother the element you need. If you wear it, keep it light."]);
+  }
+  if (x.flag) lines.push([x.flag.heading, (flag ? flag.yes : x.flag.no).replace("{v}", value)]);
+  lines.push([element + " energy", trait], ["Try this", tip]);
+  if (x.notes) {
+    const key = x.notes.on === "element" ? saju.element : saju.cheongan;
+    const note = x.notes.map[key];
+    if (note) lines.splice(lines.length - 1, 0, [x.notes.heading, note]);
+  }
+  const lucky = x.lucky?.[el];
+  if (lucky) lines.push(["Your 2027 lucky item", lucky[1]]);
+  return { title, story: line, item: lucky ? lucky[0] : item, scores, labels: x.metrics, units: x.units ?? x.metrics.map(()=>"%"), element, animal: g.animal, lines };
+}
+export function reading(quiz:Quiz, saju:SajuResult, answers:number[]): Reading {
+  if (Object.hasOwn(extras, quiz)) return extraReading(quiz, saju, answers);
   const g = details(saju);
   const [element, trait, charm] = elements[saju.element];
   if (quiz === "saju-2027") {
-    return { ...g, labels:["Money","Love","Career"], element, lines:[
+    return { title:g.title, story:g.story, item:g.item, scores:g.scores, animal:g.animal, units:["","",""], labels:["Money","Love","Career"], element, lines:[
       ["Your day element",trait],
       ["Lucky details",g.colour + " · Number " + g.number],
       ["Easy chemistry",g.friends],
@@ -56,11 +160,11 @@ export function reading(quiz:Quiz, saju:SajuResult, answers:number[]) {
   }
   const totals = [0,0,0,0];
   answers.forEach(value => totals[value]++);
-  const [title,story,detail,habit,tip,item,a,b,c] = profiles[quiz][totals.indexOf(Math.max(...totals))];
+  const [title,story,detail,habit,tip,item,a,b,c] = profiles[quiz as Exclude<Core,"saju-2027">][totals.indexOf(Math.max(...totals))];
   const past = quiz === "pastlife";
   const seed = saju.ilju.charCodeAt(0) % (past ? 7 : 8);
   const scores = [a + seed,b + (seed * 2) % 6,c + (seed * 3) % (past ? 5 : 8)].map(n=>Math.min(99,n));
-  return {title,story,item,scores,element,animal:g.animal,
+  return {title,story,item,scores,element,animal:g.animal,units:["","",""],
     labels:past?["Rarity","Fortune","Talent"]:["Charm","Instinct","Spark"],
     lines:[[past?"Your story":"Signature move",detail],[element + (past?" energy":" charm"),past?trait:charm],[past?"A habit you kept":"A blind spot",habit],["Try this",tip]]};
 }

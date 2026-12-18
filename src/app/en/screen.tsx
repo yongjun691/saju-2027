@@ -48,7 +48,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
   function start(e:FormEvent) {
     e.preventDefault();
     if(!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(date)) {
-      setMessage("Enter a full birth date in YYYY-MM-DD format.");
+      setMessage("Enter all 8 digits of your birth date: year, month, day (YYYYMMDD).");
       return;
     }
     const [year,month,d]=date.split("-").map(Number);
@@ -115,19 +115,18 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
   const match=invite && day ? calculateCompatibility(invite,day.ilju).score : null;
   return <main className={"kmain kquiz k"+quiz}>
     <p className="kover">{step==="questions"?"Question "+(answers.length+1)+" of "+qs.length:"K-Saju.zip · "+entry.label}</p>
-    <h1 tabIndex={-1} ref={heading}>{step==="birth"?entry.title:step==="questions"?q[0]:step==="reveal"?"Your card is ready":quiz==="saju-2027"?"Meet your guardian":quiz==="pastlife"?"Your past life":"Your flirting style"}</h1>
+    <h1 tabIndex={-1} ref={heading}>{step==="birth"?entry.title:step==="questions"?q[0]:step==="reveal"?"Your card is ready":entry.heading}</h1>
     {step==="birth" && <>
       <p className="klead">{entry.sub}</p>
       <form className="kbox" onSubmit={start}>
-        <label>Birth date{lunar ?
-          <input required type="text" inputMode="numeric" maxLength={10} placeholder="YYYY-MM-DD" value={date}
+        <label>Birth date (year, month, day)
+          <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" value={date}
             onChange={e=>{
               begin();
               const n=e.target.value.replace(/[^0-9]/g,"").slice(0,8);
               setDate([n.slice(0,4),n.slice(4,6),n.slice(6)].filter(Boolean).join("-"));
               setMessage("");
-            }} />
-          : <input type="date" required value={date} min="1000-01-01" onChange={e=>{begin();setDate(e.target.value);setMessage("");}}/>}</label>
+            }} /></label>
         <label>Calendar<select value={lunar?"lunar":"solar"} onChange={e=>{setLunar(e.target.value==="lunar");setLeap(false);setDate("");setMessage("");}}>
           <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
         </select></label>
@@ -156,7 +155,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
         <small>✦ &nbsp; {entry.label} · {result.element} &nbsp; ✦</small>
         <Image src={"/images/animals/"+result.animal+".webp"} width={136} height={136} alt={result.animal}/>
         <h2>{result.title}</h2><p>{result.story}</p>
-        <div className="kscores">{result.labels.map((label,i)=><div key={label}><span>{label}</span><b>{result.scores[i]}</b></div>)}</div>
+        {result.labels.length>0 && <div className="kscores" style={{gridTemplateColumns:"repeat("+result.labels.length+",1fr)"}}>{result.labels.map((label,i)=><div key={label}><span>{label}</span><b>{result.scores[i]}{result.units[i]}</b></div>)}</div>}
         <div className="kdomain">SAJU2027.COM</div>
       </div>
       <div className="kactions"><button onClick={save}><Download size={16}/>Save card</button>
@@ -169,7 +168,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
       <div className="kbox">{result.lines.map(([title,body])=><section key={title}><h3>{title}</h3><p>{body}</p></section>)}</div>
       <Picks items={[result.item]} quiz={quiz}/>
       <button className="kplain" onClick={()=>{started.current=false;setStep("birth");setResult(null);setMessage("");setShareFallback("");setDate("");setAnswers([]);setDay(null);window.scrollTo(0,0);}}><RotateCcw size={15}/>Try again</button>
-      <Link href="/en" className="kcta">Explore all three quizzes <ArrowRight size={17}/></Link>
+      <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17}/></Link>
     </>}
   </main>;
 }
