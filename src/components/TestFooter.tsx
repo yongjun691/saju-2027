@@ -252,6 +252,48 @@ const ALL_TESTS = [
     title: "사주 × 선물 센스 & 2027 개운 럭키템",
     desc: "취향 저격 vs 링크 요청, 내 센스 점수는",
   },
+  {
+    path: "/night-owl",
+    emoji: "🦉",
+    badge: "NEW",
+    title: "사주 × 아침형 vs 올빼미 DNA 테스트",
+    desc: "새벽 5시형 vs 새벽 3시형, 내 리듬은",
+  },
+  {
+    path: "/empathy",
+    emoji: "💬",
+    badge: "NEW",
+    title: "사주 × T/F 공감력 & 고민상담 스타일",
+    desc: "팩폭 vs 공감, 내 상담 스타일은",
+  },
+  {
+    path: "/pet",
+    emoji: "🐾",
+    badge: "NEW",
+    title: "사주 × 2027 개운 펫 궁합 & 집사 DNA",
+    desc: "찰떡 펫과 내 집사 헌신도는",
+  },
+  {
+    path: "/trope",
+    emoji: "🎬",
+    badge: "NEW",
+    title: "사주 × 주인공 서사 & 2027 반전 시즌",
+    desc: "인디 vs 로코, 내 인생 장르는",
+  },
+  {
+    path: "/manifest",
+    emoji: "🍀",
+    badge: "NEW",
+    title: "사주 × 2027 끌어당김 스타일 & 행운 코드",
+    desc: "내 행운 자석 지수와 끌어당김 방법은",
+  },
+  {
+    path: "/soundtrack",
+    emoji: "🎧",
+    badge: "NEW",
+    title: "사주 × 2027 인생 책 장르 & 소울 플레이리스트",
+    desc: "내 인생 책 장르와 플리 무드는",
+  },
 ];
 
 interface TestFooterProps {
@@ -372,7 +414,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 34종 보기
+            전체 40종 보기
           </Link>
         </div>
 

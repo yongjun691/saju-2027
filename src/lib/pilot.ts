@@ -5,6 +5,7 @@ export const translated = [
   "jealousy", "groupchat", "drinking", "recharge", "reconcile", "travel",
   "pokerface", "comfort", "dopamine", "hwagae", "breakup", "decision", "nunchi",
   "spending", "charisma", "foodie", "secret-keeper", "gift-sense",
+  "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack",
 ] as const;
 export const paths = ["/", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
 // Korean-only pages (the 60 day-pillar dictionary).

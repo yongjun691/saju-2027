@@ -155,7 +155,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
         <small>✦ &nbsp; {entry.label} · {result.element} &nbsp; ✦</small>
         <Image src={"/images/animals/"+result.animal+".webp"} width={136} height={136} alt={result.animal}/>
         <h2>{result.title}</h2><p>{result.story}</p>
-        {result.labels.length>0 && <div className="kscores" style={{gridTemplateColumns:"repeat("+result.labels.length+",1fr)"}}>{result.labels.map((label,i)=><div key={label}><span>{label}</span><b>{result.scores[i]}{result.units[i]}</b></div>)}</div>}
+        {result.labels.length>0 && <div className="kscores" style={{gridTemplateColumns:"repeat("+result.labels.length+",1fr)"}}>{result.labels.map((label,i)=><div key={label}><span>{label}</span><b className={String(result.scores[i]).length>10?"ktext":undefined}>{result.scores[i]}{result.units[i]}</b></div>)}</div>}
         <div className="kdomain">SAJU2027.COM</div>
       </div>
       <div className="kactions"><button onClick={save}><Download size={16}/>Save card</button>

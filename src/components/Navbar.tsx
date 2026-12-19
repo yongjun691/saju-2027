@@ -41,6 +41,12 @@ const NAV_ITEMS = [
   { href: "/foodie", label: "먹복·식탐" },
   { href: "/secret-keeper", label: "입 무게·비밀" },
   { href: "/gift-sense", label: "선물 센스·럭키템" },
+  { href: "/night-owl", label: "아침형·올빼미" },
+  { href: "/empathy", label: "T/F 공감력" },
+  { href: "/pet", label: "개운 펫·집사" },
+  { href: "/trope", label: "주인공 서사" },
+  { href: "/manifest", label: "끌어당김·행운" },
+  { href: "/soundtrack", label: "인생 책·플리" },
 ];
 
 export default function Navbar() {
@@ -60,7 +66,7 @@ export default function Navbar() {
           </Link>
           <a href={englishPath(pathname) + "?lang=en"} className="ml-auto mr-3 py-2 text-xs font-bold text-amber-200" lang="en">English</a>
           <span className="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/30 font-semibold">
-            34종 무료 테스트
+            40종 무료 테스트
           </span>
         </div>
 

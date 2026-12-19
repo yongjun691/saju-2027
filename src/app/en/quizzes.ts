@@ -109,7 +109,7 @@ function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
   const value = x.flag ? saju[x.flag.on] : "";
   const hit = x.flag ? x.flag.list.includes(value) ? x.flag : x.flag.alt?.list.includes(value) ? x.flag.alt : null : null;
   const flag: { bonus: number; bonus2: number; yes: string } | null = hit
-    ? { bonus: hit.bonus, bonus2: hit === x.flag ? x.flag.bonus2 ?? 0 : 0, yes: hit.yes } : null;
+    ? { bonus: hit.bonus, bonus2: hit.bonus2 ?? 0, yes: hit.yes } : null;
   const scores = x.r[idx].base.map((base, i): number|string => {
     const extra = i === 0 ? (flag ? flag.bonus : x.flag?.miss ?? 0) : i === 1 ? (flag ? flag.bonus2 : x.flag?.miss2 ?? 0) : 0;
     const add = bonus[i] ?? 0;
@@ -124,6 +124,8 @@ function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
     if (x.ratio && i === x.ratio.i) return n >= 50 ? x.ratio.hi + " " + n + "%" : x.ratio.lo + " " + (100 - n) + "%";
     return n;
   });
+  const labels = [...x.metrics];
+  const units = x.units ? [...x.units] : x.metrics.map(() => "%");
   const lines: [string,string][] = [["Your story", story], [x.heads[0], plus], [x.heads[1], minus]];
   if (x.scent) {
     const weak = weakestElement(saju), w = x.scent.el[weak], avoid = x.scent.el[CONTROLLED_BY[weak]];
@@ -142,9 +144,14 @@ function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
     const note = x.notes.map[key];
     if (note) lines.splice(lines.length - 1, 0, [x.notes.heading, note]);
   }
+  const texts = (x.texts ?? []).map(t => {
+    const key = t.on === "result" ? idx : t.on === "element" ? el : saju[t.on];
+    return [t.label, (t.map as Record<string | number, string>)[key] ?? "-"] as const;
+  });
+  for (const [label, value] of texts) { scores.push(value); labels.push(label); units.push(""); }
   const lucky = x.lucky?.[el];
   if (lucky) lines.push(["Your 2027 lucky item", lucky[1]]);
-  return { title, story: line, item: lucky ? lucky[0] : item, scores, labels: x.metrics, units: x.units ?? x.metrics.map(()=>"%"), element, animal: g.animal, lines };
+  return { title, story: line, item: lucky ? lucky[0] : item, scores, labels, units, element, animal: g.animal, lines };
 }
 export function reading(quiz:Quiz, saju:SajuResult, answers:number[]): Reading {
   if (Object.hasOwn(extras, quiz)) return extraReading(quiz, saju, answers);

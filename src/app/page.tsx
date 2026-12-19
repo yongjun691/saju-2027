@@ -395,10 +395,76 @@ const TEST_CARDS: TestCard[] = [
     desc: "선물 고르는 센스는 몇 점? 내 선물 취향과 2027년 나에게 맞는 개운 럭키템까지!",
     tags: ["#선물센스", "#2027럭키템", "#생일친구태그"],
   },
+  {
+    href: "/night-owl",
+    category: "fun",
+    emoji: "🦉",
+    badge: "NEW",
+    badgeColor: "bg-purple-500/20 text-purple-300 border-purple-500/30",
+    gradient: "from-purple-950/60 via-slate-900 to-indigo-950/60 border-purple-400/30",
+    title: "사주 × 아침형 vs 올빼미 DNA 테스트",
+    desc: "내 몸은 새벽 5시형일까, 새벽 3시형일까? 일지 동물 시간대로 보는 아침형 지수와 밤 집중력!",
+    tags: ["#아침형인간", "#올빼미", "#생활리듬"],
+  },
+  {
+    href: "/empathy",
+    category: "relation",
+    emoji: "💬",
+    badge: "NEW",
+    badgeColor: "bg-cyan-500/20 text-cyan-300 border-cyan-500/30",
+    gradient: "from-cyan-950/60 via-slate-900 to-sky-950/60 border-cyan-400/30",
+    title: "사주 × T/F 공감력 & 고민상담 스타일",
+    desc: "'나 우울해서 빵 샀어'에 뭐라고 답해? 내 팩폭 vs 공감 비율과 찰떡 상담 메이트!",
+    tags: ["#너T야", "#공감력", "#고민상담"],
+  },
+  {
+    href: "/pet",
+    category: "saju",
+    emoji: "🐾",
+    badge: "NEW",
+    badgeColor: "bg-green-500/20 text-green-300 border-green-500/30",
+    gradient: "from-green-950/60 via-slate-900 to-lime-950/60 border-green-400/30",
+    title: "사주 × 2027 개운 펫 궁합 & 집사 DNA",
+    desc: "고양이일까 강아지일까? 내 오행과 찰떡인 반려동물과 집사 헌신도!",
+    tags: ["#반려동물", "#집사", "#2027개운"],
+  },
+  {
+    href: "/trope",
+    category: "fun",
+    emoji: "🎬",
+    badge: "NEW",
+    badgeColor: "bg-red-500/20 text-red-300 border-red-500/30",
+    gradient: "from-red-950/60 via-slate-900 to-orange-950/60 border-red-400/30",
+    title: "사주 × 주인공 서사 & 2027 반전 시즌",
+    desc: "내 인생은 어떤 장르의 영화일까? 주인공 에너지와 2027년 반전 시즌까지!",
+    tags: ["#주인공서사", "#인생영화", "#2027반전"],
+  },
+  {
+    href: "/manifest",
+    category: "saju",
+    emoji: "🍀",
+    badge: "NEW",
+    badgeColor: "bg-yellow-500/20 text-yellow-300 border-yellow-500/30",
+    gradient: "from-yellow-950/60 via-slate-900 to-amber-950/60 border-yellow-400/30",
+    title: "사주 × 2027 끌어당김 스타일 & 행운 코드",
+    desc: "내 끌어당김은 왜 아직 안 통했을까? 2027년 운을 가장 빨리 현실로 만드는 방법!",
+    tags: ["#끌어당김", "#행운코드", "#2027운세"],
+  },
+  {
+    href: "/soundtrack",
+    category: "fun",
+    emoji: "🎧",
+    badge: "NEW",
+    badgeColor: "bg-blue-500/20 text-blue-300 border-blue-500/30",
+    gradient: "from-blue-950/60 via-slate-900 to-violet-950/60 border-blue-400/30",
+    title: "사주 × 2027 인생 책 장르 & 소울 플레이리스트",
+    desc: "생년월일로 찾는 2027년 인생 책 장르와 밤 드라이브 플레이리스트 무드!",
+    tags: ["#인생책", "#플레이리스트", "#취향테스트"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (34)" },
+  { id: "all", label: "전체 (40)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -436,7 +502,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 34종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 40종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>

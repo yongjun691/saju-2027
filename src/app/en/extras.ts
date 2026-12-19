@@ -3,7 +3,7 @@
 import type { Question } from "./quizzes";
 
 type Flag = { on: "ilju" | "jiji" | "cheongan"; list: string[]; bonus: number; bonus2?: number; miss?: number; miss2?: number;
-  heading: string; yes: string; no: string; alt?: { list: string[]; bonus: number; yes: string } };
+  heading: string; yes: string; no: string; alt?: { list: string[]; bonus: number; bonus2?: number; yes: string } };
 export type Extra = {
   title: string; sub: string; action: string; animal: string; label: string; heading: string;
   cat: "saju" | "relation" | "fun";
@@ -18,10 +18,1448 @@ export type Extra = {
   tiers?: { i: number; cut: [number, string][] };
   ratio?: { i: number; hi: string; lo: string };
   notes?: { on: "element" | "cheongan"; heading: string; map: Record<string, string> };
+  texts?: { label: string; on: "result" | "element" | "jiji" | "cheongan"; map: string[] | Record<string, string> }[];
   scent?: { el: { name: string; meaning: string; family: string; main: string; heavy: string }[]; accent: string[] };
 };
 
 export const extras: Record<string, Extra> = {
+ "night-owl": {
+  "title": "Early bird or night owl? Your saju rhythm",
+  "sub": "Are you a 5 a.m. person or a 3 a.m. person? Your day animal’s hour in Korean saju reveals your best time of day.",
+  "action": "Find my rhythm",
+  "animal": "rooster",
+  "label": "Daily rhythm",
+  "heading": "Your daily rhythm",
+  "cat": "fun",
+  "q": [
+   [
+    "What time do you wake up naturally without an alarm?",
+    [
+     "Before sunrise, even before 6",
+     0
+    ],
+    [
+     "Around 8 or 9, in time for breakfast",
+     1
+    ],
+    [
+     "After 10, close to lunch",
+     2
+    ],
+    [
+     "Without an alarm, I could sleep into the afternoon",
+     3
+    ]
+   ],
+   [
+    "When does your brain work best?",
+    [
+     "Around lunchtime",
+     1
+    ],
+    [
+     "At dawn, when everyone’s asleep",
+     3
+    ],
+    [
+     "Early morning, before work",
+     0
+    ],
+    [
+     "After sunset, on the way home",
+     2
+    ]
+   ],
+   [
+    "The night before an exam or deadline, you…",
+    [
+     "Only get going after dinner",
+     2
+    ],
+    [
+     "Sleep early, wake at 4 and review",
+     0
+    ],
+    [
+     "Pull an all-nighter and head straight out",
+     3
+    ],
+    [
+     "Get it all done at a café during the day",
+     1
+    ]
+   ],
+   [
+    "Best time for weekend plans?",
+    [
+     "After 10 p.m., a late night out",
+     3
+    ],
+    [
+     "Noon, lunch",
+     1
+    ],
+    [
+     "9 a.m., brunch",
+     0
+    ],
+    [
+     "6 p.m., dinner",
+     2
+    ]
+   ],
+   [
+    "When are your replies fastest?",
+    [
+     "7 a.m.",
+     0
+    ],
+    [
+     "8 p.m.",
+     2
+    ],
+    [
+     "2 p.m.",
+     1
+    ],
+    [
+     "2 a.m.",
+     3
+    ]
+   ],
+   [
+    "Your happiest moment of the day?",
+    [
+     "A sunny lunchtime walk",
+     1
+    ],
+    [
+     "Night, when everyone’s asleep and my time begins",
+     3
+    ],
+    [
+     "Watching the sunset on the way home",
+     2
+    ],
+    [
+     "A cup of coffee in the quiet morning",
+     0
+    ]
+   ]
+  ],
+  "metrics": [
+   "Early-bird score",
+   "Night focus"
+  ],
+  "heads": [
+   "When you’re at your best",
+   "When your rhythm slips"
+  ],
+  "r": [
+   {
+    "text": [
+     "The dawn achiever",
+     "Done with half the day while others hit snooze",
+     "Your mind is clearest in the quiet before sunrise. You feel settled only after finishing your workout, study and plans for the day in the morning. But after 10 p.m., your eyelids start closing mid-conversation.",
+     "When others are dozing on the commute and you’ve already finished half of today’s work.",
+     "When dinner plans run late. At the second stop, your battery dies first.",
+     "Your morning energy is already top-notch. Pack important work into the first two hours, and set an end time for evening plans in advance. Protecting your rhythm is how you protect your energy.",
+     "Drip coffee gift set"
+    ],
+    "base": [
+     88,
+     22
+    ]
+   },
+   {
+    "text": [
+     "The midday powerhouse",
+     "Gets more energetic after lunch",
+     "You start slowly in the morning, but your focus rises with the sun. Ideas flow better in afternoon meetings than morning ones, and the more you move during the day, the better you sleep. It’s the easiest rhythm for living on everyone else’s schedule.",
+     "When everyone slumps after lunch and you stay sharp, wrapping things up.",
+     "A day without sunlight. Stuck indoors all day, your body and mood both sag.",
+     "Your daytime rhythm is already stable. Start with light tasks in the morning and schedule focused work after lunch. A ten-minute lunchtime walk protects your afternoon.",
+     "Everyday tumbler"
+    ],
+    "base": [
+     64,
+     40
+    ]
+   },
+   {
+    "text": [
+     "The sunset awakener",
+     "A zombie on the way in, the lead on the way home",
+     "You’re quiet in the morning and come alive as the sun goes down. Your head clears as quitting time nears, and your energy peaks at dinner plans or the gym. Your day really starts at 5 p.m.",
+     "After work, knocking out the hobbies and workouts you put off, all at once.",
+     "A 9 a.m. meeting. Your body is in the chair, but your mind is still under the covers.",
+     "Your evening energy is a big strength. Before an important morning, turn the lights off just 30 minutes earlier. Your morning start-up time shrinks noticeably.",
+     "Mood lamp"
+    ],
+    "base": [
+     30,
+     72
+    ]
+   },
+   {
+    "text": [
+     "The 3 a.m. owl",
+     "Sharpest at 3 a.m. while everyone sleeps",
+     "Your focus switches on once the world goes quiet. You’re hazy during the day, but after midnight the ideas pour out and alone time feels endless. The next morning, though, is always a battle.",
+     "At dawn, when everyone’s asleep and you finish what you put off in one deep session.",
+     "2 a.m. before a morning commitment. “Just a little more” comes back as five snoozed alarms.",
+     "Your night focus is a real talent. Just keep your wake-up time roughly the same every day. Even if you sleep late, a steady wake-up time tires your body less.",
+     "Heated sleep mask"
+    ],
+    "base": [
+     12,
+     92
+    ]
+   }
+  ],
+  "eb": [
+   [
+    3,
+    0
+   ],
+   [
+    1,
+    2
+   ],
+   [
+    2,
+    0
+   ],
+   [
+    0,
+    1
+   ],
+   [
+    -2,
+    4
+   ]
+  ],
+  "style": "new",
+  "flag": {
+   "on": "jiji",
+   "list": [
+    "인",
+    "묘",
+    "진",
+    "사"
+   ],
+   "bonus": 6,
+   "heading": "Your day animal’s hour",
+   "yes": "Your day branch ({v}) belongs to a morning hour in the traditional 12-animal clock (3–11 a.m.), so it lifts your early-bird score.",
+   "no": "Your day branch ({v}) belongs to the midday-to-dusk hours in the traditional 12-animal clock (11 a.m.–7 p.m.), so no bonus was added.",
+   "alt": {
+    "list": [
+     "술",
+     "해",
+     "자",
+     "축"
+    ],
+    "bonus": 0,
+    "bonus2": 6,
+    "yes": "Your day branch ({v}) belongs to the night-to-dawn hours in the traditional 12-animal clock (7 p.m.–3 a.m.), so it lifts your night focus."
+   }
+  },
+  "texts": [
+   {
+    "label": "Day animal’s hour",
+    "on": "jiji",
+    "map": {
+     "자": "Rat · 11pm–1am",
+     "축": "Ox · 1–3am",
+     "인": "Tiger · 3–5am",
+     "묘": "Rabbit · 5–7am",
+     "진": "Dragon · 7–9am",
+     "사": "Snake · 9–11am",
+     "오": "Horse · 11am–1pm",
+     "미": "Sheep · 1–3pm",
+     "신": "Monkey · 3–5pm",
+     "유": "Rooster · 5–7pm",
+     "술": "Dog · 7–9pm",
+     "해": "Pig · 9–11pm"
+    }
+   }
+  ]
+ },
+ "empathy": {
+  "title": "Thinker or feeler? Your saju comfort style",
+  "sub": "A friend says “I was sad, so I bought bread.” What do you reply? Find your facts-vs-feelings ratio and your ideal advice partner.",
+  "action": "Find my comfort style",
+  "animal": "dog",
+  "label": "T or F",
+  "heading": "Your comfort style",
+  "cat": "relation",
+  "q": [
+   [
+    "A friend says, “I was sad, so I bought bread.” Your first reply?",
+    [
+     "“What kind of bread?”",
+     0
+    ],
+    [
+     "“Oh no, what happened? Are you okay?”",
+     1
+    ],
+    [
+     "“Bread, really?” then suggest going to that bakery together",
+     2
+    ],
+    [
+     "“Aww, you were sad 😢” while thinking “but why bread?”",
+     3
+    ]
+   ],
+   [
+    "A friend tells you about the same relationship problem for the third time.",
+    [
+     "“Mm-hmm, totally,” while the verdict is already in your head",
+     3
+    ],
+    [
+     "“Let’s sort it out for real,” and list the pros and cons",
+     0
+    ],
+    [
+     "“Told you so,” then stay on the phone until dawn",
+     2
+    ],
+    [
+     "“That must have been hard again…” and sigh along",
+     1
+    ]
+   ],
+   [
+    "Watching a sad film, you…",
+    [
+     "Have tissues ready from minute ten",
+     1
+    ],
+    [
+     "Pretend to sniffle along while spotting plot holes",
+     3
+    ],
+    [
+     "Analyse: “In that situation they should have…”",
+     0
+    ],
+    [
+     "Say “I won’t cry,” then tear up when the lights go out",
+     2
+    ]
+   ],
+   [
+    "A colleague comes back after being scolded for a mistake.",
+    [
+     "Say “it’s nothing” bluntly, then bring them a coffee",
+     2
+    ],
+    [
+     "“Wow, that was too much,” while working out the cause",
+     3
+    ],
+    [
+     "Feel upset with them and listen for ages",
+     1
+    ],
+    [
+     "Make them a checklist so it won’t happen again",
+     0
+    ]
+   ],
+   [
+    "Which comment stings the most?",
+    [
+     "“How do you cry more over other people’s problems?”",
+     1
+    ],
+    [
+     "“Are you a T?”",
+     0
+    ],
+    [
+     "“I thought you’d just listen, but you gave me the answer”",
+     3
+    ],
+    [
+     "“You sound cold, but nobody looks after people like you do”",
+     2
+    ]
+   ],
+   [
+    "On the way home after giving advice, you think…",
+    [
+     "Was I too harsh earlier? Cringe",
+     2
+    ],
+    [
+     "Run through a mental checklist of whether it got solved",
+     0
+    ],
+    [
+     "I empathised well, but the answer was obvious",
+     3
+    ],
+    [
+     "Worried about their mood, you message them again",
+     1
+    ]
+   ]
+  ],
+  "metrics": [
+   "Facts vs. feelings",
+   "Advice satisfaction"
+  ],
+  "units": [
+   "",
+   "%"
+  ],
+  "heads": [
+   "When your advice shines",
+   "When it backfires"
+  ],
+  "r": [
+   {
+    "text": [
+     "The AI fact-checker",
+     "Puts up three slides of solutions instead of comfort",
+     "You see the problem before the feelings. When a friend opens up, causes, options and next steps line up in your head, and because you truly want to help, the solution comes out first. Problems often do get solved, but sometimes you hear “I just wanted comfort.”",
+     "When a stuck friend says, after your one rundown, “Now I know what to do.”",
+     "Starting with “So you should have…” when they just wanted you to listen. It hurts more because you’re right.",
+     "Your problem-solving is already the best. Before offering a fix, say one line first: “That must have been really hard.” The same advice lands far more warmly.",
+     "Hardcover journal"
+    ],
+    "base": [
+     86,
+     78
+    ]
+   },
+   {
+    "text": [
+     "The emotional echo",
+     "Tears up before the friend does",
+     "Other people’s feelings reach you as they are. You cry when they cry and get angry when they’re angry, so people often say “talking to you makes me feel better.” But their feelings stay with you long after the talk ends.",
+     "When a friend smiles again just because you sat and cried beside them.",
+     "When you cry harder than they do, and they end up comforting you.",
+     "Empathy is a rare gift. After a long talk, empty your own heart too with a walk or a warm tea. You need to stay well to be there next time.",
+     "Herbal tea gift set"
+    ],
+    "base": [
+     18,
+     90
+    ]
+   },
+   {
+    "text": [
+     "Cool outside, soft inside",
+     "Says “told you so” while already handing over tissues",
+     "You sound plain and practical, but inside you’re softer than anyone. You toss off “it’s nothing,” then pick up their favourite snack on the way home. The closer people get, the more they ask, “You’re secretly an F, right?”",
+     "When you sound gruff but stay on the phone until dawn and your friend is moved.",
+     "When your first words are so cold that they shut down before your care arrives.",
+     "You already have plenty of warmth. Just remember your words lag a beat behind your actions. Say “I’m saying this because I’m worried” first and the misunderstanding disappears.",
+     "Drip coffee gift set"
+    ],
+    "base": [
+     62,
+     84
+    ]
+   },
+   {
+    "text": [
+     "The empathy performer",
+     "Reactions say F, the verdict in your head says T",
+     "You know exactly what reaction people want. You nail the empathy (“No way!”, “That’s awful”) while already having found the cause and answer. Your tact keeps the mood intact, but sometimes people doubt the empathy is real.",
+     "When you lift a friend’s mood first, then get them to accept practical advice naturally.",
+     "When your reactions are so smooth someone asks, “Are you even listening?”",
+     "Having both empathy and judgement is a big strength. After reacting, share your real opinion at least once: “Here’s what worries me.” It comes across as sincere, not a performance.",
+     "Perfume hand cream"
+    ],
+    "base": [
+     70,
+     72
+    ]
+   }
+  ],
+  "eb": [
+   [
+    -5
+   ],
+   [
+    5
+   ],
+   [
+    0
+   ],
+   [
+    8
+   ],
+   [
+    -8
+   ]
+  ],
+  "style": "new",
+  "ratio": {
+   "i": 0,
+   "hi": "Facts",
+   "lo": "Feelings"
+  },
+  "texts": [
+   {
+    "label": "Ideal advice partner",
+    "on": "element",
+    "map": [
+     "Water day stem · quiet, absorbing listener",
+     "Wood day stem · fresh-perspective cheerleader",
+     "Fire day stem · gets fired up with you",
+     "Earth day stem · listens to the very end",
+     "Metal day stem · cuts straight to the point"
+    ]
+   }
+  ]
+ },
+ "pet": {
+  "title": "Your 2027 lucky pet match, by Korean saju",
+  "sub": "Cat or dog? Find the pet that matches your saju element and how devoted a pet parent you are.",
+  "action": "Find my pet match",
+  "animal": "dog",
+  "label": "Pet match",
+  "heading": "Your pet-parent type",
+  "cat": "saju",
+  "q": [
+   [
+    "You meet a cute dog on the street.",
+    [
+     "Ask the owner if I can give it a treat",
+     0
+    ],
+    [
+     "“How far are you walking?” I want to join",
+     1
+    ],
+    [
+     "Check where I can wash my hands, then pet it",
+     2
+    ],
+    [
+     "Just say hi with my eyes from a distance",
+     3
+    ]
+   ],
+   [
+    "The first thing you’d buy for a new pet?",
+    [
+     "A sturdy leash and walking bag",
+     1
+    ],
+    [
+     "Toys it can play with alone",
+     3
+    ],
+    [
+     "Handmade treats and supplements",
+     0
+    ],
+    [
+     "A pet-hair vacuum and deodoriser",
+     2
+    ]
+   ],
+   [
+    "Weekend morning with your pet?",
+    [
+     "Start with a thorough clean",
+     2
+    ],
+    [
+     "A big loop around the park",
+     1
+    ],
+    [
+     "Both sleep in and take it slow",
+     3
+    ],
+    [
+     "Make its favourite treats myself",
+     0
+    ]
+   ],
+   [
+    "How do you show love?",
+    [
+     "Plenty of affection, when they come to me",
+     3
+    ],
+    [
+     "Petting all day and 100 photos",
+     0
+    ],
+    [
+     "Brushing and bathing",
+     2
+    ],
+    [
+     "Running and playing together",
+     1
+    ]
+   ],
+   [
+    "You come home to a wrecked cushion.",
+    [
+     "Must have energy left, out for a walk",
+     1
+    ],
+    [
+     "“You were bored” and give a treat first",
+     0
+    ],
+    [
+     "Take a photo, share it in the group chat and laugh",
+     3
+    ],
+    [
+     "Sigh and tidy up first",
+     2
+    ]
+   ],
+   [
+    "When you travel, your pet…",
+    [
+     "Gets a detailed pet-sitter checklist",
+     2
+    ],
+    [
+     "Stays somewhere trustworthy so I can relax",
+     3
+    ],
+    [
+     "Comes with me to a campsite where we can run",
+     1
+    ],
+    [
+     "Only pet-friendly places will do",
+     0
+    ]
+   ]
+  ],
+  "metrics": [
+   "Pet-parent devotion"
+  ],
+  "heads": [
+   "Your best pet-parent moment",
+   "Where it slips"
+  ],
+  "r": [
+   {
+    "text": [
+     "The treats-before-my-meal devotee",
+     "Skips their own meal, but the treats are fully stocked",
+     "When your pet is happy, you’re happy. You buy every treat and toy said to be good, and your camera roll is already full of your pet. You’re so generous with affection that animals open up to you fast.",
+     "When you open the door after work and your pet rushes to greet you.",
+     "Buying everything they might want, until your own wallet and meals come last.",
+     "You already overflow with love. Set an amount and budget for treats and toys, and fill the rest with time together. To a pet, that’s the biggest gift.",
+     "Custom pet portrait keychain"
+    ],
+    "base": [
+     96
+    ]
+   },
+   {
+    "text": [
+     "The daily-walk energiser",
+     "Puts on a raincoat and walks even in the rain",
+     "Moving and playing together is love to you. You know several walking routes, and on weekends you search first for places your pet can go. Both of you end up fitter for it.",
+     "When your pet runs around a new park, then looks back at you.",
+     "Walking too long at your own pace until your pet sits down, worn out first.",
+     "Your energy is already the best. Adjust walk time and distance to your pet’s age and condition. Plan rest days too, and you’ll keep walking happily for longer.",
+     "Portable dog water bottle"
+    ],
+    "base": [
+     84
+    ]
+   },
+   {
+    "text": [
+     "The not-one-hair neat keeper",
+     "A vacuum in one hand, a brush in the other",
+     "You believe love comes through care. Brushing, baths and litter cleaning are all scheduled in your head, and you’re thorough about smells and hair. That’s why your pet always looks clean and healthy.",
+     "When your freshly brushed pet lies down beside you, all soft and fluffy.",
+     "So busy cleaning that you keep saying “wait” when your pet wants to play.",
+     "Your care skills are already perfect. Set ten minutes a day for just playing, not cleaning. Add warmth to tidiness and you’re the best pet parent.",
+     "Pet hair remover"
+    ],
+    "base": [
+     78
+    ]
+   },
+   {
+    "text": [
+     "The cool roommate",
+     "Doesn’t call them over, but showers them with love when they come",
+     "You think even living together, everyone needs their own time. You don’t force hugs or follow them around; you welcome them fully when they come to you. That’s exactly why your pet seeks you out first.",
+     "When you’re reading and your pet quietly comes to settle beside you.",
+     "Being so relaxed that you notice their bored signals late.",
+     "Your respect is already plenty. Once a day, call their name first and play together. You can keep your distance and still grow closer.",
+     "Instant camera"
+    ],
+    "base": [
+     58
+    ]
+   }
+  ],
+  "eb": [
+   [
+    1
+   ],
+   [
+    2
+   ],
+   [
+    3
+   ],
+   [
+    0
+   ],
+   [
+    -1
+   ]
+  ],
+  "style": "new",
+  "texts": [
+   {
+    "label": "2027 pet match",
+    "on": "element",
+    "map": [
+     "Energetic big dog · parrot",
+     "Affectionate small dog",
+     "Gentle retriever · hamster",
+     "Aloof, elegant cat",
+     "Fish · reptile"
+    ]
+   },
+   {
+    "label": "2027 pet luck",
+    "on": "element",
+    "map": [
+     "A new connection on a walk",
+     "Unexpected popularity from one pet photo",
+     "Calm built from resting together",
+     "Good ideas in a tidy space",
+     "Clear thinking while watching the water"
+    ]
+   }
+  ]
+ },
+ "trope": {
+  "title": "Korean Saju × Main Character Trope & 2027 Plot Twist",
+  "sub": "Korean astrology reveals which movie trope you’re actually living, plus your 2027 plot twist.",
+  "action": "Reveal my trope",
+  "animal": "tiger",
+  "label": "Main character",
+  "heading": "Your main character trope",
+  "cat": "fun",
+  "q": [
+   [
+    "Life throws its biggest crisis at you. You…",
+    [
+     "Sit by the window and reflect on what it all means",
+     0
+    ],
+    [
+     "Act first, deal with the fallout later",
+     1
+    ],
+    [
+     "Silently calculate your next move",
+     2
+    ],
+    [
+     "Quietly start with the small thing you can do today",
+     3
+    ]
+   ],
+   [
+    "What’s your role in the friend group?",
+    [
+     "Mood-maker and chaos magnet",
+     1
+    ],
+    [
+     "Listens to everything, then drops the decisive line",
+     2
+    ],
+    [
+     "Slow to warm up, but the longest-lasting friend",
+     3
+    ],
+    [
+     "The feelings department, long messages in the group chat",
+     0
+    ]
+   ],
+   [
+    "The sign that a turning point has arrived?",
+    [
+     "The first results of something you prepared for ages",
+     3
+    ],
+    [
+     "Playing the same song on repeat all day",
+     0
+    ],
+    [
+     "Small signals nobody else notices",
+     2
+    ],
+    [
+     "Everything suddenly starts going sideways",
+     1
+    ]
+   ],
+   [
+    "Pick the defining scene of your life’s movie.",
+    [
+     "The twist where every clue clicks into place",
+     2
+    ],
+    [
+     "Heading into the final battle with your crew",
+     3
+    ],
+    [
+     "Running through an airport toward someone",
+     1
+    ],
+    [
+     "Leaning against a bus window on a rainy day",
+     0
+    ]
+   ],
+   [
+    "How do you make New Year plans?",
+    [
+     "Write long entries about feelings and resolutions",
+     0
+    ],
+    [
+     "Break a one-year goal into stages",
+     3
+    ],
+    [
+     "No plan, just dive in",
+     1
+    ],
+    [
+     "Quietly prepare a plan for every scenario",
+     2
+    ]
+   ],
+   [
+    "If a friend turned your life into a TV show, the title would be…",
+    [
+     "“Chaos, Again”",
+     1
+    ],
+    [
+     "“A Night of Too Many Thoughts”",
+     0
+    ],
+    [
+     "“Slow, But Wins in the End”",
+     3
+    ],
+    [
+     "“They Knew All Along”",
+     2
+    ]
+   ]
+  ],
+  "metrics": [
+   "Main Character Energy"
+  ],
+  "heads": [
+   "Your main character moment",
+   "When the plot drags"
+  ],
+  "r": [
+   {
+    "text": [
+     "The A24 indie overthinker",
+     "Even the morning commute plays out as a long take",
+     "You replay your day like a film. You drift off staring out the window and find meaning in small conversations worth writing down. Because you read emotions so finely, your thoughts run long, and you hesitate in front of decisions.",
+     "When you capture an uneventful day in your own way and friends say, “You write so well.”",
+     "When the thinking scenes go on and on, but the scene where the lead actually acts never comes.",
+     "Your sensitivity is already lead-actor level. This year, film one thing you’ve been mulling over as a “just try it” scene. The story moves faster than you expect.",
+     "Instant film camera"
+    ],
+    "base": [
+     88
+    ]
+   },
+   {
+    "text": [
+     "The chaotic rom-com lead",
+     "Trips and crashes, yet somehow it all works out",
+     "Nothing goes to plan, but something fun always happens. Wrong turns lead to great restaurants, and mistakes lead to new friends. People say being with you is like a sitcom.",
+     "When a disaster of a day becomes the legendary episode friends still laugh about years later.",
+     "When impulsive decisions pile up and the cleanup takes a whole season.",
+     "Your chaos-attracting charm is plenty. For big decisions only, add a sleep-on-it rule. Keep the chaos fun and the regrets short.",
+     "Mini projector"
+    ],
+    "base": [
+     94
+    ]
+   },
+   {
+    "text": [
+     "The quiet thriller mastermind",
+     "Watches everything silently, then drops the twist at the end",
+     "You seem quiet, but your mind is running every scenario. You catch shifts in tone and expression, and settle things with one decisive line when it counts. Friends often say, “You knew all along, didn’t you?”",
+     "When everyone panics and you calmly pull out the plan B you prepared.",
+     "When you hide your thoughts so well that even people close to you misread them.",
+     "Your insight is already top tier. Show one trusted person the first page of your plan. A story written together goes further than a thriller written alone.",
+     "Cinema art book"
+    ],
+    "base": [
+     82
+    ]
+   },
+   {
+    "text": [
+     "The slow-burn fantasy hero",
+     "Starts slow, ends the final season as the strongest in the world",
+     "You don’t stand out at first, but you keep growing. You keep going when others quit, and one day people ask, “When did you get this good?” Holding on to a goal for the long haul is your biggest weapon.",
+     "When you finally achieve what you set out to do after holding on, and smile quietly.",
+     "Nights when results are slow to show and you doubt whether your effort is on track.",
+     "Your growth curve already points up. Break your big goal into small quests and tick them off one by one. Visible progress fuels your persistence.",
+     "Ambient sunset lamp"
+    ],
+    "base": [
+     76
+    ]
+   }
+  ],
+  "eb": [
+   [
+    2
+   ],
+   [
+    4
+   ],
+   [
+    0
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "style": "new",
+  "texts": [
+   {
+    "label": "2027 Season Plot Twist",
+    "on": "result",
+    "map": [
+     "Fall 2027 · the move or job switch you kept putting off",
+     "Spring 2027 · a connection that starts somewhere unexpected",
+     "Summer 2027 · the plan you quietly prepared is revealed",
+     "Winter 2027 · years of effort finally level up"
+    ]
+   },
+   {
+    "label": "Co-Star Element Match",
+    "on": "element",
+    "map": [
+     "Water day stem · the grounded bestie",
+     "Wood day stem · the one who sets up your next arc",
+     "Fire day stem · the scene-stealing hype friend",
+     "Earth day stem · the steady supporting lead",
+     "Metal day stem · the sharp strategist"
+    ]
+   }
+  ]
+ },
+ "manifest": {
+  "title": "Korean Saju × 2027 Manifestation Style & Luck Code",
+  "sub": "Why your manifestation hasn’t worked yet, according to Korean saju, and the fastest way to attract luck in 2027.",
+  "action": "Find my luck code",
+  "animal": "rabbit",
+  "label": "Luck code",
+  "heading": "Your manifestation style",
+  "cat": "saju",
+  "q": [
+   [
+    "How do you set New Year goals?",
+    [
+     "Write them as if they’ve already happened",
+     0
+    ],
+    [
+     "Set a direction, then forget about it",
+     1
+    ],
+    [
+     "My goals change with the situation",
+     2
+    ],
+    [
+     "Just start with the first month’s tasks",
+     3
+    ]
+   ],
+   [
+    "When something you want isn’t working out, you…",
+    [
+     "Change the approach and try again",
+     3
+    ],
+    [
+     "Look at my vision board and refocus",
+     0
+    ],
+    [
+     "Let go for a while and focus on something else",
+     1
+    ],
+    [
+     "Think “there’s a reason” and find another path",
+     2
+    ]
+   ],
+   [
+    "Think back to a time luck found you.",
+    [
+     "When an unexpected chance came at the end of the worst day",
+     2
+    ],
+    [
+     "When I made the first move",
+     3
+    ],
+    [
+     "Suddenly, when I’d completely forgotten about it",
+     1
+    ],
+    [
+     "When something I’d wanted for ages came true exactly",
+     0
+    ]
+   ],
+   [
+    "Obsess or let go?",
+    [
+     "Decide what I want, but don’t cling",
+     1
+    ],
+    [
+     "Imagine it every day until it happens",
+     0
+    ],
+    [
+     "Less thinking, more doing, until it works",
+     3
+    ],
+    [
+     "If it fails, find something more fun",
+     2
+    ]
+   ],
+   [
+    "Your phone wallpaper is…",
+    [
+     "A widget with today’s to-dos",
+     3
+    ],
+    [
+     "A random photo that keeps changing",
+     2
+    ],
+    [
+     "A photo of a goal I want to reach",
+     0
+    ],
+    [
+     "A clean, empty screen",
+     1
+    ]
+   ],
+   [
+    "When friends wish you luck, they say…",
+    [
+     "“It works for you when you stop thinking about it”",
+     1
+    ],
+    [
+     "“It works for you because you just do it”",
+     3
+    ],
+    [
+     "“Even when it flops, you always get something out of it”",
+     2
+    ],
+    [
+     "“If you write it down, you get it”",
+     0
+    ]
+   ]
+  ],
+  "metrics": [
+   "2027 Luck Magnet Score"
+  ],
+  "heads": [
+   "When luck sticks",
+   "When luck gets blocked"
+  ],
+  "r": [
+   {
+    "text": [
+     "The scripting & vision board type",
+     "Writes the future as if it already happened",
+     "The clearer the picture in your head, the more energy you get. Writing what you want in detail and making a vision board settles your mind. Many people like you have seen written goals come true one by one.",
+     "When you open a goal list from a year ago and find it already came true.",
+     "Spending all your time decorating the notebook and pushing the first action to next week.",
+     "Your visualising power is plenty. Next to each goal, write one thing you’ll do this week. Pictures become real faster.",
+     "Five minute journal"
+    ],
+    "base": [
+     90
+    ]
+   },
+   {
+    "text": [
+     "The detachment magnet",
+     "What you want shows up the moment you stop caring",
+     "Trying harder tangles things, and letting go loosens them; you’ve felt this often. Decide what you want, forget it for a while, and chances appear from unexpected places. You also know impatience breaks the flow.",
+     "When the message you were waiting for arrives just as you were about to give up.",
+     "Checking results several times a day until you’re worn out.",
+     "Letting go is a real gift. Once you set a goal, check on it only once a month. Spend the rest of the time enjoying today.",
+     "Crystal candle"
+    ],
+    "base": [
+     86
+    ]
+   },
+   {
+    "text": [
+     "The chaos-to-luck alchemist",
+     "The more things go wrong, the better the outcome",
+     "You shine when things don’t go to plan. A missed train leads to a great person, a failed exam to a better path. Looking back, you know most of your luck came from the unexpected.",
+     "When a ruined plan turns into a story that starts with “thanks to that.”",
+     "Getting so used to chaos that you invite crises you didn’t need.",
+     "Your turnaround power is already the best. On days things go wrong, write down one thing you gained because of it. Your eye for luck gets sharper.",
+     "Vision board kit"
+    ],
+    "base": [
+     92
+    ]
+   },
+   {
+    "text": [
+     "The action-first magnet",
+     "Moves before thinking and brings luck home in person",
+     "You go looking rather than waiting. If you’re curious, you reach out; if you want it, you sign up. More tries mean more misses, but also more lucky breaks.",
+     "When you message someone you’d hesitated over and it turns into a big opportunity.",
+     "Starting several things at once and finishing none.",
+     "Your drive is already a luck engine. Pick one goal a month to see through to the end. Results start to stack up with every move.",
+     "Fountain pen gift set"
+    ],
+    "base": [
+     84
+    ]
+   }
+  ],
+  "eb": [
+   [
+    2
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    0
+   ],
+   [
+    4
+   ]
+  ],
+  "style": "new",
+  "notes": {
+   "on": "cheongan",
+   "heading": "Your 2027 luck flow",
+   "map": {
+    "갑": "In 2027 the year stem jeong (丁) is sanggwan (expression) for your gap day stem. Here that means luck flows when you write down and say what you want.",
+    "을": "In 2027 the year stem jeong (丁) is siksin (creation) for your eul day stem. Here that means luck flows when you write down and say what you want.",
+    "병": "In 2027 the year stem jeong (丁) is geopjae (self) for your byeong day stem. Here that means luck sticks when you set your own standard instead of comparing.",
+    "정": "In 2027 the year stem jeong (丁) is bigyeon (self) for your jeong day stem. Here that means luck sticks when you set your own standard instead of comparing.",
+    "무": "In 2027 the year stem jeong (丁) is jeongin (learning) for your mu day stem. Here that means luck follows when you learn, rest and recharge.",
+    "기": "In 2027 the year stem jeong (丁) is pyeonin (learning) for your gi day stem. Here that means luck follows when you learn, rest and recharge.",
+    "경": "In 2027 the year stem jeong (丁) is jeonggwan (order) for your gyeong day stem. Here that means luck becomes real when you set rules and deadlines.",
+    "신": "In 2027 the year stem jeong (丁) is pyeongwan (order) for your sin day stem. Here that means luck becomes real when you set rules and deadlines.",
+    "임": "In 2027 the year stem jeong (丁) is jeongjae (wealth) for your im day stem. Here that means luck becomes real when you set goals in concrete numbers.",
+    "계": "In 2027 the year stem jeong (丁) is pyeonjae (wealth) for your gye day stem. Here that means luck becomes real when you set goals in concrete numbers."
+   }
+  },
+  "texts": [
+   {
+    "label": "Best Manifestation Method",
+    "on": "result",
+    "map": [
+     "3-line morning scripting + vision board",
+     "Set the goal once, then focus on today",
+     "When plans break, find one “thanks to this”",
+     "One small action toward your goal every day"
+    ]
+   },
+   {
+    "label": "Energy Blocker to Drop",
+    "on": "result",
+    "map": [
+     "Making pretty plans but delaying action",
+     "Checking results daily and getting impatient",
+     "Deciding one small mistake ruined the whole day",
+     "Comparing your pace with everyone else’s"
+    ]
+   }
+  ]
+ },
+ "soundtrack": {
+  "title": "Korean Saju × BookTok Genre & Soul Playlist Vibe",
+  "sub": "Drop your birthday. Korean saju matches your 2027 BookTok genre and your night-drive playlist vibe.",
+  "action": "Match my genre",
+  "animal": "snake",
+  "label": "Book & playlist",
+  "heading": "Your book & playlist vibe",
+  "cat": "fun",
+  "q": [
+   [
+    "Which mood pulls you in on a rainy day?",
+    [
+     "Candlelight in an old library",
+     0
+    ],
+    [
+     "A café window and a fluttery conversation",
+     1
+    ],
+    [
+     "Bingeing an epic fantasy under the covers",
+     2
+    ],
+    [
+     "A walk alone, listening to the rain",
+     3
+    ]
+   ],
+   [
+    "Which story arc hooks you most?",
+    [
+     "Two people who keep missing each other, then finally connect",
+     1
+    ],
+    [
+     "A story where hearts change little by little, without big events",
+     3
+    ],
+    [
+     "A twist on the last page that flips everything",
+     0
+    ],
+    [
+     "An ordinary hero who saves the world",
+     2
+    ]
+   ],
+   [
+    "Driving alone, you…",
+    [
+     "Blast a film score and speed along",
+     2
+    ],
+    [
+     "Play dreamy music on a dark road",
+     0
+    ],
+    [
+     "Drive slowly, listening to radio stories",
+     3
+    ],
+    [
+     "Sing along to love songs",
+     1
+    ]
+   ],
+   [
+    "How do you choose a book?",
+    [
+     "The more lines worth underlining, the better",
+     3
+    ],
+    [
+     "The longer the series and the bigger the world, the better",
+     2
+    ],
+    [
+     "The more reviews say “swoon,” the better",
+     1
+    ],
+    [
+     "The darker and more mysterious the cover, the better",
+     0
+    ]
+   ],
+   [
+    "After finishing a book, you…",
+    [
+     "Start again from page one to find hidden clues",
+     0
+    ],
+    [
+     "Look up the fan wiki and lore guides",
+     2
+    ],
+    [
+     "Write down the lines that stayed with me",
+     3
+    ],
+    [
+     "Lie awake imagining the characters’ epilogue",
+     1
+    ]
+   ],
+   [
+    "Friends describe your taste as…",
+    [
+     "“Another love song?”",
+     1
+    ],
+    [
+     "“You like the quiet stuff”",
+     3
+    ],
+    [
+     "“Explain that world to me another time”",
+     2
+    ],
+    [
+     "“You know your taste is a bit dark, right?”",
+     0
+    ]
+   ]
+  ],
+  "metrics": [
+   "Reading & listening immersion"
+  ],
+  "heads": [
+   "When immersion shines",
+   "When it goes too far"
+  ],
+  "r": [
+   {
+    "text": [
+     "The dark academia mystery reader",
+     "Turns pages all night in a corner of the library on a rainy day",
+     "You’re drawn to dark, intellectual moods. Candlelit libraries, characters with secrets and last-page twists are your thing. Once you’re hooked, you ignore notifications until the chapter ends.",
+     "When you guess the hidden clue before anyone else.",
+     "3 a.m., when “one more chapter” lasts until sunrise.",
+     "Your focus is already top level. Decide how many chapters before bed. You get to enjoy the thrill of picking it up again tomorrow.",
+     "Kindle Paperwhite"
+    ],
+    "base": [
+     94
+    ]
+   },
+   {
+    "text": [
+     "The swoon-worthy romance reader",
+     "Swoons and cries before the characters do",
+     "You fall right into the feelings of a story. You swoon when two people finally connect and cry at goodbyes. You reread favourites again and again and cry at the same scene every time.",
+     "When you close the book and smile at that scene all day.",
+     "Holding real-life romance to book standards and getting disappointed alone.",
+     "Feeling deeply is a real gift. Jot down the lines that moved you. On hard days, rereading them is good comfort.",
+     "Book light"
+    ],
+    "base": [
+     88
+    ]
+   },
+   {
+    "text": [
+     "The world-building fantasy fan",
+     "Memorises the maps and family trees",
+     "You sink into vast worlds. The longer the series, the better, and you know the maps, timelines and family trees. When it ends, you keep the afterglow going with fan wikis and lore guides.",
+     "When you nail a detail nobody else remembers and friends are amazed.",
+     "When you start explaining the world and your listener’s eyes glaze over.",
+     "Your deep-dive power is already the best. When you talk about it, share the single most fun detail first. If they’re curious, there’s time for the rest.",
+     "Noise cancelling headphones"
+    ],
+    "base": [
+     98
+    ]
+   },
+   {
+    "text": [
+     "The quiet essay & real-life reader",
+     "Copies underlined lines into a journal",
+     "You love the texture of everyday life more than big events. You find comfort in someone’s day written plainly and underline the lines that stay with you. Reading slowly, each book stays with you a long time.",
+     "When a line you happened to open to is exactly how you feel right now.",
+     "Collecting great lines but putting off writing your own story.",
+     "Your eye for lines is already excellent. Once a month, add a line of your own thoughts next to the quotes you collected. That becomes your own essay.",
+     "Vinyl record player"
+    ],
+    "base": [
+     74
+    ]
+   }
+  ],
+  "eb": [
+   [
+    1
+   ],
+   [
+    0
+   ],
+   [
+    2
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "style": "new",
+  "texts": [
+   {
+    "label": "2027 Soul Book Genre",
+    "on": "result",
+    "map": [
+     "Dark academia × psychological thriller",
+     "Feel-good romance × coming-of-age",
+     "Epic fantasy × sci-fi",
+     "Essays × literary fiction"
+    ]
+   },
+   {
+    "label": "Night-Drive Playlist Vibe",
+    "on": "element",
+    "map": [
+     "Acoustic indie & folk",
+     "2000s pop-punk & dance",
+     "Jazz & city pop",
+     "Synth-pop & electronic",
+     "Lo-fi R&B & ambient"
+    ]
+   }
+  ]
+ },
  "breakup": {
   "title": "After the breakup: how hard do you hold on?",
   "sub": "Fine the next morning, or checking their profile at 2 a.m.? Find your heartbreak pattern.",

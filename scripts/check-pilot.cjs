@@ -80,7 +80,7 @@ for(let i=1;i<=60;i++){
 assert.equal(seen.size,60);
 const sample=calculateIlju(1995,4,15);
 const quizIds=Object.keys(questions).filter(id=>id!=="saju-2027");
-assert.equal(quizIds.length,33);
+assert.equal(quizIds.length,39);
 let patterns=0;
 for(const quiz of quizIds){
   const qs=questions[quiz];
