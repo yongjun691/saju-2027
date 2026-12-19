@@ -8,6 +8,8 @@ export const translated = [
   "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack",
 ] as const;
 export const paths = ["/", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
+// English-only pages: the Korean path redirects to /en/<path>.
+export const englishOnly = ["korea-match"];
 // Korean-only pages (the 60 day-pillar dictionary).
 export const koreanOnly = ["ilju"];
 export function isPilot(path: string) {

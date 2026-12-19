@@ -14,6 +14,7 @@ const coreHeadings: Record<Core,[string,"saju"|"relation"|"fun"]> = {
 };
 export const menu: Record<string, Entry> = {
   ...Object.fromEntries((Object.keys(core) as Core[]).map(id=>[id,{...core[id],heading:coreHeadings[id][0],cat:coreHeadings[id][1]}])),
+  "korea-match": { title:"Korean Saju × Your Korean Soul City & K-Food Match", sub:"Your birth date and 6 travel questions reveal your Korean city, lucky K-food and best 2027 season.", action:"Find my Korean city", animal:"horse", label:"Korea match", heading:"Your Korean soul city", cat:"fun" },
   ...Object.fromEntries(Object.entries(extras).map(([id,x])=>[id,{title:x.title,sub:x.sub,action:x.action,animal:x.animal,label:x.label,heading:x.heading,cat:x.cat}])),
 };
 export type Quiz = string;

@@ -294,6 +294,13 @@ const ALL_TESTS = [
     title: "사주 × 2027 인생 책 장르 & 소울 플레이리스트",
     desc: "내 인생 책 장르와 플리 무드는",
   },
+  {
+    path: "/korea-match",
+    emoji: "🇰🇷",
+    badge: "GLOBAL",
+    title: "🇰🇷 Korea Soul City & K-Food (EN)",
+    desc: "외국인 친구와 하는 영어 테스트",
+  },
 ];
 
 interface TestFooterProps {
@@ -414,7 +421,7 @@ export default function TestFooter({
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 40종 보기
+            전체 41종 보기
           </Link>
         </div>
 

@@ -461,10 +461,21 @@ const TEST_CARDS: TestCard[] = [
     desc: "생년월일로 찾는 2027년 인생 책 장르와 밤 드라이브 플레이리스트 무드!",
     tags: ["#인생책", "#플레이리스트", "#취향테스트"],
   },
+  {
+    href: "/korea-match",
+    category: "fun",
+    emoji: "🇰🇷",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-rose-950/60 border-sky-400/30",
+    title: "🇰🇷 Korea Soul City & K-Food (EN)",
+    desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 생년월일로 보는 나의 한국 소울 시티와 K-푸드, 2027 추천 여행 시기.",
+    tags: ["#외국인친구", "#한국여행", "#영어테스트"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (40)" },
+  { id: "all", label: "전체 (41)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -502,7 +513,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 40종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 41종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>

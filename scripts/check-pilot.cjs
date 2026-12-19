@@ -26,7 +26,7 @@ const {ILJU_DB}=load("src/data/iljuData");
 const {marketFor,productSearch}=load("src/lib/amazon");
 const {reading,questions}=load("src/app/en/quizzes");
 const {guardian,details}=load("src/app/en/guardian");
-const {preferredLocale,countryOf,koreanOnly,isPilot}=load("src/lib/pilot");
+const {preferredLocale,countryOf,koreanOnly,englishOnly,isPilot}=load("src/lib/pilot");
 const {proxy}=load("src/proxy");
 const {NextRequest}=require("next/server");
 
@@ -114,13 +114,13 @@ const checks=[
   ["/flirting","CA","/en/flirting"],["/gift","GB","/en/gift"],
   ["/saju-2027?name=sample&utm_campaign=one","US","/en/saju-2027?utm_campaign=one"],
   ["/saju-2027","KR",null],["/unknown","US",null],
-  ["/love","US","/en/love"],["/ilju","US","/en?original=%2Filju"],["/secret-keeper","KR",null],["/en?lang=ko","US","/"],
+  ["/love","US","/en/love"],["/en/korea-match","KR",null],["/ilju","US","/en?original=%2Filju"],["/secret-keeper","KR",null],["/en?lang=ko","US","/"],
   ["/?lang=en","KR","/en"],["/flirting?lang=auto","US","/en/flirting"],
   ["/","US",null,"saju_lang=ko"],["/","KR","/en","saju_lang=en"]
 ];
 for(const name of fs.readdirSync("src/app")){
   if(!["api","en"].includes(name)&&fs.existsSync("src/app/"+name+"/page.tsx")){
-    assert.ok(koreanOnly.includes(name)||isPilot("/"+name),name);
+    assert.ok(koreanOnly.includes(name)||englishOnly.includes(name)||isPilot("/"+name),name);
   }
 }
 function verify(h,target,route) {
@@ -146,9 +146,14 @@ async function smoke() {
     assert.equal(r.status,target?307:route==="/unknown"?404:200,route);
     await r.text();
   }
-  for(const path of ["/en","/en/gift","/en/saju-2027",...quizIds.map(id=>"/en/"+id)]){
+  for(const path of ["/en","/en/gift","/en/saju-2027","/en/korea-match",...quizIds.map(id=>"/en/"+id)]){
     const html=await(await fetch(origin+path,{headers:headers("US")})).text();
     assert.ok(html.includes("K-Saju.zip") && !html.includes("gift-link.kakao.com") && !html.includes("link.coupang.com"),path);
+  }
+  for(const country of ["KR","US"]){
+    const r=await fetch(origin+"/korea-match",{headers:headers(country),redirect:"manual"});
+    assert.equal(r.status,307,"korea-match "+country);
+    assert.equal(new URL(r.headers.get("location"),origin).pathname,"/en/korea-match");
   }
   const market=await (await fetch(origin+"/api/market",{headers:headers("KR")})).json();
   assert.equal(market.market,null);
