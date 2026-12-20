@@ -1,10 +1,11 @@
 import type { SajuResult } from "@/lib/saju";
 import { details, elements } from "./guardian";
 import { extras } from "./extras";
+import { seasonal, soulmateQuestions, soulmateReading, zodiacReading } from "./seasonal";
 
 const core = {
-  "saju-2027": { title:"Your 2027 guardian", sub:"Which of the 60 guardians is yours? Get your card, then compare it with a friend.", action:"Reveal my guardian", animal:"dragon", label:"Guardian" },
-  pastlife: { title:"Who were you in a past life?", sub:"Step into old Korea. Six choices reveal the job you held and the talent you kept.", action:"Step back in time", animal:"horse",label:"Past life" },
+  "saju-2027": { title:"2027 Korean Fortune Reading", sub:"Meet your day guardian and explore your 2027 fortunes for love, money and work.", action:"Read my fortune", animal:"dragon", label:"Guardian" },
+  pastlife: { title:"Who Were You in Your Past Life?", sub:"Step into old Korea. Six choices reveal the job you held and the talent you kept.", action:"Step back in time", animal:"horse",label:"Past life" },
   flirting: { title:"What’s your flirting style?", sub:"Six little moments reveal your dohwa, the Korean idea of magnetic charm.", action:"Find my style", animal:"rabbit",label:"Flirting" },
 };
 type Core = keyof typeof core;
@@ -14,6 +15,7 @@ const coreHeadings: Record<Core,[string,"saju"|"relation"|"fun"]> = {
 };
 export const menu: Record<string, Entry> = {
   ...Object.fromEntries((Object.keys(core) as Core[]).map(id=>[id,{...core[id],heading:coreHeadings[id][0],cat:coreHeadings[id][1]}])),
+  ...seasonal,
   "korea-match": { title:"Korean Saju × Your Korean Soul City & K-Food Match", sub:"Your birth date and 6 travel questions reveal your Korean city, lucky K-food and best 2027 season.", action:"Find my Korean city", animal:"horse", label:"Korea match", heading:"Your Korean soul city", cat:"fun" },
   ...Object.fromEntries(Object.entries(extras).map(([id,x])=>[id,{title:x.title,sub:x.sub,action:x.action,animal:x.animal,label:x.label,heading:x.heading,cat:x.cat}])),
 };
@@ -41,6 +43,7 @@ const coreQuestions: Record<Core, Question[]> = {
 
 export const questions: Record<Quiz, Question[]> = {
   ...coreQuestions,
+  soulmate: soulmateQuestions, zodiac: [],
   ...Object.fromEntries(Object.entries(extras).map(([id,x])=>[id,x.q])),
 };
 
@@ -128,6 +131,15 @@ function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
   const labels = [...x.metrics];
   const units = x.units ? [...x.units] : x.metrics.map(() => "%");
   const lines: [string,string][] = [["Your story", story], [x.heads[0], plus], [x.heads[1], minus]];
+  if (quiz === "money") {
+    const themes = [
+      "Test a small idea with one real customer. The feedback may be worth more to you this year than an elaborate launch.",
+      "Look for a pattern in three months of everyday spending. A forgotten recurring charge could be your easiest win.",
+      "Pick one thing worth saving for and give it a name. Seeing the goal makes your quiet progress feel real.",
+      "Turn your eye for a great find into a creative project. Try a week of styling or cooking with what you already own.",
+    ];
+    lines.unshift(["Your 2027 money theme", themes[idx]]);
+  }
   if (x.scent) {
     const weak = weakestElement(saju), w = x.scent.el[weak], avoid = x.scent.el[CONTROLLED_BY[weak]];
     const filled = weak === 1 || weak === 2;
@@ -155,6 +167,8 @@ function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
   return { title, story: line, item: lucky ? lucky[0] : item, scores, labels, units, element, animal: g.animal, lines };
 }
 export function reading(quiz:Quiz, saju:SajuResult, answers:number[]): Reading {
+  if (quiz === "soulmate") return soulmateReading(saju, answers);
+  if (quiz === "zodiac") return zodiacReading(saju);
   if (Object.hasOwn(extras, quiz)) return extraReading(quiz, saju, answers);
   const g = details(saju);
   const [element, trait, charm] = elements[saju.element];

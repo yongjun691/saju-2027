@@ -1,12 +1,10 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect } from "react";
-import { Languages, Sparkles } from "lucide-react";
-import { koreanPath } from "@/lib/pilot";
+import { Sparkles } from "lucide-react";
+import { LanguageSwitch } from "@/components/LanguageSwitch";
 
 export function EnglishNav() {
-  const path = usePathname();
   useEffect(()=>{
     const root = document.documentElement;
     const old = root.lang;
@@ -16,6 +14,6 @@ export function EnglishNav() {
   return <header className="knav">
     <Link href="/en" className="ksbrand"><Sparkles size={21} aria-hidden/> K-Saju.zip</Link>
     <div><Link href="/en/gift">Gift finder</Link>
-    <a href={koreanPath(path)+"?lang=ko"} lang="ko"><Languages size={15} aria-hidden/>한국어</a></div>
+    <LanguageSwitch locale="en" /></div>
   </header>;
 }

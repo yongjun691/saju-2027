@@ -1,4 +1,5 @@
 "use client";
+import { RelatedQuizzes } from "./related";
 import { useRef, useState, useEffect, type FormEvent } from "react";
 import KoreanLunarCalendar from "korean-lunar-calendar";
 import Image from "next/image";
@@ -100,7 +101,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
   async function share(){
     if(!day)return;
     quizEvent("share_click",quiz,"en");
-    const url=new URL("/"+quiz,location.origin);
+    const url=new URL("/en/"+quiz,location.origin);
     if(quiz==="saju-2027")url.searchParams.set("from",day.ilju);
     try{
       await navigator.clipboard.writeText(url.href);
@@ -147,7 +148,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
     </div>}
     {step==="reveal" && <div className="kbox kreveal">
       <Image src={"/images/animals/"+entry.animal+".webp"} width={130} height={130} alt=""/>
-      <p>Discover your day element and see what it brings to your story.</p>
+      <p>{quiz==="zodiac" ? "Discover your Korean birth-year animal." : quiz==="soulmate" ? "See which season fits your answers." : "Discover your day element and see what it brings to your story."}</p>
       <button className="kcta" onClick={()=>{setStep("result");quizEvent("result_view",quiz,"en");}}>See my result <Sparkles size={17}/></button>
     </div>}
     {step==="result" && result && day && <>
@@ -166,6 +167,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
       {match!==null && <div className="knotice"><strong>You and {guardian(invite)?.[0]} · {match}/100</strong>
         <p>{match>=90?"A natural team. Try making something together.":match>=75?"An easy rhythm. Take turns planning a day out.":"A lively contrast. Compare what each of you finds fun."}</p></div>}
       <div className="kbox">{result.lines.map(([title,body])=><section key={title}><h3>{title}</h3><p>{body}</p></section>)}</div>
+      <RelatedQuizzes current={quiz} />
       <Picks items={[result.item]} quiz={quiz}/>
       <button className="kplain" onClick={()=>{started.current=false;setStep("birth");setResult(null);setMessage("");setShareFallback("");setDate("");setAnswers([]);setDay(null);window.scrollTo(0,0);}}><RotateCcw size={15}/>Try again</button>
       <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17}/></Link>

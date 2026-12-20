@@ -24,7 +24,8 @@ function load(name) {
 const {calculateIlju,calculateCompatibility} = load("src/lib/saju");
 const {ILJU_DB}=load("src/data/iljuData");
 const {marketFor,productSearch}=load("src/lib/amazon");
-const {reading,questions}=load("src/app/en/quizzes");
+const {relatedIds}=load("src/lib/related");
+const {reading,questions,menu}=load("src/app/en/quizzes");
 const {guardian,details}=load("src/app/en/guardian");
 const {preferredLocale,countryOf,koreanOnly,englishOnly,isPilot}=load("src/lib/pilot");
 const {proxy}=load("src/proxy");
@@ -33,8 +34,13 @@ const {NextRequest}=require("next/server");
 const origin=process.env.PILOT_ORIGIN || "http://127.0.0.1:3847";
 assert.ok(/^http:\/\/(?:127\.0\.0\.1|localhost):\d+$/.test(origin));
 const headers=(country,locale="en-US")=>new Headers({"x-vercel-ip-country":country,"accept-language":locale});
-assert.equal(preferredLocale(headers("KR")),"ko");
-assert.equal(preferredLocale(headers("US","ko-KR")),"en");
+assert.equal(preferredLocale(headers("KR")),"en");
+assert.equal(preferredLocale(headers("US","ko-KR")),"ko");
+assert.equal(preferredLocale(headers("US","en;q=0.3, ko-KR;q=0.9")),"ko");
+assert.equal(preferredLocale(headers("KR","fr-FR,ko;q=0.8")),"en");
+assert.equal(preferredLocale(headers("KR","ko;q=0,en;q=0.6")),"en");
+assert.equal(preferredLocale(headers("US","ko,en")),"ko");
+assert.equal(preferredLocale(headers("KR","ko"),"en"),"en");
 assert.equal(countryOf(headers("ZZ")),"");
 assert.equal(preferredLocale(headers("","ko")),"ko");
 assert.equal(preferredLocale(headers("")),"en");
@@ -79,7 +85,35 @@ for(let i=1;i<=60;i++){
 }
 assert.equal(seen.size,60);
 const sample=calculateIlju(1995,4,15);
-const quizIds=Object.keys(questions).filter(id=>id!=="saju-2027");
+const quizIds=Object.keys(questions).filter(id=>questions[id].length===6);
+const allIds=Object.keys(menu);
+for(const id of [...allIds, "gift"]) {
+  const next=relatedIds(id,allIds);
+  assert.equal(new Set(next).size,3,id);
+  assert.ok(next.every(target=>target!==id && menu[target]),id);
+  const korean=allIds.filter(i=>!englishOnly.includes(i));
+  const ko=relatedIds(id,korean);
+  assert.ok(ko.length===3 && ko.every(target=>target!==id && korean.includes(target)),id);
+}
+const animals=new Set();
+for(let year=1990;year<2002;year++) {
+  const z=reading("zodiac",calculateIlju(year,7,1),[]);
+  assert.ok(z.story && z.lines.length===3 && fs.existsSync("public/images/animals/"+z.animal+".webp"));
+  animals.add(z.animal);
+}
+assert.equal(animals.size,12);
+assert.equal(reading("zodiac",calculateIlju(2024,2,9),[]).animal,"rabbit");
+assert.equal(reading("zodiac",calculateIlju(2024,2,10),[]).animal,"dragon");
+assert.equal(reading("zodiac",calculateIlju(2024,1,1,"lunar"),[]).animal,"dragon");
+const seasons=new Set();
+for (let i=0;i<64;i++){
+  const picks=questions.soulmate.map((q,k)=>q[1+((i >> (2*k))%4)][1]);
+  const result=reading("soulmate",sample,picks);
+  assert.ok(result.title.endsWith("2027") && result.lines.length===4);
+  seasons.add(result.title);
+}
+assert.equal(seasons.size,4);
+console.log("PASS all zodiac animals, Lunar New Year boundary, 64 soulmate paths and recommendations");
 assert.equal(quizIds.length,39);
 let patterns=0;
 for(const quiz of quizIds){
@@ -109,6 +143,12 @@ for(let i=1;i<=60;i++){
   }
 }
 const checks=[
+  ["/","US",null,null,"ko-KR"],["/","KR","/en",null,"en-GB"],
+  ["/","KR","/en",null,"pt-BR,ko;q=0.8"],
+  ["/en?lang=auto","US","/","saju_lang=en","ko-KR"],
+  ["/en/soulmate?lang=ko","US","/"],["/en/zodiac","KR",null],
+  ["/?from=abc&utm_source=post","US","/en/saju-2027?from=abc&utm_source=post"],
+  ["/en/ideal-love?lang=ko&utm_source=fb","GB","/ideal-love?utm_source=fb"],
   ["/","KR",null],["/","US","/en"],["/en","KR","/"],["/en","GB",null],
   ["/pastlife?utm_source=threads","FR","/en/pastlife?utm_source=threads"],
   ["/flirting","CA","/en/flirting"],["/gift","GB","/en/gift"],
@@ -129,8 +169,8 @@ function verify(h,target,route) {
   assert.equal(dest?dest.pathname+dest.search:null,target,route);
   if(target)assert.match(h.get("cache-control"),/no-store/);
 }
-for(const [route,country,target,cookie] of checks){
-  const h=headers(country);
+for(const [route,country,target,cookie,locale] of checks){
+  const h=headers(country,locale ?? (country==="KR" ? "ko-KR" : "en-US"));
   if(cookie)h.set("cookie",cookie);
   const res=proxy(new NextRequest(origin+route,{headers:h}));
   verify(res.headers,target,route);
@@ -138,16 +178,18 @@ for(const [route,country,target,cookie] of checks){
 }
 console.log("PASS 60 guardian cards, "+patterns+" answer patterns across "+quizIds.length+" quizzes, URL mapping, cookie, UTM and affiliate cases.");
 async function smoke() {
-  for(const [route,country,target,cookie] of checks){
-    const h=headers(country);
+  for(const [route,country,target,cookie,locale] of checks){
+    const h=headers(country,locale ?? (country==="KR" ? "ko-KR" : "en-US"));
     if(cookie)h.set("cookie",cookie);
     const r=await fetch(origin+route,{headers:h, redirect:"manual"});
     verify(r.headers,target,route);
     assert.equal(r.status,target?307:route==="/unknown"?404:200,route);
     await r.text();
   }
-  for(const path of ["/en","/en/gift","/en/saju-2027","/en/korea-match",...quizIds.map(id=>"/en/"+id)]){
-    const html=await(await fetch(origin+path,{headers:headers("US")})).text();
+  for(const path of ["/en","/en/gift",...allIds.map(id=>"/en/"+id)]){
+    const response=await fetch(origin+path,{headers:headers("US"),redirect:"manual"});
+    assert.equal(response.status,200,path);
+    const html=await response.text();
     assert.ok(html.includes("K-Saju.zip") && !html.includes("gift-link.kakao.com") && !html.includes("link.coupang.com"),path);
   }
   for(const country of ["KR","US"]){
@@ -163,6 +205,6 @@ async function smoke() {
     const payload=await r.json();
     assert.deepEqual(payload.market,marketFor(countryOf(headers(country)),process.env),country);
   }
-  console.log("PASS local HTTP redirects, "+(quizIds.length+3)+" English routes, Amazon markets and KR exclusion.");
+  console.log("PASS local HTTP redirects, "+(allIds.length+2)+" English routes, Amazon markets and KR exclusion.");
 }
 if(process.env.PILOT_ORIGIN)smoke().catch(e=>{console.error(e);process.exitCode=1;});

@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { Check, ExternalLink, Gift, LayoutGrid, RefreshCw, Share2, Sparkles } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
 import BirthDateInput from "@/components/BirthDateInput";
+import { RelatedTests } from "@/components/TestFooter";
 import CoupangBanner from "@/components/CoupangBanner";
 import { COUPANG_LINKS } from "@/data/coupangLinks";
 import {
@@ -347,6 +348,8 @@ function GiftFinder() {
                 {copied === "message" ? "복사됨!" : "문구 복사하기"}
               </button>
             </div>
+
+            <RelatedTests currentPath="/gift" />
 
             {/* 배너는 버튼·링크와 떨어뜨려 실수 클릭을 막습니다. */}
             <div className="py-8">

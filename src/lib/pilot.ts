@@ -8,8 +8,8 @@ export const translated = [
   "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack",
 ] as const;
 export const paths = ["/", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
-// English-only pages: the Korean path redirects to /en/<path>.
-export const englishOnly = ["korea-match"];
+// English exclusives have no matching Korean quiz. Offer the Korean home instead.
+export const englishOnly = ["korea-match", "soulmate", "zodiac"];
 // Korean-only pages (the 60 day-pillar dictionary).
 export const koreanOnly = ["ilju"];
 export function isPilot(path: string) {
@@ -27,8 +27,18 @@ export function countryOf(headers: Headers) {
 }
 export function preferredLocale(headers: Headers, choice?: string) {
   if (choice === "ko" || choice === "en") return choice;
-  const country = countryOf(headers);
-  if (country) return country === "KR" ? "ko" : "en";
-  const browser = headers.get("accept-language")?.split(",")[0].trim().toLowerCase();
-  return !browser || browser === "*" || /^ko(?:-|;|$)/.test(browser) ? "ko" : "en";
+  // Geography is only used for shopping. Honour q weights and break ties by order.
+  let best = 0;
+  let language = "";
+  for (const raw of (headers.get("accept-language") ?? "").split(",")) {
+    const [tag, ...params] = raw.trim().toLowerCase().split(/\s*;\s*/);
+    if (!/^[a-z]{2,8}(-[a-z0-9]+)*$/.test(tag)) continue;
+    const weight = params.find(p => /^q\s*=/.test(p));
+    const q = weight ? Number(weight.split("=")[1]) : 1;
+    if (q > best && q <= 1) {
+      language = tag.split("-")[0];
+      best = q;
+    }
+  }
+  return language === "ko" ? "ko" : "en";
 }

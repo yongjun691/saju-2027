@@ -4153,8 +4153,8 @@ export const extras: Record<string, Extra> = {
   }
  },
  "ideal-love": {
-  "title": "Your 2027 love luck and ideal type",
-  "sub": "Looks first, conversation first, kindness first or thrill first? Find which way your ideal-type radar points and your love-luck score for 2027.",
+  "title": "Your 2027 Love Fortune",
+  "sub": "Discover the qualities you fall for and your love score for 2027.",
   "action": "Read my love radar",
   "animal": "rabbit",
   "label": "Ideal type",
@@ -5410,8 +5410,8 @@ export const extras: Record<string, Extra> = {
   "style": "old"
  },
  "money": {
-  "title": "Office survival and your wealth DNA",
-  "sub": "Steady saver or investor and founder? Find the size of your wealth bowl in saju and how to plug the money leaks in 2027.",
+  "title": "Your 2027 Money Fortune",
+  "sub": "Explore your money habits and find one small change to try in 2027.",
   "action": "Read my wealth DNA",
   "animal": "rat",
   "label": "Wealth",
@@ -5586,8 +5586,8 @@ export const extras: Record<string, Extra> = {
      "You win with a safety margin that never fails, not with a big hit",
      "Your wealth bowl is a sturdy safe: money that comes in doesn’t leak out easily. At work you build trust, and you’re strong at growing steady cash flow through raises and promotions.",
      "Putting everything in overly conservative savings and watching inflation eat away at it.",
-     "Keep an emergency fund and spread 20–30% of spare money into broad index ETFs.",
-     "Your saving talent is already top-tier. Just split your money into two accounts, one to protect and one to grow, and the numbers can look very different in five years.",
+     "Set aside time to review what you’re saving for and when you’ll need it.",
+     "Give yourself credit for what you’ve already saved. Choose a small milestone you can celebrate this year.",
      "Fountain pen set"
     ],
     "base": [

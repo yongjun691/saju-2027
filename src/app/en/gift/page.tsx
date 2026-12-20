@@ -1,4 +1,5 @@
 "use client";
+import { RelatedQuizzes } from "../related";
 import { useState } from "react";
 import { Picks } from "../shop";
 import { quizEvent } from "@/lib/quiz-events";
@@ -24,5 +25,6 @@ export default function Gifts(){
       <button className="kcta" onClick={()=>{setPicks(ideas[interest].slice(size,size+3));quizEvent("result_view","gift","en");}}>Find three gifts</button>
     </div>
     {picks.length>0 && <div aria-live="polite"><Picks items={picks} quiz="gift"/></div>}
+    {picks.length>0 && <RelatedQuizzes current="gift" />}
     </main>;
 }

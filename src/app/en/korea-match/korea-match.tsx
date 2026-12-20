@@ -1,4 +1,5 @@
 "use client";
+import { RelatedQuizzes } from "../related";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import KoreanLunarCalendar from "korean-lunar-calendar";
 import Link from "next/link";
@@ -211,6 +212,7 @@ export default function KoreaMatch() {
         <section><h3>Your day pillar · {STEM_RR[day.cheongan]}-{BRANCH_RR[day.jiji]} ({dm[0]})</h3><p>{dm[1]} {c.name} is linked to {c.element} in this quiz{c.elements.includes(day.element) ? ", so your day master added a bonus to this city." : "; your answers carried this result."}</p></section>
         <section><h3>Your 2027 Korea bucket list</h3><ol className="klist">{c.bucket.map(item => <li key={item}>{item}</li>)}</ol></section>
       </div>
+      <RelatedQuizzes current={QUIZ} />
       <Picks items={[...c.items]} quiz={QUIZ} />
       <p className="khint">For fun and inspiration. The city–element links are a playful reading, not traditional saju.</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>

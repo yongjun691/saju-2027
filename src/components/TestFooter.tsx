@@ -1,5 +1,6 @@
 "use client";
 
+import { relatedIds } from "@/lib/related";
 import { useState } from "react";
 import Link from "next/link";
 import { Gift, ExternalLink, ArrowRight, LayoutGrid } from "lucide-react";
@@ -338,16 +339,9 @@ export default function TestFooter({
     coupangLink?.url ||
     `https://www.coupang.com/np/search?q=${encodeURIComponent(coupangKeyword ?? "")}`;
 
-  const currentIdx = ALL_TESTS.findIndex((t) => t.path === currentPath);
-  const startIdx = currentIdx >= 0 ? currentIdx + 1 : 0;
-
-  const recommendedTests = Array.from({ length: 4 }, (_, i) => {
-    const idx = (startIdx + i) % ALL_TESTS.length;
-    return ALL_TESTS[idx];
-  }).filter((t) => t.path !== currentPath);
-
   return (
     <div className="space-y-6">
+      <RelatedTests currentPath={currentPath} />
       {/* 카카오톡 선물하기 큐레이터 영역 */}
       <section className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 space-y-3">
         <p className="text-xs font-bold text-amber-300">🎁 추천 개운 &amp; 힐링 아이템</p>
@@ -410,18 +404,29 @@ export default function TestFooter({
         <ArrowRight className="w-4 h-4 text-amber-300 shrink-0" />
       </Link>
 
-      {/* 다른 테스트 추천 */}
+      <p className="text-[11px] text-center text-slate-600 pt-1 leading-relaxed">
+        이 포스팅은 쿠팡 파트너스 및 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.
+      </p>
+    </div>
+  );
+}
+
+export function RelatedTests({currentPath}: {currentPath: string}) {
+  const choices = ALL_TESTS.filter(test => test.path !== "/korea-match");
+  const ids = relatedIds(currentPath.slice(1), choices.map(test => test.path.slice(1)));
+  const recommendedTests = ids.map(id => choices.find(test => test.path === "/" + id)!);
+  return (
       <section className="space-y-3">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-sm font-bold text-slate-200">
-            🔥 다른 사주×심리 테스트도 해보기
+            이어서 해볼 테스트
           </h3>
           <Link
             href="/"
             className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
           >
             <LayoutGrid className="w-3.5 h-3.5" />
-            전체 41종 보기
+            전체 보기
           </Link>
         </div>
 
@@ -451,10 +456,5 @@ export default function TestFooter({
           ))}
         </div>
       </section>
-
-      <p className="text-[11px] text-center text-slate-600 pt-1 leading-relaxed">
-        이 포스팅은 쿠팡 파트너스 및 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.
-      </p>
-    </div>
   );
 }
