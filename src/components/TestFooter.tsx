@@ -416,45 +416,45 @@ export function RelatedTests({currentPath}: {currentPath: string}) {
   const ids = relatedIds(currentPath.slice(1), choices.map(test => test.path.slice(1)));
   const recommendedTests = ids.map(id => choices.find(test => test.path === "/" + id)!);
   return (
-      <section className="space-y-3">
-        <div className="flex items-center justify-between px-1">
-          <h3 className="text-sm font-bold text-slate-200">
-            이어서 해볼 테스트
-          </h3>
-          <Link
-            href="/"
-            className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
-          >
-            <LayoutGrid className="w-3.5 h-3.5" />
-            전체 보기
-          </Link>
-        </div>
+    <section className="space-y-3">
+      <div className="flex items-center justify-between px-1">
+        <h3 className="text-sm font-bold text-slate-200">
+          이어서 해볼 테스트
+        </h3>
+        <Link
+          href="/"
+          className="text-xs text-rose-300 hover:text-rose-200 font-semibold flex items-center gap-1"
+        >
+          <LayoutGrid className="w-3.5 h-3.5" />
+          전체 보기
+        </Link>
+      </div>
 
-        <div className="space-y-2.5">
-          {recommendedTests.map((test) => (
-            <Link
-              key={test.path}
-              href={test.path}
-              className="flex items-center justify-between p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-rose-500/50 transition group"
-            >
-              <div className="flex items-center gap-3">
-                <span className="text-2xl">{test.emoji}</span>
-                <div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-sm font-bold text-white group-hover:text-rose-300 transition">
-                      {test.title}
-                    </span>
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
-                      {test.badge}
-                    </span>
-                  </div>
-                  <p className="text-xs text-slate-400 mt-0.5">{test.desc}</p>
+      <div className="space-y-2.5">
+        {recommendedTests.map((test) => (
+          <Link
+            key={test.path}
+            href={test.path}
+            className="flex items-center justify-between gap-2 p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-rose-500/50 transition group"
+          >
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="text-2xl">{test.emoji}</span>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-bold break-keep text-balance text-white group-hover:text-rose-300 transition">
+                    {test.title}
+                  </span>
+                  <span className="hidden sm:inline-block shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 font-bold">
+                    {test.badge}
+                  </span>
                 </div>
+                <p className="text-xs text-slate-400 break-keep mt-0.5">{test.desc}</p>
               </div>
-              <ArrowRight className="w-4 h-4 text-slate-500 group-hover:text-rose-300 shrink-0" />
-            </Link>
-          ))}
-        </div>
-      </section>
+            </div>
+            <ArrowRight className="w-4 h-4 shrink-0 text-slate-500 group-hover:text-rose-300 shrink-0" />
+          </Link>
+        ))}
+      </div>
+    </section>
   );
 }

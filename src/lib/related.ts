@@ -12,6 +12,7 @@ const groups = [
 ];
 const pairings: Record<string, string[]> = {
   "saju-2027": ["ideal-love", "money", "zodiac", "pastlife"],
+  money: ["spending", "manifest", "saju-2027"],
   "ideal-love": ["soulmate", "flirting", "love", "saju-2027"],
   soulmate: ["ideal-love", "flirting", "saju-2027"],
   zodiac: ["saju-2027", "pastlife", "persona"],
