@@ -50,11 +50,11 @@ const NAV_ITEMS = [
   { href: "/study", label: "공부 머리·문창" },
   { href: "/roommate", label: "룸메이트 궁합" },
   { href: "/zombie", label: "좀비 생존" },
+  { href: "/mbti", label: "MBTI 16유형" },
   { href: "/korea-match", label: "🇰🇷 Korea Soul City & K-Food (EN)" },
   { href: "/roman-empire", label: "🏛️ Roman Empire (EN)" },
   { href: "/battery", label: "🪫 Social Battery (EN)" },
   { href: "/bag", label: "👜 What’s In Your Bag (EN)" },
-  { href: "/mbti", label: "🧩 MBTI 16 Types (EN)" },
 ];
 
 export default function Navbar() {

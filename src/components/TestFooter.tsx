@@ -318,6 +318,13 @@ const ALL_TESTS = [
     desc: "좀비 사태에서 내 역할과 생존 일수는",
   },
   {
+    path: "/mbti",
+    emoji: "🧩",
+    badge: "NEW",
+    title: "1분 MBTI 테스트 & 16유형 특징",
+    desc: "질문 8개로 내 MBTI 4글자는",
+  },
+  {
     path: "/korea-match",
     emoji: "🇰🇷",
     badge: "GLOBAL",
@@ -344,13 +351,6 @@ const ALL_TESTS = [
     badge: "GLOBAL",
     title: "👜 What’s In Your Bag & 2027 Lucky Carry (EN)",
     desc: "외국인 친구와 하는 영어 테스트",
-  },
-  {
-    path: "/mbti",
-    emoji: "🧩",
-    badge: "GLOBAL",
-    title: "🧩 What’s Your MBTI? 16-Type Quiz (EN)",
-    desc: "MBTI 모르는 외국인 친구용 영어 테스트",
   },
 ];
 

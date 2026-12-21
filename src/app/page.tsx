@@ -542,12 +542,12 @@ const TEST_CARDS: TestCard[] = [
     href: "/mbti",
     category: "fun",
     emoji: "🧩",
-    badge: "GLOBAL",
-    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
-    gradient: "from-sky-950/60 via-slate-900 to-violet-950/60 border-sky-400/30",
-    title: "🧩 What’s Your MBTI? 16-Type Quiz (EN)",
-    desc: "MBTI를 모르는 외국인 친구용 영어 테스트! 질문 8개로 16유형 중 내 유형과 강점·주의점을 알려 줘요.",
-    tags: ["#외국인친구", "#MBTI", "#영어테스트"],
+    badge: "NEW",
+    badgeColor: "bg-violet-500/20 text-violet-300 border-violet-500/30",
+    gradient: "from-violet-950/60 via-slate-900 to-indigo-950/60 border-violet-400/30",
+    title: "1분 MBTI 테스트 & 16유형 특징",
+    desc: "질문 8개로 내 MBTI 4글자와 강점·주의점, 16유형 특징까지! 영어판도 있어 외국인 친구와 함께 해 보세요.",
+    tags: ["#MBTI", "#성격유형", "#16유형"],
   },
 ];
 
