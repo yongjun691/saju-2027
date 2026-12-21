@@ -462,6 +462,39 @@ const TEST_CARDS: TestCard[] = [
     tags: ["#인생책", "#플레이리스트", "#취향테스트"],
   },
   {
+    href: "/study",
+    category: "saju",
+    emoji: "📚",
+    badge: "NEW",
+    badgeColor: "bg-teal-500/20 text-teal-300 border-teal-500/30",
+    gradient: "from-teal-950/60 via-slate-900 to-cyan-950/60 border-teal-400/30",
+    title: "사주 × 공부 머리 & 문창귀인 테스트",
+    desc: "내 일주로 보는 타고난 공부 머리 유형과 시험장 멘탈, 일주 속 문창귀인까지 체크!",
+    tags: ["#공부머리", "#문창귀인", "#시험운"],
+  },
+  {
+    href: "/roommate",
+    category: "relation",
+    emoji: "🏠",
+    badge: "NEW",
+    badgeColor: "bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-500/30",
+    gradient: "from-fuchsia-950/60 via-slate-900 to-pink-950/60 border-fuchsia-400/30",
+    title: "사주 × 룸메이트 궁합 & 같이 살면 드러나는 본색",
+    desc: "같이 살아보면 튀어나오는 내 생활 본색과 찰떡 룸메이트 일간, 실제 룸메와 동거 궁합까지!",
+    tags: ["#룸메이트", "#동거궁합", "#생활본색"],
+  },
+  {
+    href: "/zombie",
+    category: "fun",
+    emoji: "🧟",
+    badge: "NEW",
+    badgeColor: "bg-lime-500/20 text-lime-300 border-lime-500/30",
+    gradient: "from-lime-950/60 via-slate-900 to-emerald-950/60 border-lime-400/30",
+    title: "사주 × 좀비 아포칼립스 생존 역할 테스트",
+    desc: "좀비 사태가 터지면 나는 어떤 역할로, 며칠이나 버틸까? 생존 일수와 오행 생존 무기 공개!",
+    tags: ["#좀비", "#생존테스트", "#아포칼립스"],
+  },
+  {
     href: "/korea-match",
     category: "fun",
     emoji: "🇰🇷",
@@ -472,10 +505,54 @@ const TEST_CARDS: TestCard[] = [
     desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 생년월일로 보는 나의 한국 소울 시티와 K-푸드, 2027 추천 여행 시기.",
     tags: ["#외국인친구", "#한국여행", "#영어테스트"],
   },
+  {
+    href: "/roman-empire",
+    category: "fun",
+    emoji: "🏛️",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-amber-950/60 border-sky-400/30",
+    title: "🏛️ 2027 Roman Empire & Hyperfixation (EN)",
+    desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 새벽 2시에 머릿속을 떠나지 않는 나만의 집착 주제와 과몰입 지수.",
+    tags: ["#외국인친구", "#RomanEmpire", "#영어테스트"],
+  },
+  {
+    href: "/battery",
+    category: "fun",
+    emoji: "🪫",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-teal-950/60 border-sky-400/30",
+    title: "🪫 Social Battery & Irish Exit Score (EN)",
+    desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 소셜 배터리 용량과 모임에서 몰래 빠져나갈 확률, 2027 충전법.",
+    tags: ["#외국인친구", "#소셜배터리", "#영어테스트"],
+  },
+  {
+    href: "/bag",
+    category: "saju",
+    emoji: "👜",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-rose-950/60 border-sky-400/30",
+    title: "👜 What’s In Your Bag & 2027 Lucky Carry (EN)",
+    desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 사주로 보는 내 가방 성격과 2027 오행 럭키 아이템.",
+    tags: ["#외국인친구", "#왓츠인마이백", "#영어테스트"],
+  },
+  {
+    href: "/mbti",
+    category: "fun",
+    emoji: "🧩",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-violet-950/60 border-sky-400/30",
+    title: "🧩 What’s Your MBTI? 16-Type Quiz (EN)",
+    desc: "MBTI를 모르는 외국인 친구용 영어 테스트! 질문 8개로 16유형 중 내 유형과 강점·주의점을 알려 줘요.",
+    tags: ["#외국인친구", "#MBTI", "#영어테스트"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (41)" },
+  { id: "all", label: "전체 (48)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -513,7 +590,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 41종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 48종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>

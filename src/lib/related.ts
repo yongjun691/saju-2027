@@ -19,6 +19,10 @@ const pairings: Record<string, string[]> = {
   pastlife: ["zodiac", "korea-match", "saju-2027", "persona"],
   "korea-match": ["travel", "foodie", "pastlife"],
   gift: ["gift-sense", "scent", "ideal-love"],
+  "roman-empire": ["hwagae", "dopamine", "mbti"],
+  battery: ["recharge", "mbti", "night-owl"],
+  bag: ["gift-sense", "manifest", "korea-match"],
+  mbti: ["empathy", "persona", "battery"],
 };
 
 export function relatedIds(current: string, available: string[]) {

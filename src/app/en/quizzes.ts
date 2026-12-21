@@ -17,6 +17,10 @@ export const menu: Record<string, Entry> = {
   ...Object.fromEntries((Object.keys(core) as Core[]).map(id=>[id,{...core[id],heading:coreHeadings[id][0],cat:coreHeadings[id][1]}])),
   ...seasonal,
   "korea-match": { title:"Korean Saju × Your Korean Soul City & K-Food Match", sub:"Your birth date and 6 travel questions reveal your Korean city, lucky K-food and best 2027 season.", action:"Find my Korean city", animal:"horse", label:"Korea match", heading:"Your Korean soul city", cat:"fun" },
+  "roman-empire": { title:"Korean Saju × Your 2027 ‘Roman Empire’ & Hyperfixation", sub:"What lives rent-free in your head at 2 AM? Find your 2027 Roman Empire, hyperfixation level and lucky rabbit-hole element.", action:"Find my Roman Empire", animal:"snake", label:"Roman Empire", heading:"Your 2027 Roman Empire", cat:"fun" },
+  battery: { title:"Korean Saju × Social Battery & Irish Exit Score", sub:"How long do you last at a party? Get your social battery capacity, Irish exit probability and 2027 recharge cheat code.", action:"Check my battery", animal:"ox", label:"Social battery", heading:"Your social battery", cat:"fun" },
+  bag: { title:"Korean Saju × What’s In Your Bag & 2027 Lucky Carry", sub:"Korean saju guesses what’s in your bag right now, plus the everyday carry linked to your element for 2027.", action:"Open my bag", animal:"rat", label:"Bag", heading:"What’s in your bag", cat:"saju" },
+  mbti: { title:"What’s Your MBTI? Quick 16-Type Personality Quiz", sub:"Don’t know your MBTI? Eight quick questions reveal your four-letter type, your strengths and what to watch out for.", action:"Find my type", animal:"tiger", label:"16 types", heading:"Your type", cat:"fun" },
   ...Object.fromEntries(Object.entries(extras).map(([id,x])=>[id,{title:x.title,sub:x.sub,action:x.action,animal:x.animal,label:x.label,heading:x.heading,cat:x.cat}])),
 };
 export type Quiz = string;

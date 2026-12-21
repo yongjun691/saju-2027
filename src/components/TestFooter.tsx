@@ -1,6 +1,7 @@
 "use client";
 
 import { relatedIds } from "@/lib/related";
+import { englishOnly } from "@/lib/pilot";
 import { useState } from "react";
 import Link from "next/link";
 import { Gift, ExternalLink, ArrowRight, LayoutGrid } from "lucide-react";
@@ -296,11 +297,60 @@ const ALL_TESTS = [
     desc: "내 인생 책 장르와 플리 무드는",
   },
   {
+    path: "/study",
+    emoji: "📚",
+    badge: "NEW",
+    title: "사주 × 공부 머리 & 문창귀인 테스트",
+    desc: "내 공부 머리 유형과 문창귀인은",
+  },
+  {
+    path: "/roommate",
+    emoji: "🏠",
+    badge: "NEW",
+    title: "사주 × 룸메이트 궁합 & 같이 살면 드러나는 본색",
+    desc: "같이 살면 드러나는 내 본색은",
+  },
+  {
+    path: "/zombie",
+    emoji: "🧟",
+    badge: "NEW",
+    title: "사주 × 좀비 아포칼립스 생존 역할 테스트",
+    desc: "좀비 사태에서 내 역할과 생존 일수는",
+  },
+  {
     path: "/korea-match",
     emoji: "🇰🇷",
     badge: "GLOBAL",
     title: "🇰🇷 Korea Soul City & K-Food (EN)",
     desc: "외국인 친구와 하는 영어 테스트",
+  },
+  {
+    path: "/roman-empire",
+    emoji: "🏛️",
+    badge: "GLOBAL",
+    title: "🏛️ 2027 Roman Empire & Hyperfixation (EN)",
+    desc: "외국인 친구와 하는 영어 테스트",
+  },
+  {
+    path: "/battery",
+    emoji: "🪫",
+    badge: "GLOBAL",
+    title: "🪫 Social Battery & Irish Exit Score (EN)",
+    desc: "외국인 친구와 하는 영어 테스트",
+  },
+  {
+    path: "/bag",
+    emoji: "👜",
+    badge: "GLOBAL",
+    title: "👜 What’s In Your Bag & 2027 Lucky Carry (EN)",
+    desc: "외국인 친구와 하는 영어 테스트",
+  },
+  {
+    path: "/mbti",
+    emoji: "🧩",
+    badge: "GLOBAL",
+    title: "🧩 What’s Your MBTI? 16-Type Quiz (EN)",
+    desc: "MBTI 모르는 외국인 친구용 영어 테스트",
   },
 ];
 
@@ -412,7 +462,7 @@ export default function TestFooter({
 }
 
 export function RelatedTests({currentPath}: {currentPath: string}) {
-  const choices = ALL_TESTS.filter(test => test.path !== "/korea-match");
+  const choices = ALL_TESTS.filter(test => !englishOnly.includes(test.path.slice(1)));
   const ids = relatedIds(currentPath.slice(1), choices.map(test => test.path.slice(1)));
   const recommendedTests = ids.map(id => choices.find(test => test.path === "/" + id)!);
   return (

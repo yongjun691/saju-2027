@@ -47,7 +47,14 @@ const NAV_ITEMS = [
   { href: "/trope", label: "주인공 서사" },
   { href: "/manifest", label: "끌어당김·행운" },
   { href: "/soundtrack", label: "인생 책·플리" },
+  { href: "/study", label: "공부 머리·문창" },
+  { href: "/roommate", label: "룸메이트 궁합" },
+  { href: "/zombie", label: "좀비 생존" },
   { href: "/korea-match", label: "🇰🇷 Korea Soul City & K-Food (EN)" },
+  { href: "/roman-empire", label: "🏛️ Roman Empire (EN)" },
+  { href: "/battery", label: "🪫 Social Battery (EN)" },
+  { href: "/bag", label: "👜 What’s In Your Bag (EN)" },
+  { href: "/mbti", label: "🧩 MBTI 16 Types (EN)" },
 ];
 
 export default function Navbar() {
