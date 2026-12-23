@@ -495,6 +495,28 @@ const TEST_CARDS: TestCard[] = [
     tags: ["#좀비", "#생존테스트", "#아포칼립스"],
   },
   {
+    href: "/spouse",
+    category: "relation",
+    emoji: "💍",
+    badge: "NEW",
+    badgeColor: "bg-rose-500/20 text-rose-300 border-rose-500/30",
+    gradient: "from-rose-950/60 via-slate-900 to-pink-950/60 border-rose-400/30",
+    title: "사주 × 배우자 자리 & 결혼 생활 케미 테스트",
+    desc: "결혼하면 나는 어떤 배우자일까? 내 사주 속 배우자 자리(일지)와 첫 부부싸움 주제까지!",
+    tags: ["#배우자자리", "#결혼생활", "#부부케미"],
+  },
+  {
+    href: "/clutter",
+    category: "fun",
+    emoji: "📦",
+    badge: "NEW",
+    badgeColor: "bg-orange-500/20 text-orange-300 border-orange-500/30",
+    gradient: "from-orange-950/60 via-slate-900 to-amber-950/60 border-orange-400/30",
+    title: "사주 × 방 꼬라지 & 물건 못 버리는 DNA 테스트",
+    desc: "‘언젠가 쓰겠지’ 하고 모아 둔 쇼핑백, 몇 개? 내 방 혼돈 지수와 물건 못 버리는 진짜 이유!",
+    tags: ["#방정리", "#창고사주", "#대청소"],
+  },
+  {
     href: "/korea-match",
     category: "fun",
     emoji: "🇰🇷",
@@ -549,10 +571,43 @@ const TEST_CARDS: TestCard[] = [
     desc: "질문 8개로 내 MBTI 4글자와 강점·주의점, 16유형 특징까지! 영어판도 있어 외국인 친구와 함께 해 보세요.",
     tags: ["#MBTI", "#성격유형", "#16유형"],
   },
+  {
+    href: "/flags",
+    category: "relation",
+    emoji: "🚩",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-yellow-950/60 border-sky-400/30",
+    title: "🚩 Beige Flag & Hidden Green Flag (EN)",
+    desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 나쁘진 않은데 묘하게 특이한 내 버릇(베이지 플래그)과 숨은 매력.",
+    tags: ["#외국인친구", "#베이지플래그", "#영어테스트"],
+  },
+  {
+    href: "/roadtrip",
+    category: "fun",
+    emoji: "🚗",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-orange-950/60 border-sky-400/30",
+    title: "🚗 Road Trip Role & Aux Cord Authority (EN)",
+    desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 로드트립에서 내 역할과 음악 선곡 신뢰도, 2027 행운의 여행지 무드.",
+    tags: ["#외국인친구", "#로드트립", "#영어테스트"],
+  },
+  {
+    href: "/plant",
+    category: "saju",
+    emoji: "🪴",
+    badge: "GLOBAL",
+    badgeColor: "bg-sky-500/20 text-sky-300 border-sky-500/30",
+    gradient: "from-sky-950/60 via-slate-900 to-green-950/60 border-sky-400/30",
+    title: "🪴 PlantTok Archetype & 2027 Lucky Plant (EN)",
+    desc: "외국인 친구에게 공유하기 좋은 영어 테스트! 식물 집사 유형과 식물 생존율, 오행으로 고른 2027 행운의 반려식물.",
+    tags: ["#외국인친구", "#반려식물", "#영어테스트"],
+  },
 ];
 
 const CATEGORIES: { id: Category; label: string }[] = [
-  { id: "all", label: "전체 (48)" },
+  { id: "all", label: "전체 (53)" },
   { id: "saju", label: "🔮 사주·운세" },
   { id: "relation", label: "💘 연애·관계" },
   { id: "fun", label: "🤣 밈·팩폭" },
@@ -590,7 +645,7 @@ function HubContent() {
         <header className="text-center space-y-3 pt-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            가입 없이 1분 컷 · 48종 무료 사주×심리테스트
+            가입 없이 1분 컷 · 53종 무료 사주×심리테스트
           </div>
           <h1 className="text-3xl font-black tracking-tight text-white leading-tight">
             사주×심리<span className="text-rose-400">.zip</span>

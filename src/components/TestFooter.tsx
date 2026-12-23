@@ -325,6 +325,20 @@ const ALL_TESTS = [
     desc: "질문 8개로 내 MBTI 4글자는",
   },
   {
+    path: "/spouse",
+    emoji: "💍",
+    badge: "NEW",
+    title: "사주 × 배우자 자리 & 결혼 생활 케미 테스트",
+    desc: "결혼하면 나는 어떤 배우자일까",
+  },
+  {
+    path: "/clutter",
+    emoji: "📦",
+    badge: "NEW",
+    title: "사주 × 방 꼬라지 & 물건 못 버리는 DNA 테스트",
+    desc: "내 방 혼돈 지수와 못 버리는 이유는",
+  },
+  {
     path: "/korea-match",
     emoji: "🇰🇷",
     badge: "GLOBAL",
@@ -350,6 +364,27 @@ const ALL_TESTS = [
     emoji: "👜",
     badge: "GLOBAL",
     title: "👜 What’s In Your Bag & 2027 Lucky Carry (EN)",
+    desc: "외국인 친구와 하는 영어 테스트",
+  },
+  {
+    path: "/flags",
+    emoji: "🚩",
+    badge: "GLOBAL",
+    title: "🚩 Beige Flag & Hidden Green Flag (EN)",
+    desc: "외국인 친구와 하는 영어 테스트",
+  },
+  {
+    path: "/roadtrip",
+    emoji: "🚗",
+    badge: "GLOBAL",
+    title: "🚗 Road Trip Role & Aux Cord Authority (EN)",
+    desc: "외국인 친구와 하는 영어 테스트",
+  },
+  {
+    path: "/plant",
+    emoji: "🪴",
+    badge: "GLOBAL",
+    title: "🪴 PlantTok Archetype & 2027 Lucky Plant (EN)",
     desc: "외국인 친구와 하는 영어 테스트",
   },
 ];

@@ -23,6 +23,11 @@ const pairings: Record<string, string[]> = {
   battery: ["recharge", "mbti", "night-owl"],
   bag: ["gift-sense", "manifest", "korea-match"],
   mbti: ["empathy", "persona", "battery"],
+  spouse: ["ideal-love", "roommate", "love"],
+  clutter: ["roommate", "procrastination", "spending"],
+  flags: ["soulmate", "ideal-love", "mbti"],
+  roadtrip: ["korea-match", "travel", "battery"],
+  plant: ["bag", "pet", "manifest"],
 };
 
 export function relatedIds(current: string, available: string[]) {

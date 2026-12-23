@@ -51,10 +51,15 @@ const NAV_ITEMS = [
   { href: "/roommate", label: "룸메이트 궁합" },
   { href: "/zombie", label: "좀비 생존" },
   { href: "/mbti", label: "MBTI 16유형" },
+  { href: "/spouse", label: "배우자 자리·결혼" },
+  { href: "/clutter", label: "방 꼬라지·정리" },
   { href: "/korea-match", label: "🇰🇷 Korea Soul City & K-Food (EN)" },
   { href: "/roman-empire", label: "🏛️ Roman Empire (EN)" },
   { href: "/battery", label: "🪫 Social Battery (EN)" },
   { href: "/bag", label: "👜 What’s In Your Bag (EN)" },
+  { href: "/flags", label: "🚩 Beige Flag (EN)" },
+  { href: "/roadtrip", label: "🚗 Road Trip Role (EN)" },
+  { href: "/plant", label: "🪴 Lucky Plant (EN)" },
 ];
 
 export default function Navbar() {
