@@ -301,7 +301,7 @@ function HubContent() {
             className="w-full py-2.5 px-3 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
           >
             <Gift className="w-4 h-4" />
-            오늘의 개운 &amp; 행운 선물 구경하기
+            카카오 선물하기 · 퍼퓸 핸드크림 보기
           </a>
           <p className="text-[11px] text-slate-500 text-center leading-relaxed break-all">
             이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.

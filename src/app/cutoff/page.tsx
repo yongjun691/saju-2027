@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -237,7 +238,7 @@ export default function CutoffTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "cutoff", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -251,7 +252,7 @@ export default function CutoffTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores({ silent: 0, ledger: 0, direct: 0, soft: 0 });
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "cutoff", "ko"); }
   };
 
   const handleSelectOption = (target: CutoffTypeKey) => {
@@ -265,7 +266,7 @@ export default function CutoffTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setCutoffKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "cutoff", "ko"); }
     }
   };
 
@@ -277,12 +278,14 @@ export default function CutoffTestPage() {
       link.download = `손절버튼-테스트-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "cutoff", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "cutoff", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/cutoff`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

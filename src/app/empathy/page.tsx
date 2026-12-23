@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -326,7 +327,7 @@ export default function EmpathyTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "empathy", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -340,7 +341,7 @@ export default function EmpathyTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "empathy", "ko"); }
   };
 
   const handleSelectOption = (target: ResultKey) => {
@@ -354,7 +355,7 @@ export default function EmpathyTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "empathy", "ko"); }
     }
   };
 
@@ -366,12 +367,14 @@ export default function EmpathyTestPage() {
       link.download = `TF공감력-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "empathy", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "empathy", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/empathy`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

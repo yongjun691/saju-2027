@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -341,7 +342,7 @@ export default function NightOwlTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "night-owl", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -355,7 +356,7 @@ export default function NightOwlTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "night-owl", "ko"); }
   };
 
   const handleSelectOption = (target: ResultKey) => {
@@ -369,7 +370,7 @@ export default function NightOwlTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "night-owl", "ko"); }
     }
   };
 
@@ -381,12 +382,14 @@ export default function NightOwlTestPage() {
       link.download = `아침형올빼미-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "night-owl", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "night-owl", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/night-owl`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

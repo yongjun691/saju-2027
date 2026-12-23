@@ -1,4 +1,5 @@
 "use client";
+import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "./related";
 import { useRef, useState, useEffect, type FormEvent } from "react";
 import KoreanLunarCalendar from "korean-lunar-calendar";
@@ -167,6 +168,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
       {match!==null && <div className="knotice"><strong>You and {guardian(invite)?.[0]} · {match}/100</strong>
         <p>{match>=90?"A natural team. Try making something together.":match>=75?"An easy rhythm. Take turns planning a day out.":"A lively contrast. Compare what each of you finds fun."}</p></div>}
       <div className="kbox">{result.lines.map(([title,body])=><section key={title}><h3>{title}</h3><p>{body}</p></section>)}</div>
+      <ReturnLinks en/>
       <RelatedQuizzes current={quiz} />
       <Picks items={[result.item]} quiz={quiz}/>
       <button className="kplain" onClick={()=>{started.current=false;setStep("birth");setResult(null);setMessage("");setShareFallback("");setDate("");setAnswers([]);setDay(null);window.scrollTo(0,0);}}><RotateCcw size={15}/>Try again</button>

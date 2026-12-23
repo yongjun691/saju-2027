@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -333,7 +334,7 @@ export default function SpouseTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "spouse", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -347,7 +348,7 @@ export default function SpouseTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "spouse", "ko"); }
   };
 
   const handleSelectOption = (target: ResultKey) => {
@@ -361,7 +362,7 @@ export default function SpouseTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "spouse", "ko"); }
     }
   };
 
@@ -373,12 +374,14 @@ export default function SpouseTestPage() {
       link.download = `배우자자리-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "spouse", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "spouse", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/spouse`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

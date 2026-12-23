@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -217,7 +218,7 @@ export default function LoveTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "love", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -231,7 +232,7 @@ export default function LoveTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores({ allin: 0, overthink: 0, avoidant: 0, fixer: 0 });
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "love", "ko"); }
   };
 
   const handleSelectOption = (target: LovePatternKey) => {
@@ -245,7 +246,7 @@ export default function LoveTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setPatternKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "love", "ko"); }
     }
   };
 
@@ -257,12 +258,14 @@ export default function LoveTestPage() {
       link.download = `연애흑역사-테스트-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "love", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "love", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/love`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

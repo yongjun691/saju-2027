@@ -22,6 +22,9 @@ function Options({ locale }: Props) {
     return () => document.removeEventListener("pointerdown", close);
   }, []);
 
+  function keepPair(e:React.MouseEvent<HTMLAnchorElement>){
+    if(koreanPath(path)==="/duo" && /^#pair=\d{1,2}$/.test(location.hash))e.currentTarget.hash=location.hash;
+  }
   function url(lang: string) {
     const params = new URLSearchParams();
     for (const [key, value] of search) {
@@ -45,9 +48,9 @@ function Options({ locale }: Props) {
       <Globe2 size={16} aria-hidden />{en ? "English" : "한국어"}<ChevronDown size={14} aria-hidden />
     </summary>
     <div>
-      <a lang="ko" href={url("ko")}>{exclusive ? "한국어 홈" : "한국어"}</a>
-      <a lang="en" href={url("en")}>English</a>
-      <a href={url("auto")}>{en ? "Use browser language" : "브라우저 언어 사용"}</a>
+      <a onClick={keepPair} lang="ko" href={url("ko")}>{exclusive ? "한국어 홈" : "한국어"}</a>
+      <a onClick={keepPair} lang="en" href={url("en")}>English</a>
+      <a onClick={keepPair} href={url("auto")}>{en ? "Use browser language" : "브라우저 언어 사용"}</a>
     </div>
   </details>;
 }

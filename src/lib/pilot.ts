@@ -7,7 +7,7 @@ export const translated = [
   "spending", "charisma", "foodie", "secret-keeper", "gift-sense",
   "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack", "mbti",
 ] as const;
-export const paths = ["/", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
+export const paths = ["/", "/daily", "/duo", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
 // English exclusives have no matching Korean quiz. Offer the Korean home instead.
 export const englishOnly = ["korea-match", "soulmate", "zodiac", "roman-empire", "battery", "bag", "flags", "roadtrip", "plant"];
 // Korean-only pages (the 60 day-pillar dictionary and quizzes without an English version yet).

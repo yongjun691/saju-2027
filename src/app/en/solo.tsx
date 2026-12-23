@@ -1,4 +1,5 @@
 "use client";
+import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "./related";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import KoreanLunarCalendar from "korean-lunar-calendar";
@@ -156,6 +157,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
         <section><h3>Your day pillar · {STEM_RR[day.cheongan]}-{BRANCH_RR[day.jiji]} · {ELEMENT_EN[day.element]}</h3><p>{x.dayMaster[day.element]}</p></section>
         <section><h3>Try this in 2027</h3><p>{t.tip}</p></section>
       </div>
+      <ReturnLinks en/>
       <RelatedQuizzes current={quiz} />
       <Picks items={[...t.items]} quiz={quiz} />
       <p className="khint">{x.note}</p>

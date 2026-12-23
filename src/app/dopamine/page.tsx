@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -330,7 +331,7 @@ export default function DopamineTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "dopamine", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -344,7 +345,7 @@ export default function DopamineTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "dopamine", "ko"); }
   };
 
   const handleSelectOption = (target: ResultKey) => {
@@ -358,7 +359,7 @@ export default function DopamineTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "dopamine", "ko"); }
     }
   };
 
@@ -370,12 +371,14 @@ export default function DopamineTestPage() {
       link.download = `도파민중독-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "dopamine", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "dopamine", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/dopamine`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

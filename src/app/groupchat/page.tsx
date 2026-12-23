@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -320,7 +321,7 @@ export default function GroupChatTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "groupchat", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -334,7 +335,7 @@ export default function GroupChatTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "groupchat", "ko"); }
   };
 
   const handleSelectOption = (target: ResultKey) => {
@@ -348,7 +349,7 @@ export default function GroupChatTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "groupchat", "ko"); }
     }
   };
 
@@ -360,12 +361,14 @@ export default function GroupChatTestPage() {
       link.download = `단톡방포지션-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "groupchat", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "groupchat", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/groupchat`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

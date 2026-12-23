@@ -1,0 +1,21 @@
+.frame{max-width:660px;margin:auto;padding:28px 16px 54px;color:#fff9f0;background:radial-gradient(ellipse at top,#262647,transparent 65%),#090e20;border-radius:24px;min-height:78vh;word-break:keep-all;line-height:1.55}
+.frame h1{font-size:clamp(25px,5vw,34px);font-weight:800;margin:8px 0 12px;letter-spacing:-.04em}
+.frame h2{font-size:21px;font-weight:700;margin:12px 0}
+.frame small,.frame a,.frame b{color:#ffdc9e}
+.frame p{color:#ccd1e3;margin:8px 0;font-size:15px}
+.frame form,.panel{border:1px solid #393c58;background:#131930e6;border-radius:20px;padding:20px;margin:18px 0}
+.frame label{display:block;margin:12px 0;font-size:15px}
+.frame input[type=date],.frame input[type=text],.frame button{display:block;box-sizing:border-box;border:1px solid #525775;background:#202741;color:#fff;width:100%;max-width:100%;min-width:0;padding:14px;border-radius:14px;margin-top:10px;font-size:16px;text-align:left;cursor:pointer;color-scheme:dark}
+.frame button:hover,.frame button[aria-pressed=true]{border-color:#ffdb96;color:#ffdb96}
+.frame button.primary{background:#ffdb96;color:#241929;text-align:center;font-weight:bold}
+.frame progress{width:100%;accent-color:#ffda96}
+.frame .row{display:flex;gap:8px}
+.row button{text-align:center;padding:10px 2px;font-size:14px}
+.panel section{padding:12px 0;border-top:1px solid #393c58}
+.frame .note{font-size:13px;color:#aab3cb}
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:3px;background:linear-gradient(110deg,#262645,#15192f);border:1px solid #3a3e59;padding:16px;border-radius:16px;color:#ffdfa6;font-size:16px;font-weight:700;line-height:1.4}
+.shortcuts a:last-child{color:#ffc3cc;background:linear-gradient(110deg,#392337,#19172e)}
+.shortcuts a:hover{border-color:currentColor}
+.shortcuts span{display:block;font-weight:400;font-size:13px;color:#ced0e1;margin-top:4px}
+@media(max-width:560px){.shortcuts a{font-size:14px;padding:13px 9px}.shortcuts span{display:none}.shortcuts{gap:7px}.shortcuts svg{width:14px}.frame form,.panel{padding:15px}}

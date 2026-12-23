@@ -36,6 +36,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...["/en", "/en/saju-2027", "/en/flirting", "/en/pastlife", "/en/gift", ...[...englishOnly, ...translated].map((slug) => "/en/" + slug)].map((path) => ({
       url: SITE_URL + path, lastModified: now,
     })),
+    ...["/daily","/duo","/en/daily","/en/duo"].map(path=>({url:SITE_URL+path,lastModified:now})),
     ...iljuPages,
   ];
 }

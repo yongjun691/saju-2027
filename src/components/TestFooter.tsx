@@ -1,8 +1,9 @@
 "use client";
+import ReturnLinks from "@/components/ReturnLinks";
 
 import { relatedIds } from "@/lib/related";
 import { englishOnly } from "@/lib/pilot";
-import { useState } from "react";
+
 import Link from "next/link";
 import { Gift, ExternalLink, ArrowRight, LayoutGrid } from "lucide-react";
 import { getKakaoGiftLinks } from "@/data/giftLinks";
@@ -13,7 +14,6 @@ import CoupangBanner from "@/components/CoupangBanner";
 // (선물하기 큐레이터는 상품별 링크만 있고 '선물 모음' 링크는 없음)
 // 현재: 퍼퓸 핸드크림 9가지 향 (선물하기 상품 7793457, 후기 7천 건 이상)
 export const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/O3HJstln";
-const KAKAO_CURATOR_NAME = "퍼퓸 핸드크림";
 
 const ALL_TESTS = [
   {
@@ -404,20 +404,13 @@ export default function TestFooter({
   coupangKeyword,
   kakaoUrl,
 }: TestFooterProps) {
-  // 결과 유형별 추천 아이템과 같은 품목의 큐레이터 상품(여러 개면 무작위 1개)
-  // 맞는 품목이 없으면 공통 큐레이터 링크(인기 선물) + 그 상품명 안내
-  const [randomPick] = useState(() => Math.random());
-  const categoryLinks = getKakaoGiftLinks(coupangKeyword);
-  const matchedLink =
-    categoryLinks.length > 0
-      ? categoryLinks[Math.floor(randomPick * categoryLinks.length)]
-      : undefined;
-  const giftUrl = kakaoUrl || matchedLink?.url || KAKAO_CURATOR_URL;
-  const giftButtonLabel = matchedLink
-    ? `카톡 선물하기에서 '${matchedLink.name}' 보기`
-    : `카톡 선물하기 인기 선물 '${KAKAO_CURATOR_NAME}' 보기`;
-
-  // 쿠팡 파트너스 링크가 등록된 품목이면 그 링크, 없으면 일반 검색 링크
+  // Only offer retailer links that match the result.
+  const choices = getKakaoGiftLinks(coupangKeyword);
+  const words = (coupangKeyword || "").split(/\s+/).filter(w=>w.length>1);
+  const score = (name:string)=>words.filter(w=>name.includes(w)).length;
+  const matchedLink = [...choices].sort((a,b)=>score(b.name)-score(a.name))[0];
+  const giftUrl = kakaoUrl || matchedLink?.url;
+  const giftButtonLabel = matchedLink ? "카카오 선물하기 · "+matchedLink.name : "카카오 선물하기에서 보기";
   const coupangLink = getCoupangLink(coupangKeyword);
   const coupangLabel = coupangLink?.url ? coupangLink.query : coupangKeyword;
   const coupangUrl =
@@ -426,18 +419,19 @@ export default function TestFooter({
 
   return (
     <div className="space-y-6">
+      <ReturnLinks />
       <RelatedTests currentPath={currentPath} />
       {/* 카카오톡 선물하기 큐레이터 영역 */}
       <section className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 space-y-3">
-        <p className="text-xs font-bold text-amber-300">🎁 추천 개운 &amp; 힐링 아이템</p>
+        <p className="text-xs font-bold text-amber-300">🎁 결과에 어울리는 선물 · 제휴 링크로 구매 시 수수료를 받을 수 있어요</p>
         <p className="text-base font-bold text-white">{giftTitle}</p>
         <p className="text-xs text-slate-300 leading-relaxed">{giftReason}</p>
 
         <div className="flex flex-col gap-2 pt-1">
-          <a
+          {giftUrl && <> <a
             href={giftUrl}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="sponsored noopener noreferrer"
             className="w-full py-3 px-4 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
           >
             <Gift className="w-4 h-4 shrink-0" />
@@ -449,18 +443,19 @@ export default function TestFooter({
             <a
               href={giftUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="sponsored noopener noreferrer"
               className="text-amber-300 underline block"
             >
               {giftUrl}
             </a>
           </div>
 
+          </>}
           {coupangKeyword && (
             <a
               href={coupangUrl}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="sponsored noopener noreferrer"
               className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-amber-300 underline pt-0.5"
             >
               쿠팡에서 &lsquo;{coupangLabel}&rsquo; 보기 <ExternalLink className="w-3 h-3" />

@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -246,19 +247,19 @@ export default function MbtiTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "mbti", "ko"); }
   }, []);
 
   const handleStart = (e: React.FormEvent) => {
     e.preventDefault();
     setAnswers([]);
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "mbti", "ko"); }
   };
 
   const handleSelectOption = (score: number) => {
     const next = [...answers, score];
     setAnswers(next);
-    if (next.length >= QUESTIONS.length) setStep("loading");
+    if (next.length >= QUESTIONS.length) { setStep("loading"); quizEvent("test_complete", "mbti", "ko"); }
   };
 
   const totals = [0, 0, 0, 0];
@@ -280,12 +281,14 @@ export default function MbtiTestPage() {
       link.download = `MBTI-${code}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "mbti", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "mbti", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/mbti`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

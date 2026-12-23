@@ -1,4 +1,5 @@
 "use client";
+import { quizEvent } from "@/lib/quiz-events";
 
 import React, { useState, useRef, useCallback } from "react";
 import { toPng } from "html-to-image";
@@ -233,7 +234,7 @@ export default function ProcrastinationTestPage() {
   const cardRef = useRef<HTMLDivElement>(null);
 
   const handleLoadingComplete = useCallback(() => {
-    setStep("result");
+    { setStep("result"); quizEvent("result_view", "procrastination", "ko"); }
   }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
@@ -247,7 +248,7 @@ export default function ProcrastinationTestPage() {
     setSaju(result);
     setCurrentQ(0);
     setScores({ deadline: 0, perfection: 0, planner: 0, godsaeng: 0 });
-    setStep("quiz");
+    { setStep("quiz"); quizEvent("test_start", "procrastination", "ko"); }
   };
 
   const handleSelectOption = (target: ProcrastinationKey) => {
@@ -261,7 +262,7 @@ export default function ProcrastinationTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      setStep("loading");
+      { setStep("loading"); quizEvent("test_complete", "procrastination", "ko"); }
     }
   };
 
@@ -273,12 +274,14 @@ export default function ProcrastinationTestPage() {
       link.download = `갓생-미루기DNA-${saju?.ilju || "result"}.png`;
       link.href = dataUrl;
       link.click();
+      quizEvent("card_save", "procrastination", "ko");
     } catch {
       alert("이미지 저장 중 오류가 발생했습니다. 스크린샷을 이용해 주세요!");
     }
   };
 
   const handleShareLink = () => {
+    quizEvent("share_click", "procrastination", "ko");
     navigator.clipboard.writeText(`${window.location.origin}/procrastination`);
     setCopied(true);
     setTimeout(() => setCopied(false), 2500);

@@ -1,4 +1,5 @@
 "use client";
+import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "../related";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -166,6 +167,7 @@ export default function MbtiQuiz() {
         <section><h3>All 16 types</h3><ol className="klist">{ORDER.map(c =>
           <li key={c}><b>{c}</b> · {TYPES[c].name}: {TYPES[c].line}</li>)}</ol></section>
       </div>
+      <ReturnLinks en/>
       <RelatedQuizzes current={QUIZ} />
       <p className="khint">A quick, unofficial quiz for fun. It is not the official MBTI® assessment. MBTI® and Myers-Briggs® are registered trademarks of The Myers &amp; Briggs Foundation, which is not affiliated with this site.</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>

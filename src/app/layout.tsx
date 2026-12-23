@@ -1,3 +1,4 @@
+import Visits from "@/components/Visits";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import { GoogleAnalytics } from "@next/third-parties/google";
@@ -37,6 +38,7 @@ export default function RootLayout({
         ></script>
       </head>
       <body className="bg-slate-950 text-white antialiased">
+        <Visits />
         <Navbar />
         {children}
         <Analytics />

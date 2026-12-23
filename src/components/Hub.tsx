@@ -1,4 +1,5 @@
 "use client";
+import ReturnLinks from "@/components/ReturnLinks";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
@@ -39,7 +40,8 @@ export default function Hub({items,english=false}:{items:Item[];english?:boolean
         <b>{english?"Read my fortune":"무료로 운세 보기"} <ArrowRight size={17}/></b>
       </div>
     </Link>
-    <header><h2>{english?"Explore by topic":"무엇이 궁금하세요?"}</h2>
+    <ReturnLinks en={english}/>
+      <header><h2>{english?"Explore by topic":"무엇이 궁금하세요?"}</h2>
       <button onClick={()=>choose(6)}>{english?"View all":"전체 보기"} · {items.length} <ChevronRight size={15}/></button>
     </header>
     <div className={s.grid}>{groups.map(([animal],i)=>
