@@ -64,6 +64,10 @@ const NAV_ITEMS = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  if (pathname === "/") return <nav className="mx-auto flex items-center justify-between max-w-[1024px] px-5 py-4">
+    <Link href="/" className="font-bold text-lg"><span className="text-amber-200">✦</span> 사주×심리.zip</Link>
+    <div className="flex items-center gap-4 text-sm"><Link href="/gift">선물 추천</Link><LanguageSwitch locale="ko" /></div>
+  </nav>;
   if (pathname === "/en" || pathname.startsWith("/en/")) return null;
 
   return (
