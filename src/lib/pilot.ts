@@ -5,13 +5,13 @@ export const translated = [
   "jealousy", "groupchat", "drinking", "recharge", "reconcile", "travel",
   "pokerface", "comfort", "dopamine", "hwagae", "breakup", "decision", "nunchi",
   "spending", "charisma", "foodie", "secret-keeper", "gift-sense",
-  "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack", "mbti",
+  "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack", "mbti", "joseon-me",
 ] as const;
 export const paths = ["/", "/guide", "/privacy", "/about", "/contact", "/terms", "/daily", "/duo", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
 // English exclusives have no matching Korean quiz. Offer the Korean home instead.
 export const englishOnly = ["korea-match", "soulmate", "zodiac", "roman-empire", "battery", "bag", "flags", "roadtrip", "plant"];
 // Korean-only pages (the 60 day-pillar dictionary and quizzes without an English version yet).
-export const koreanOnly = ["ilju", "study", "roommate", "zombie", "spouse", "clutter", "joseon-me"];
+export const koreanOnly = ["ilju", "study", "roommate", "zombie", "spouse", "clutter"];
 export function isPilot(path: string) {
   return paths.some(item => item === path);
 }
