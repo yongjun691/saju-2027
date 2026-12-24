@@ -11,7 +11,7 @@ export const paths = ["/", "/guide", "/privacy", "/about", "/contact", "/terms",
 // English exclusives have no matching Korean quiz. Offer the Korean home instead.
 export const englishOnly = ["korea-match", "soulmate", "zodiac", "roman-empire", "battery", "bag", "flags", "roadtrip", "plant"];
 // Korean-only pages (the 60 day-pillar dictionary and quizzes without an English version yet).
-export const koreanOnly = ["ilju", "study", "roommate", "zombie", "spouse", "clutter"];
+export const koreanOnly = ["ilju", "study", "roommate", "zombie", "spouse", "clutter", "joseon-me"];
 export function isPilot(path: string) {
   return paths.some(item => item === path);
 }

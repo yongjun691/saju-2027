@@ -339,6 +339,13 @@ const ALL_TESTS = [
     desc: "내 방 혼돈 지수와 못 버리는 이유는",
   },
   {
+    path: "/joseon-me",
+    emoji: "📜",
+    badge: "NEW",
+    title: "조선시대에 태어났다면? 나랑 닮은 조선 위인 찾기",
+    desc: "위인 50명 중 나와 닮은 사람은",
+  },
+  {
     path: "/korea-match",
     emoji: "🇰🇷",
     badge: "GLOBAL",

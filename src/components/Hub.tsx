@@ -12,7 +12,7 @@ const groups = [
   ["pig","재물·소비","Money","money spending gift-sense"],
   ["tiger","성격·심리","Personality","persona impression villain charisma pokerface decision kkondae mbti clutter"],
   ["dog","인간관계","Social","cutoff groupchat comfort empathy nunchi secret-keeper drinking roommate battery flags"],
-  ["horse","취향·재미","Lifestyle","pastlife pet travel korea-match foodie trope soundtrack scent-aura"]
+  ["horse","취향·재미","Lifestyle","pastlife joseon-me pet travel korea-match foodie trope soundtrack scent-aura"]
 ];
 type Item={id:string;title:string;icon:string};
 function group(id:string){

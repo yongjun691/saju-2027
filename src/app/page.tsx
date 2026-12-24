@@ -230,6 +230,11 @@ const items = [
     "title": "방 꼬라지 & 물건 못 버리는 DNA"
   },
   {
+    "id": "joseon-me",
+    "icon": "📜",
+    "title": "조선시대 나랑 닮은 위인 찾기"
+  },
+  {
     "id": "korea-match",
     "icon": "🇰🇷",
     "title": "🇰🇷 Korea Soul City & K-Food (EN)"
