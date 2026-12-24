@@ -1,0 +1,16 @@
+.page{overflow-wrap:anywhere}
+.page input[type=time]{display:block;width:100%;min-width:0;background:#202741;border:1px solid #525775;border-radius:14px;padding:14px;margin-top:10px;color-scheme:dark}
+.page .card{text-align:center;padding:30px 10px;margin:18px 0 0;border:1px solid #95764c;border-radius:22px;background:radial-gradient(circle at 50% 35%,#49335c,#1e1c40 62%,#10132a);color:#ffdea6}
+.page .card h2{font-size:27px;color:#fff8ee;margin:16px 0 0}
+.card strong{font:64px Georgia,serif}
+.card div{font-size:11px;letter-spacing:.13em;margin-top:26px}
+.pillars,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:4px;font-size:13px;margin:15px 0}
+.pillars{grid-template-columns:repeat(4,1fr)}
+.pillars div{background:#252946;padding:10px 1px;border-radius:10px}
+.page .grid button{margin:0;padding:8px 0;text-align:center;font-size:14px;border-radius:10px;border-color:transparent}
+.page .grid button:is(:hover,[aria-pressed=true]){background:#493657;border-color:#ffd58a}
+.grid small{font-size:11px}
+.grid i{display:block;margin:5px auto;background:linear-gradient(#ffe2a4,#a78ad9);width:32%;border-radius:12px}
+.page .grid:has(i){align-items:end}
+.page p{line-height:1.8}
+.page a:hover{text-decoration:underline}

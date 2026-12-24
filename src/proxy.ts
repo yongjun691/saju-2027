@@ -12,7 +12,7 @@ export function proxy(request: NextRequest) {
   const param = url.searchParams.get("lang");
   const action = param === "en" || param === "ko" || param === "auto" ? param : null;
   const choice = action ?? request.cookies.get("saju_lang")?.value;
-  const lang = preferredLocale(request.headers, choice);
+  const lang = !choice && !request.headers.get("accept-language") ? (url.pathname.startsWith("/en") ? "en" : "ko") : preferredLocale(request.headers, choice);
   const target = path === "/" && url.searchParams.has("from") ? "/saju-2027" : path;
   const destination = exclusive
     ? (action && lang === "ko" ? "/" : "/en" + path)

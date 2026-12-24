@@ -59,6 +59,7 @@ export default function Hub({items,english=false}:{items:Item[];english?:boolean
     {!list.length&&<button className={s.more} onClick={()=>choose(6)}>{english?"No matches. Show all quizzes":"검색 결과가 없어요. 전체 보기"}</button>}
     {featured&&<button className={s.more} onClick={()=>choose(6)}>{english?"All quizzes":"테스트 전체 보기"} <ArrowRight size={16}/></button>}
     {!english&&<Link className={s.more} href="/ilju">60갑자 일주 도감 <ArrowRight size={16}/></Link>}
+    <Link className={s.more} href={base+"/guide"}>{english?"Learn to read your four pillars":"내 사주 읽는 법 · 일주부터 십성까지"} <ArrowRight size={16}/></Link>
   </main>;
 }
 

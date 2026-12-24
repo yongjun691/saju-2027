@@ -5,7 +5,7 @@ import { productSearch, type Market } from "@/lib/amazon";
 import { quizEvent } from "@/lib/quiz-events";
 
 const complements:Record<string,string>={
- money:"weekly budget journal", spending:"cash envelope organizer", "night-owl":"adjustable sleep mask", pet:"pet photo frame", travel:"packing cubes", "ideal-love":"conversation starter cards", soulmate:"date night cards", flirting:"pocket perfume atomizer", pastlife:"Korean folk art notebook", "saju-2027":"2027 weekly planner", manifest:"guided journal", recharge:"reading pillow", foodie:"recipe journal", helper:"thank you card set", groupchat:"party card game", persona:"reflection journal"
+ daily:"daily reflection journal", money:"weekly budget journal", spending:"cash envelope organizer", "night-owl":"adjustable sleep mask", pet:"pet photo frame", travel:"packing cubes", "ideal-love":"conversation starter cards", soulmate:"date night cards", flirting:"pocket perfume atomizer", pastlife:"Korean folk art notebook", "saju-2027":"2027 weekly planner", manifest:"guided journal", recharge:"reading pillow", foodie:"recipe journal", helper:"thank you card set", groupchat:"party card game", persona:"reflection journal"
 };
 export function Picks({items,quiz}:{items:string[];quiz:string}) {
   const [market,setMarket] = useState<Market|null>(null);

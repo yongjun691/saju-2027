@@ -1,11 +1,7 @@
-"use client";
-
-import React, { useEffect, Suspense } from "react";
-import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import {pageMeta} from "@/lib/siteInfo";
+export const metadata=pageMeta("",false,"사주×심리.zip | 오늘의 운세와 무료 심리테스트","오늘의 운세, 친구와 취향 궁합, 2027 신년운세를 가입 없이 즐겨보세요.");
 import { Gift } from "lucide-react";
-import { KAKAO_CURATOR_URL } from "@/components/TestFooter";
-
+const KAKAO_CURATOR_URL = "https://gift-link.kakao.com/c/O3HJstln";
 import Hub from "@/components/Hub";
 const items = [
   {
@@ -274,30 +270,12 @@ const items = [
     "title": "🪴 PlantTok Archetype & 2027 Lucky Plant (EN)"
   }
 ];
-function HubContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const inviterIlju = searchParams.get("from");
-
-  useEffect(() => {
-    if (inviterIlju) {
-      router.replace(`/saju-2027?${searchParams.toString()}`);
-    }
-  }, [inviterIlju, router, searchParams]);
-
-  if (inviterIlju) {
-    return (
-      <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-4">
-        <p className="text-sm text-slate-400">궁합 화면으로 이동 중...</p>
-      </main>
-    );
-  }
-
+export default function Home(){
   return <><Hub items={items} /><div className="max-w-xl mx-auto p-6"><section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
           <a
             href={KAKAO_CURATOR_URL}
             target="_blank"
-            rel="noopener noreferrer"
+            rel="sponsored noopener noreferrer"
             className="w-full py-2.5 px-3 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
           >
             <Gift className="w-4 h-4" />
@@ -309,18 +287,11 @@ function HubContent() {
             <a
               href={KAKAO_CURATOR_URL}
               target="_blank"
-              rel="noopener noreferrer"
+              rel="sponsored noopener noreferrer"
               className="text-amber-300/80 underline"
             >
               {KAKAO_CURATOR_URL}
             </a>
           </p>
         </section></div></>;
-}
-export default function Home() {
-  return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
-      <HubContent />
-    </Suspense>
-  );
 }

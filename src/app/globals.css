@@ -34,3 +34,4 @@ body {
 .locale-switch a:last-child {font-weight:400; color:#dbd5ea; border-top:1px solid #373850}
 .locale-switch a:hover,.locale-switch a:focus-visible {background:#30344e}
 @media(max-width:400px){.locale-switch {font-size:13px}.locale-switch summary{gap:3px}}
+body:has(> footer[lang]) { background: #080e20; color: #f8fafc; }

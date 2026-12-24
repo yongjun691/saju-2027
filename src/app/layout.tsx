@@ -1,3 +1,4 @@
+import SiteFooter from "@/components/SiteFooter";
 import Visits from "@/components/Visits";
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
@@ -41,6 +42,7 @@ export default function RootLayout({
         <Visits />
         <Navbar />
         {children}
+        <SiteFooter />
         <Analytics />
       </body>
       {process.env.NEXT_PUBLIC_GA_ID && (

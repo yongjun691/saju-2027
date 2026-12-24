@@ -53,6 +53,7 @@ export default function Duo({en=false}:{en?:boolean}){
  {prompts.map((p,i)=><section key={i}><b>{other?(bits[i]===other[i]?t("같음 · ","Match · "):t("다름 · ","Different · ")):""}{p[offset]}</b><p>{t("나 · ","Me · ")}{p[offset+1+Number(bits[i])]}{other&&<><br/>{t("친구 · ","Friend · ")}{p[offset+1+Number(other[i])]}</>}</p></section>)}
  <p className={s.note}>{t("링크에는 내 선택 6개가 들어 있어요. 링크를 가진 누구나 확인할 수 있어요.","Anyone with the link can read your six choices.")}</p>
  <button className={s.primary} onClick={copy}>{t("내 선택으로 초대 링크 복사","Copy my invite link")}</button>
+ <button onClick={async()=>{if(!navigator.share)return copy();try{await navigator.share({title:t("우리 취향은 얼마나 같을까?","How alike are we?"),url});ev("share_click")}catch(e){if((e as Error).name!=="AbortError")await copy()}}}>{t("친구에게 바로 공유","Share invitation")}</button>
  <input aria-label={t("초대 링크","Invite link")} type="text" readOnly value={url} onFocus={e=>e.target.select()}/>
  <button onClick={()=>{answer("");message("")}}>{t("다시 해보기","Try again")}</button>
  </div>}

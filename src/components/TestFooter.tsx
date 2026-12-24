@@ -410,7 +410,7 @@ export default function TestFooter({
   const score = (name:string)=>words.filter(w=>name.includes(w)).length;
   const matchedLink = [...choices].sort((a,b)=>score(b.name)-score(a.name))[0];
   const giftUrl = kakaoUrl || matchedLink?.url;
-  const giftButtonLabel = matchedLink ? "카카오 선물하기 · "+matchedLink.name : "카카오 선물하기에서 보기";
+  const giftButtonLabel = matchedLink && matchedLink.url===giftUrl ? "카카오 선물하기 · "+matchedLink.name : "카카오 선물하기에서 보기";
   const coupangLink = getCoupangLink(coupangKeyword);
   const coupangLabel = coupangLink?.url ? coupangLink.query : coupangKeyword;
   const coupangUrl =
@@ -419,7 +419,7 @@ export default function TestFooter({
 
   return (
     <div className="space-y-6">
-      <ReturnLinks />
+      {currentPath!=="/daily"&&<ReturnLinks />}
       <RelatedTests currentPath={currentPath} />
       {/* 카카오톡 선물하기 큐레이터 영역 */}
       <section className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 space-y-3">

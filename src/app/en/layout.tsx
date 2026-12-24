@@ -9,6 +9,6 @@ export const metadata: Metadata = {
 };
 export default function EnglishLayout({children}:{children:React.ReactNode}) {
   return <div lang="en" className="ks"><EnglishNav />{children}
-    <footer>K-Saju.zip · Inspired by Korean saju<br/>For fun and reflection. Your birth date stays in your browser.</footer>
+
   </div>;
 }
