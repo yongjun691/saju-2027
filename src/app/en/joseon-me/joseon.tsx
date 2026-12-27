@@ -1,4 +1,6 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
+import { useBirthDate } from "@/components/useBirthDate";
 import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "../related";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -16,7 +18,7 @@ import { AXIS_EN, FIGURES_EN } from "./figures-en";
 // then the closest of 50 historical figures is found by correlation, exactly as on the Korean page.
 
 const QUIZ = "joseon-me";
-type Phase = "birth" | "questions" | "loading" | "result";
+type Phase = "birth" | "questions" | "result";
 type Scores = Record<Axis, number>;
 
 const QUESTIONS: [string, [string, Partial<Scores>][]][] = [
@@ -97,9 +99,8 @@ function topAxis(vec: number[]): Axis {
 
 export default function JoseonQuiz() {
   const [step, setStep] = useState<Phase>("birth");
-  const [date, setDate] = useState("");
-  const [lunar, setLunar] = useState(false);
-  const [leap, setLeap] = useState(false);
+  const birth = useBirthDate("en");
+  const {date, setDate, lunar, setLunar, leap, setLeap} = birth;
   const [day, setDay] = useState<SajuResult | null>(null);
   const [answers, setAnswers] = useState<Partial<Scores>[]>([]);
   const [message, setMessage] = useState("");
@@ -110,11 +111,6 @@ export default function JoseonQuiz() {
   useEffect(() => {
     if (step !== "birth") { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }, [answers.length, step]);
-  useEffect(() => {
-    if (step !== "loading") return;
-    const timer = setTimeout(() => { setStep("result"); quizEvent("result_view", QUIZ, "en"); }, 2200);
-    return () => clearTimeout(timer);
-  }, [step]);
 
   function begin() {
     if (started.current) return;
@@ -131,6 +127,7 @@ export default function JoseonQuiz() {
     if (!s) { setMessage("Check your birth date and calendar. Please enter a valid date."); return; }
     if (new Date(solar.year, solar.month - 1, solar.day) > new Date()) { setMessage("Choose a birth date no later than today."); return; }
     begin();
+    birth.commit();
     setDay(s); setAnswers([]); setMessage(""); setStep("questions");
   }
   function choose(add: Partial<Scores>) {
@@ -139,7 +136,8 @@ export default function JoseonQuiz() {
     setAnswers(next);
     if (next.length < QUESTIONS.length) return;
     quizEvent("test_complete", QUIZ, "en");
-    setStep("loading");
+    setStep("result");
+    quizEvent("result_view", QUIZ, "en");
   }
 
   const scores: Scores = { lead: 0, create: 0, heart: 0, rule: 0, adv: 0, care: 0 };
@@ -181,7 +179,7 @@ export default function JoseonQuiz() {
   }
   function reset() {
     started.current = false;
-    setStep("birth"); setDate(""); setAnswers([]); setDay(null); setMessage("");
+    setStep("birth"); birth.reset(); setAnswers([]); setDay(null); setMessage("");
     window.scrollTo(0, 0);
   }
 
@@ -189,7 +187,7 @@ export default function JoseonQuiz() {
 
   return <main className="kmain kquiz">
     <p className="kover">{step === "questions" ? "Question " + (answers.length + 1) + " of " + QUESTIONS.length : "K-Saju.zip · Old Korea · GLOBAL"}</p>
-    <h1 tabIndex={-1} ref={heading}>{step === "birth" ? "Born in old Korea, who would you be?" : step === "questions" ? q[0] : step === "loading" ? "Reading your saju…" : "Your historical twin"}</h1>
+    <h1 tabIndex={-1} ref={heading}>{step === "birth" ? "Born in old Korea, who would you be?" : step === "questions" ? q[0] : "Your historical twin"}</h1>
 
     {step === "birth" && <>
       <p className="klead">From King Sejong to the poet Hwang Jini: your birth date reveals your saju day master, and ten quick questions match you with one of 50 famous figures from Korea’s Three Kingdoms, Goryeo and Joseon eras.</p>
@@ -197,10 +195,11 @@ export default function JoseonQuiz() {
         <label>Birth date (year, month, day)
           <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" value={date}
             onChange={e => { begin(); const n = e.target.value.replace(/[^0-9]/g, "").slice(0, 8); setDate([n.slice(0, 4), n.slice(4, 6), n.slice(6)].filter(Boolean).join("-")); setMessage(""); }} /></label>
-        <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setLeap(false); setMessage(""); }}>
+        <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setMessage(""); }}>
           <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
         </select></label>
         {lunar && <label className="kcheck"><input type="checkbox" checked={leap} onChange={e => setLeap(e.target.checked)} /> Lunar leap month</label>}
+        {birth.controls}
         <p className="khint">No birth time or name needed. Your birth date stays in your browser.</p>
         {message && <p role="alert">{message}</p>}
         <button className="kcta" type="submit">Find my historical twin <ArrowRight size={18} /></button>
@@ -212,11 +211,6 @@ export default function JoseonQuiz() {
       {q[1].map(([text, add], i) => <button type="button" key={answers.length + "-" + i} className="kanswer" onClick={() => choose(add)}>
         <span>{"ABCD"[i]}</span>{text}</button>)}
       <button className="kplain" onClick={() => answers.length ? setAnswers(answers.slice(0, -1)) : setStep("birth")}>← Back</button>
-    </div>}
-
-    {step === "loading" && <div className="kbox kreveal" aria-live="polite">
-      <div className="kspinner" aria-hidden />
-      <p>Comparing your answers with 50 figures from Korean history…</p>
     </div>}
 
     {step === "result" && day && bonus && <>
@@ -232,6 +226,7 @@ export default function JoseonQuiz() {
         <div className="kdomain">SAJU2027.COM</div>
       </div>
       <div className="kactions"><button onClick={save}>📸 Save Card</button><button onClick={share}>🚀 Share Result</button></div>
+      <StoryCard en quiz={QUIZ} category="My Joseon twin" title={top.name} body={top.line} branch={day.jiji} stats={[["Match",sync+"%"],["Strength",mine.label]]}/>
       <p role="status">{message}</p>
       <div className="kbox">
         <section><h3>Your story</h3><p>{top.story}</p></section>
@@ -241,9 +236,9 @@ export default function JoseonQuiz() {
         <section><h3>Your type</h3><p>{group.group}</p></section>
         <section><h3>Your top 3 matches</h3><p>{ranked.slice(0, 3).map((r, i) => (i + 1) + ". " + r.f.emoji + " " + r.f.name).join("   ")}</p></section>
       </div>
-      <ReturnLinks en/>
-      <RelatedQuizzes current={QUIZ} />
       <Picks items={[...group.items]} quiz={QUIZ} />
+      <RelatedQuizzes current={QUIZ} signal={{ element: day.element }} />
+      <ReturnLinks en/>
       <p className="khint">Just for fun. Each figure’s trait profile is our playful interpretation, not a historical judgment, and has nothing to do with their actual birth chart. The “real” facts are widely documented ones.</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>
       <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17} /></Link>

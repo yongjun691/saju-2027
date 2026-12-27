@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Eye,
@@ -14,13 +15,13 @@ import {
   MessageCircle,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type ImpressionKey = "ice" | "puppy" | "boss" | "mysterious";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface ImpressionProfile {
   key: ImpressionKey;
@@ -209,12 +210,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 겉으로 드러나는 첫인상 아우라 추출 중...",
-  "친밀도 변화에 따른 찐텐 반전 패턴 분석 중...",
-  "당신의 첫인상 vs 친해진 후 반전 갭 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -226,8 +221,9 @@ function parseElement(raw: string): ElementKey {
 export default function ImpressionTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -242,10 +238,6 @@ export default function ImpressionTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "impression", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -254,6 +246,7 @@ export default function ImpressionTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ ice: 0, puppy: 0, boss: 0, mysterious: 0 });
@@ -271,7 +264,10 @@ export default function ImpressionTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "impression", "ko"); }
+      quizEvent("test_complete", "impression", "ko");
+      setStep("result");
+      quizEvent("result_view", "impression", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -364,6 +360,7 @@ export default function ImpressionTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-indigo-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -406,14 +403,6 @@ export default function ImpressionTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="👀"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -485,6 +474,8 @@ export default function ImpressionTestPage() {
                 {copied ? "링크 복사됨!" : "친구한테 물어보기"}
               </button>
             </div>
+            <StoryCard quiz="impression" category="첫인상 vs 친해진 후 반전" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["반전",gapScore+"%"],["매력",charmScore+"%"],["오해",misunderstandScore+"%"]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -529,6 +520,7 @@ export default function ImpressionTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/impression"
               giftTitle={`첫인상 호감도 UP 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

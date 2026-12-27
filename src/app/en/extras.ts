@@ -11,6 +11,7 @@ export type Extra = {
   q: Question[];
   r: { text: string[]; base: number[] }[];
   eb: number[][];
+  branchBonus?: Record<string,number>;
   style?: "new" | "old" | "temp" | "aura" | "intuition";
   flag?: Flag;
   persona?: [string, string, string, string, string][];
@@ -23,6 +24,1190 @@ export type Extra = {
 };
 
 export const extras: Record<string, Extra> = {
+ "study": {
+  "title": "What kind of student are you?",
+  "sub": "Two weeks to go. See how you prepare and when you focus best.",
+  "action": "Find my study style",
+  "animal": "rooster",
+  "label": "Study habits",
+  "heading": "Your study style",
+  "cat": "saju",
+  "q": [
+   [
+    "Two weeks until your exam. Where are you?",
+    [
+     "There’s plenty of time left",
+     0
+    ],
+    [
+     "Right on schedule",
+     1
+    ],
+    [
+     "Trying to understand why a chapter works",
+     2
+    ],
+    [
+     "Printing past papers to spot patterns",
+     3
+    ]
+   ],
+   [
+    "Where do you study best?",
+    [
+     "My usual desk",
+     1
+    ],
+    [
+     "Anywhere I can spread out old exams",
+     3
+    ],
+    [
+     "Anywhere, once the deadline is close",
+     0
+    ],
+    [
+     "A quiet library corner",
+     2
+    ]
+   ],
+   [
+    "You hit a hard question. What next?",
+    [
+     "Study the explanation until it makes sense",
+     2
+    ],
+    [
+     "Look for a similar exam question",
+     3
+    ],
+    [
+     "Keep trying until I crack it",
+     1
+    ],
+    [
+     "Star it and move on",
+     0
+    ]
+   ],
+   [
+    "What do your notes look like?",
+    [
+     "One page of essentials",
+     3
+    ],
+    [
+     "I’ll borrow a friend’s notes tomorrow",
+     0
+    ],
+    [
+     "Arrows, questions and diagrams",
+     2
+    ],
+    [
+     "Pages organized by date",
+     1
+    ]
+   ],
+   [
+    "What happens the night before?",
+    [
+     "My normal review and bedtime",
+     1
+    ],
+    [
+     "One last puzzling concept",
+     2
+    ],
+    [
+     "An energy drink and a race against time",
+     0
+    ],
+    [
+     "A final pass through likely questions",
+     3
+    ]
+   ],
+   [
+    "Which compliment do friends give you?",
+    [
+     "“You explain it so well.”",
+     2
+    ],
+    [
+     "“You always know what they’ll ask.”",
+     3
+    ],
+    [
+     "“How do you keep going?”",
+     1
+    ],
+    [
+     "“You only started yesterday?” ",
+     0
+    ]
+   ]
+  ],
+  "metrics": [
+   "Exam composure"
+  ],
+  "heads": [
+   "When it works",
+   "Watch out for"
+  ],
+  "r": [
+   {
+    "text": [
+     "The last-minute sprinter",
+     "At 11 p.m. your desk becomes mission control.",
+     "The ticking clock cuts through the noise. You can turn a scattered stack of notes into a sensible order remarkably quickly.",
+     "A tight deadline helps you choose what matters.",
+     "An unexpected chapter can swallow the time you saved.",
+     "Set an earlier mini-deadline and finish one practice paper before the final night.",
+     "Pour over coffee sampler"
+    ],
+    "base": [
+     72
+    ]
+   },
+   {
+    "text": [
+     "The steady regular",
+     "Same seat, same hour, another page done.",
+     "Your advantage comes from showing up on ordinary days. Familiar routines give even a hard topic a manageable shape.",
+     "Review is already built into your week.",
+     "A long session can feel productive even if nothing sticks.",
+     "Close the book every half hour and write three things you remember.",
+     "Desk mat"
+    ],
+    "base": [
+     86
+    ]
+   },
+   {
+    "text": [
+     "The deep diver",
+     "One good question can hold your attention for hours.",
+     "You want the reason behind every rule. Once a concept clicks, you can explain it in a way that makes your friends smile.",
+     "New problems feel easier when you know the underlying idea.",
+     "A fascinating detail can eat an entire evening.",
+     "Keep a list of side questions for after your main review.",
+     "Hardcover journal"
+    ],
+    "base": [
+     80
+    ]
+   },
+   {
+    "text": [
+     "The pattern spotter",
+     "You start with the exam and work backward.",
+     "Past papers tell you where to put your energy. You have a knack for reducing a long chapter to a few useful ideas.",
+     "You can tell a central idea from a detail.",
+     "An unfamiliar format can throw your plan off.",
+     "Test your summary against a problem you have never seen.",
+     "Fine pen set"
+    ],
+    "base": [
+     84
+    ]
+   }
+  ],
+  "eb": [
+   [
+    1
+   ],
+   [
+    0
+   ],
+   [
+    2
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "texts": [
+   {
+    "label": "Your focus peak",
+    "on": "result",
+    "map": [
+     "11 p.m. on exam eve",
+     "Your usual hour",
+     "The moment it clicks",
+     "Spotting the pattern"
+    ]
+   }
+  ],
+  "flag": {
+   "on": "ilju",
+   "list": [
+    "병신",
+    "정유",
+    "무신",
+    "기유",
+    "임인",
+    "계묘"
+   ],
+   "bonus": 4,
+   "heading": "The scholar star",
+   "yes": "Your day pillar carries Munchang, a traditional symbol of scholarship. Try teaching one idea in your own words.",
+   "no": "Munchang, a symbol of scholarship, is absent from your day pillar. Your study habits still matter more than this symbol."
+  },
+  "notes": {
+   "on": "element",
+   "heading": "Your study routine",
+   "map": {
+    "목": "Build up from the basics in small steps.",
+    "화": "Try 25 minutes of focus followed by a five-minute break.",
+    "토": "Review in the same place at the same hour.",
+    "금": "Keep a one-page summary and a short list of mistakes.",
+    "수": "Explain the idea to someone without using your notes."
+   }
+  }
+ },
+ "roommate": {
+  "title": "Could we live together?",
+  "sub": "Dirty dishes, surprise guests and the little rules that make a home work.",
+  "action": "Meet my roommate type",
+  "animal": "dog",
+  "label": "Roommates",
+  "heading": "Life under one roof",
+  "cat": "relation",
+  "q": [
+   [
+    "Three days of your roommate’s dishes. You…",
+    [
+     "Have a serious chat at the sink",
+     0
+    ],
+    [
+     "Relax. Mine are there too.",
+     1
+    ],
+    [
+     "Sigh and wash them all",
+     2
+    ],
+    [
+     "Wash just my own bowl",
+     3
+    ]
+   ],
+   [
+    "Which house rule matters most?",
+    [
+     "Knock before entering",
+     3
+    ],
+    [
+     "Share a meal once a week",
+     2
+    ],
+    [
+     "Stick to a cleaning schedule",
+     0
+    ],
+    [
+     "Work it out as we go",
+     1
+    ]
+   ],
+   [
+    "What happens when you get home?",
+    [
+     "Ask if everyone has eaten",
+     2
+    ],
+    [
+     "Go straight to my room",
+     3
+    ],
+    [
+     "Straighten the shoes by the door",
+     0
+    ],
+    [
+     "Stretch out on the couch",
+     1
+    ]
+   ],
+   [
+    "How do you handle bills and shared supplies?",
+    [
+     "Roughly even is fine",
+     1
+    ],
+    [
+     "Track every cent in a spreadsheet",
+     0
+    ],
+    [
+     "Transfer my share and leave it there",
+     3
+    ],
+    [
+     "Replace the toilet paper before it runs out",
+     2
+    ]
+   ],
+   [
+    "Your roommate surprises you with a guest.",
+    [
+     "Say hi and slip away",
+     3
+    ],
+    [
+     "Grab snacks and join in",
+     1
+    ],
+    [
+     "Ask for advance notice next time",
+     0
+    ],
+    [
+     "Find them a blanket and a late snack",
+     2
+    ]
+   ],
+   [
+    "What will they remember at move-out?",
+    [
+     "“You took such good care of us.”",
+     2
+    ],
+    [
+     "“Did we even live together?”",
+     3
+    ],
+    [
+     "“Living with you felt easy.”",
+     1
+    ],
+    [
+     "“The place was always spotless.”",
+     0
+    ]
+   ]
+  ],
+  "metrics": [
+   "Peace at home"
+  ],
+  "heads": [
+   "What you bring",
+   "Where you clash"
+  ],
+  "r": [
+   {
+    "text": [
+     "The tidy guardian",
+     "An empty sink is your idea of a warm welcome.",
+     "You spot a spill long before it dries. Clear routines keep the house pleasant, and you feel particularly at ease when everyone follows them.",
+     "You make shared spaces easy to use.",
+     "A reminder can start to sound like an inspection.",
+     "Agree on one shared standard and leave private rooms out of it.",
+     "Room spray"
+    ],
+    "base": [
+     70
+    ]
+   },
+   {
+    "text": [
+     "The easygoing flatmate",
+     "Yesterday’s mugs can wait until after breakfast.",
+     "You make it easy for people to relax and invite friends over. A little chaos rarely bothers you, though others may reach their limit earlier.",
+     "You can adjust to a last-minute change.",
+     "Someone else may quietly take over chores.",
+     "Choose one weekly task that belongs entirely to you.",
+     "Ambient lamp"
+    ],
+    "base": [
+     82
+    ]
+   },
+   {
+    "text": [
+     "The house parent",
+     "There’s usually a spare serving with someone’s name on it.",
+     "You remember the missing groceries and notice when a roommate has had a long day. Caring for everyone can become an invisible second job.",
+     "You turn a shared address into a home.",
+     "Picking up every loose end can get tiring.",
+     "Split responsibility for shopping before the next supply run.",
+     "Mug set"
+    ],
+    "base": [
+     88
+    ]
+   },
+   {
+    "text": [
+     "The quiet neighbor",
+     "You’d happily share a kitchen and keep separate calendars.",
+     "You value the freedom to close the door after work. You extend the same courtesy to others without asking for a detailed explanation.",
+     "You respect privacy and personal space.",
+     "Silence can look like irritation.",
+     "Schedule a short check-in for bills, chores and anything left unsaid.",
+     "Sleep mask"
+    ],
+    "base": [
+     76
+    ]
+   }
+  ],
+  "eb": [
+   [
+    1
+   ],
+   [
+    0
+   ],
+   [
+    2
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "texts": [
+   {
+    "label": "Dish patience",
+    "on": "result",
+    "map": [
+     "Immediately",
+     "Three days",
+     "One hour",
+     "My own dishes"
+    ]
+   },
+   {
+    "label": "Best match",
+    "on": "element",
+    "map": [
+     "Water",
+     "Wood",
+     "Fire",
+     "Earth",
+     "Metal"
+    ]
+   }
+  ],
+  "notes": {
+   "on": "element",
+   "heading": "Sharing a home",
+   "map": {
+    "목": "A Water roommate leaves space for new plans.",
+    "화": "A Wood roommate brings fresh ideas for a night in.",
+    "토": "A Fire roommate warms up your quiet routine.",
+    "금": "An Earth roommate shares your love of a stable plan.",
+    "수": "A Metal roommate helps turn a flexible plan into a workable routine."
+   }
+  }
+ },
+ "clutter": {
+  "title": "What’s hiding on your chair?",
+  "sub": "A delivery box, an old T-shirt and ten minutes before guests arrive.",
+  "action": "Check my clutter style",
+  "animal": "rat",
+  "label": "Room reset",
+  "heading": "Your room in a nutshell",
+  "cat": "fun",
+  "q": [
+   [
+    "What happens to a delivery box?",
+    [
+     "Keep it if it’s sturdy",
+     0
+    ],
+    [
+     "Save it if it held a gift",
+     1
+    ],
+    [
+     "Put it by the door for now",
+     2
+    ],
+    [
+     "Break it down immediately",
+     3
+    ]
+   ],
+   [
+    "What’s in your wardrobe?",
+    [
+     "Nothing. It’s all on the chair.",
+     2
+    ],
+    [
+     "Just what I wear this season",
+     3
+    ],
+    [
+     "Clothes that might fit again",
+     0
+    ],
+    [
+     "Class shirts from old trips",
+     1
+    ]
+   ],
+   [
+    "A friend is ten minutes away. What do you do?",
+    [
+     "Hide everything in sight",
+     2
+    ],
+    [
+     "Nothing much to tidy",
+     3
+    ],
+    [
+     "Close the storage cupboard",
+     0
+    ],
+    [
+     "Bring out the memory box",
+     1
+    ]
+   ],
+   [
+    "What fills your drawers?",
+    [
+     "Rubber bands and spare utensils",
+     0
+    ],
+    [
+     "Letters and movie tickets",
+     1
+    ],
+    [
+     "Receipts and mystery objects",
+     2
+    ],
+    [
+     "Mostly air",
+     3
+    ]
+   ],
+   [
+    "What happens on cleaning day?",
+    [
+     "I get lost in memories",
+     1
+    ],
+    [
+     "I fill three bags in no time",
+     3
+    ],
+    [
+     "Everything seems useful again",
+     0
+    ],
+    [
+     "I need a break before I start",
+     2
+    ]
+   ],
+   [
+    "Pick your 2027 room goal.",
+    [
+     "Own fewer than a hundred things",
+     3
+    ],
+    [
+     "Give keepsakes a dedicated shelf",
+     1
+    ],
+    [
+     "See my chair again",
+     2
+    ],
+    [
+     "Clear storage and sell the extras",
+     0
+    ]
+   ]
+  ],
+  "metrics": [
+   "Clutter"
+  ],
+  "heads": [
+   "Your strength",
+   "Where it piles up"
+  ],
+  "r": [
+   {
+    "text": [
+     "The just-in-case collector",
+     "You know the perfect use for that box. Eventually.",
+     "You can produce an obscure spare part at a moment’s notice. The trouble starts when every shelf holds a future project.",
+     "You see potential in ordinary things.",
+     "Keeping every duplicate makes the useful one hard to find.",
+     "Choose one box for spares and keep only what fits.",
+     "Desk organizer"
+    ],
+    "base": [
+     86
+    ]
+   },
+   {
+    "text": [
+     "The memory curator",
+     "Each ticket is a tiny time machine.",
+     "A school shirt takes you back to the bus ride home. You collect stories, and an ordinary drawer can contain a decade.",
+     "You remember the details that make people feel known.",
+     "A quick tidy often turns into an afternoon of nostalgia.",
+     "Photograph one bulky keepsake and write down its story.",
+     "Instant photo album"
+    ],
+    "base": [
+     70
+    ]
+   },
+   {
+    "text": [
+     "The chair climber",
+     "There’s a chair somewhere under that sweater.",
+     "Worn once but still clean is a perfectly reasonable category. It just needs a better home than the nearest flat surface.",
+     "You keep daily favorites close at hand.",
+     "One shirt can quietly become a whole wardrobe.",
+     "Give clothes you’ll wear again a single hook.",
+     "Over door hooks"
+    ],
+    "base": [
+     90
+    ]
+   },
+   {
+    "text": [
+     "The minimalist",
+     "You probably cleared the drawer yesterday.",
+     "Open space helps you feel ready for the next thing. You enjoy a quick decision and rarely let packaging settle in.",
+     "You can reset a room in minutes.",
+     "Sometimes the item you need is already gone.",
+     "Give uncertain items one evening in a holding box.",
+     "Small whiteboard"
+    ],
+    "base": [
+     18
+    ]
+   }
+  ],
+  "eb": [
+   [
+    2
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    0
+   ],
+   [
+    1
+   ]
+  ],
+  "texts": [
+   {
+    "label": "Hard to toss",
+    "on": "result",
+    "map": [
+     "Sturdy boxes",
+     "Old class shirts",
+     "Worn-once knits",
+     "Almost nothing"
+    ]
+   },
+   {
+    "label": "Reset",
+    "on": "element",
+    "map": [
+     "Clear a shelf",
+     "15 minutes",
+     "One in, one out",
+     "Wait a day",
+     "Resell it"
+    ]
+   }
+  ],
+  "flag": {
+   "on": "jiji",
+   "list": [
+    "진",
+    "술",
+    "축",
+    "미"
+   ],
+   "bonus": 4,
+   "heading": "The storage symbol",
+   "yes": "Your day branch belongs to a group associated with holding on to things. Give your keepsakes one place to live.",
+   "no": "Your day branch sits outside the traditional storage group. Notice what stacks up when you are busy."
+  }
+ },
+ "spouse": {
+  "title": "What kind of spouse would you be?",
+  "sub": "Imagine a first payday, a shared home and an ordinary Sunday ten years from now.",
+  "action": "Find my marriage style",
+  "animal": "rabbit",
+  "label": "Marriage",
+  "heading": "Your life together",
+  "cat": "relation",
+  "q": [
+   [
+    "It’s your first payday as a married couple.",
+    [
+     "Open our shared budget together",
+     0
+    ],
+    [
+     "Celebrate with little gifts",
+     1
+    ],
+    [
+     "Pool expenses and keep the rest separate",
+     2
+    ],
+    [
+     "Set up automatic payments",
+     3
+    ]
+   ],
+   [
+    "Your spouse sleeps in on Saturday.",
+    [
+     "Enjoy my own morning",
+     2
+    ],
+    [
+     "Make breakfast for later",
+     3
+    ],
+    [
+     "Cuddle up and stay in bed",
+     1
+    ],
+    [
+     "Plan a chat about the week when they wake",
+     0
+    ]
+   ],
+   [
+    "Your first big argument. What do you do?",
+    [
+     "List the issues and find a compromise",
+     0
+    ],
+    [
+     "Try a sweet gesture",
+     1
+    ],
+    [
+     "Take some time in separate rooms",
+     2
+    ],
+    [
+     "Make sure we both eat anyway",
+     3
+    ]
+   ],
+   [
+    "What’s essential in your new home?",
+    [
+     "A cozy sofa for two",
+     1
+    ],
+    [
+     "A room or corner of my own",
+     2
+    ],
+    [
+     "Enough storage for everything",
+     3
+    ],
+    [
+     "A shared decision within budget",
+     0
+    ]
+   ],
+   [
+    "How do you handle holidays with both families?",
+    [
+     "Organize gifts, travel and timing",
+     3
+    ],
+    [
+     "Agree on a fair visiting schedule",
+     0
+    ],
+    [
+     "Stick close to my spouse",
+     1
+    ],
+    [
+     "Say hello and leave time for ourselves",
+     2
+    ]
+   ],
+   [
+    "Ten years from now, what do you picture?",
+    [
+     "Cheering each other’s separate dreams",
+     2
+    ],
+    [
+     "Still holding hands on our walks",
+     1
+    ],
+    [
+     "Buying something we saved for together",
+     0
+    ],
+    [
+     "A family calendar that runs smoothly",
+     3
+    ]
+   ]
+  ],
+  "metrics": [
+   "Chemistry"
+  ],
+  "heads": [
+   "Your best habit",
+   "A tricky moment"
+  ],
+  "r": [
+   {
+    "text": [
+     "The equal partner",
+     "You make big dreams feel like shared projects.",
+     "You love having a plan you both helped write. Shared goals give ordinary decisions, from groceries to holidays, a sense of direction.",
+     "You make expectations clear before they cause friction.",
+     "A tiny expense can become a meeting about fairness.",
+     "Save one date night for conversation that has nothing to do with logistics.",
+     "Household budget journal"
+    ],
+    "base": [
+     84
+    ]
+   },
+   {
+    "text": [
+     "The lifelong newlywed",
+     "A little affection is part of your daily routine.",
+     "You’ll keep leaving notes long after the honeymoon. Knowing your partner is thinking of you matters more than a grand occasion.",
+     "You keep warmth alive on ordinary days.",
+     "A late reply can feel unusually personal.",
+     "Talk about what a busy day looks like for each of you.",
+     "Matching mugs"
+    ],
+    "base": [
+     92
+    ]
+   },
+   {
+    "text": [
+     "The independent pair",
+     "Two hobbies, two favorite chairs and a shared front door.",
+     "You like being close without having to do everything together. After time apart you come back with fresh stories.",
+     "You leave room for individual ambitions.",
+     "Unplanned weekends can become two parallel lives.",
+     "Protect one small ritual that belongs to both of you.",
+     "Mini reading lamp"
+    ],
+    "base": [
+     74
+    ]
+   },
+   {
+    "text": [
+     "The household director",
+     "You already know which day the recycling goes out.",
+     "You keep the small moving parts of a home in sync. Your partner may only notice the effort when you take a day off.",
+     "You anticipate problems and prepare for them.",
+     "Delegating can turn into supervising.",
+     "Give your partner full ownership of one recurring task.",
+     "Reed diffuser set"
+    ],
+    "base": [
+     88
+    ]
+   }
+  ],
+  "eb": [],
+  "texts": [
+   {
+    "label": "First argument",
+    "on": "result",
+    "map": [
+     "Budget categories",
+     "Slow replies",
+     "Weekend plans",
+     "Chore rotation"
+    ]
+   },
+   {
+    "label": "Day animal",
+    "on": "jiji",
+    "map": {
+     "자": "Rat",
+     "축": "Ox",
+     "인": "Tiger",
+     "묘": "Rabbit",
+     "진": "Dragon",
+     "사": "Snake",
+     "오": "Horse",
+     "미": "Sheep",
+     "신": "Monkey",
+     "유": "Rooster",
+     "술": "Dog",
+     "해": "Pig"
+    }
+   }
+  ],
+  "branchBonus": {
+   "자": 2,
+   "축": 3,
+   "인": 1,
+   "묘": 2,
+   "진": 3,
+   "사": 1,
+   "오": 2,
+   "미": 3,
+   "신": 1,
+   "유": 2,
+   "술": 3,
+   "해": 1
+  }
+ },
+ "zombie": {
+  "title": "How long would you last in a zombie movie?",
+  "sub": "Six choices put you on the cast list. Find your role and your final day in the story.",
+  "action": "Start the movie",
+  "animal": "tiger",
+  "label": "Zombie movie",
+  "heading": "Your survival story",
+  "cat": "fun",
+  "q": [
+   [
+    "A zombie alert comes in at 3 a.m. What do you do?",
+    [
+     "Grab a bat and check outside",
+     0
+    ],
+    [
+     "Head for supplies",
+     1
+    ],
+    [
+     "Open a map to find a way out",
+     2
+    ],
+    [
+     "Roll over. It’s probably a dream.",
+     3
+    ]
+   ],
+   [
+    "What’s your part in the group?",
+    [
+     "Listen to the radio and plan ahead",
+     2
+    ],
+    [
+     "Keep everyone laughing",
+     3
+    ],
+    [
+     "Lead the way",
+     0
+    ],
+    [
+     "Build a safe base",
+     1
+    ]
+   ],
+   [
+    "You get one thing in your bag.",
+    [
+     "Food and water",
+     1
+    ],
+    [
+     "My favorite collectible",
+     3
+    ],
+    [
+     "A radio and spare power",
+     2
+    ],
+    [
+     "My trusty piece of gear",
+     0
+    ]
+   ],
+   [
+    "A zombie arrives at the door.",
+    [
+     "Ask who it is",
+     3
+    ],
+    [
+     "Open up and face it",
+     0
+    ],
+    [
+     "Push furniture against the door",
+     1
+    ],
+    [
+     "Locate the back exit",
+     2
+    ]
+   ],
+   [
+    "What do you say during a zombie film?",
+    [
+     "“That one’s hiding a bite.”",
+     2
+    ],
+    [
+     "“What about food?”",
+     1
+    ],
+    [
+     "“I’d be the first to go.”",
+     3
+    ],
+    [
+     "“Why are they hiding?” ",
+     0
+    ]
+   ],
+   [
+    "Day 100. Where are you?",
+    [
+     "Growing vegetables on the roof",
+     1
+    ],
+    [
+     "Finding the missing research lab",
+     2
+    ],
+    [
+     "Leading a scouting party",
+     0
+    ],
+    [
+     "Probably in the zombie crowd",
+     3
+    ]
+   ]
+  ],
+  "metrics": [
+   "Teamwork"
+  ],
+  "heads": [
+   "Your best scene",
+   "Your plot twist"
+  ],
+  "r": [
+   {
+    "text": [
+     "The fearless lead",
+     "You’re already halfway through the door when the music changes.",
+     "You make the first move when everyone else is frozen. Your confidence brings the cast together, even when the script gives you a short run.",
+     "You volunteer when nobody else will.",
+     "You tend to miss the warning signs in the soundtrack.",
+     "Give the quietest character a chance to finish their sentence.",
+     "Mini massager"
+    ],
+    "base": [
+     90
+    ]
+   },
+   {
+    "text": [
+     "The base builder",
+     "You’re thinking about winter before the opening credits end.",
+     "You find comfort in routines and a full pantry. By episode three your unlikely group has a home and a shared calendar.",
+     "You turn a temporary stop into a place to stay.",
+     "You become a little too attached to the set.",
+     "Let the group choose a second location for the sequel.",
+     "Insulated tumbler"
+    ],
+    "base": [
+     86
+    ]
+   },
+   {
+    "text": [
+     "The radio genius",
+     "You spotted the clue in the background of the first scene.",
+     "You join scattered details into a working theory. Your friends start asking for the next plot twist before it arrives.",
+     "You can keep track of several storylines at once.",
+     "There’s always one more clue you want to check.",
+     "Give your team the short version of your plan first.",
+     "Charging stand"
+    ],
+    "base": [
+     92
+    ]
+   },
+   {
+    "text": [
+     "The unforgettable extra",
+     "Your one line makes it into every trailer.",
+     "You bring the human comedy to a tense story. You might disappear early, but the audience quotes your scene all the way home.",
+     "You keep everyone laughing.",
+     "Curiosity gets the better of you at the worst moment.",
+     "Ask the director for a cameo in the sequel.",
+     "Bath bombs"
+    ],
+    "base": [
+     30
+    ]
+   }
+  ],
+  "eb": [
+   [
+    1
+   ],
+   [
+    0
+   ],
+   [
+    2
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ]
+  ],
+  "texts": [
+   {
+    "label": "Movie prop",
+    "on": "element",
+    "map": [
+     "Wooden bat",
+     "Flashlight",
+     "Shovel",
+     "Iron skillet",
+     "Water supply"
+    ]
+   }
+  ]
+ },
  "night-owl": {
   "title": "Early bird or night owl? Your saju rhythm",
   "sub": "Are you a 5 a.m. person or a 3 a.m. person? Your day animal’s hour in Korean saju reveals your best time of day.",

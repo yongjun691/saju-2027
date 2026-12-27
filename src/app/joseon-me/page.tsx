@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Download,
@@ -14,12 +15,12 @@ import {
   ScrollText,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 import { AXES, AXIS_INFO, Axis, FIGURES } from "./figures";
 
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 type Scores = Record<Axis, number>;
 
 interface Question {
@@ -120,12 +121,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 일간 오행 확인 중...",
-  "10가지 답변으로 위인 50명과 싱크로율 계산 중...",
-  "당신과 닮은 조선 위인 발견!",
-];
-
 // 일간 오행이 더해 주는 성향 (명리의 오행 상징을 테스트 축에 빗댄 재미 풀이)
 const ELEMENT_BONUS: Record<string, { axis: Axis; label: string; note: string }> = {
   목: { axis: "create", label: "목(木) 일간", note: "뻗어 나가는 나무의 기운을 '창의'에 빗대 창의 점수에 2점을 더했어요." },
@@ -163,8 +158,9 @@ function topAxis(vec: number[]): Axis {
 export default function JoseonMePage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -172,10 +168,6 @@ export default function JoseonMePage() {
   const [copied, setCopied] = useState(false);
 
   const cardRef = useRef<HTMLDivElement>(null);
-
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "joseon-me", "ko"); }
-  }, []);
 
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
@@ -185,6 +177,7 @@ export default function JoseonMePage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
@@ -201,7 +194,10 @@ export default function JoseonMePage() {
     if (currentQ + 1 < QUESTIONS.length) {
       setCurrentQ(currentQ + 1);
     } else {
-      { setStep("loading"); quizEvent("test_complete", "joseon-me", "ko"); }
+      quizEvent("test_complete", "joseon-me", "ko");
+      setStep("result");
+      quizEvent("result_view", "joseon-me", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -315,6 +311,7 @@ export default function JoseonMePage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-red-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -357,14 +354,6 @@ export default function JoseonMePage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="📜"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -433,6 +422,8 @@ export default function JoseonMePage() {
                 {copied ? "링크 복사됨!" : "친구·연인과 비교하기"}
               </button>
             </div>
+            <StoryCard quiz="joseon-me" category="조선시대 나랑 닮은 위인 찾기" branch={saju.jiji}
+              title={figure.name+" · "+figure.title} body={figure.oneLiner} stats={metrics.slice(0,3).map(m=>[m.label,m.value])} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -495,6 +486,7 @@ export default function JoseonMePage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/joseon-me"
               giftTitle={`${figure.name}형 추천템: ${groupInfo.giftItem}`}
               giftReason={groupInfo.giftReason}

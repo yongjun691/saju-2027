@@ -1,4 +1,5 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "../related";
 import { useEffect, useRef, useState } from "react";
@@ -11,7 +12,7 @@ import { quizEvent } from "@/lib/quiz-events";
 // so an axis total is always odd and can never tie. Positive = E, S, T, J.
 
 const QUIZ = "mbti";
-type Phase = "intro" | "questions" | "loading" | "result";
+type Phase = "intro" | "questions" | "result";
 type Axis = 0 | 1 | 2 | 3;
 const AXES: [string, string, string, string][] = [
   ["E", "I", "Extraversion", "Introversion"],
@@ -64,11 +65,6 @@ export default function MbtiQuiz() {
   useEffect(() => {
     if (step !== "intro") { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }, [answers.length, step]);
-  useEffect(() => {
-    if (step !== "loading") return;
-    const timer = setTimeout(() => { setStep("result"); quizEvent("result_view", QUIZ, "en"); }, 1800);
-    return () => clearTimeout(timer);
-  }, [step]);
 
   function begin() {
     if (!started.current) { started.current = true; quizEvent("test_start", QUIZ, "en"); }
@@ -80,7 +76,8 @@ export default function MbtiQuiz() {
     setAnswers(next);
     if (next.length < QUESTIONS.length) return;
     quizEvent("test_complete", QUIZ, "en");
-    setStep("loading");
+    setStep("result");
+    quizEvent("result_view", QUIZ, "en");
   }
 
   const totals = [0, 0, 0, 0];
@@ -125,7 +122,7 @@ export default function MbtiQuiz() {
 
   return <main className="kmain kquiz">
     <p className="kover">{step === "questions" ? "Question " + (answers.length + 1) + " of " + QUESTIONS.length : "K-Saju.zip · 16 types · GLOBAL"}</p>
-    <h1 tabIndex={-1} ref={heading}>{step === "intro" ? "What’s Your MBTI? Quick 16-Type Personality Quiz" : step === "questions" ? q[1] : step === "loading" ? "Finding your type…" : "Your type: " + code}</h1>
+    <h1 tabIndex={-1} ref={heading}>{step === "intro" ? "What’s Your MBTI? Quick 16-Type Personality Quiz" : step === "questions" ? q[1] : "Your type: " + code}</h1>
 
     {step === "intro" && <>
       <p className="klead">Everyone in Korea asks “What’s your MBTI?” Don’t know yours? Answer 8 quick questions to find your four-letter type and what it says about you.</p>
@@ -142,11 +139,6 @@ export default function MbtiQuiz() {
       <button className="kplain" onClick={() => answers.length ? setAnswers(answers.slice(0, -1)) : setStep("intro")}>← Back</button>
     </div>}
 
-    {step === "loading" && <div className="kbox kreveal" aria-live="polite">
-      <div className="kspinner" aria-hidden />
-      <p>Adding up your four preferences…</p>
-    </div>}
-
     {step === "result" && info && <>
       <div className="kcard" ref={card}>
         <small>✦ &nbsp; 16 types · Quick quiz &nbsp; ✦</small>
@@ -158,6 +150,7 @@ export default function MbtiQuiz() {
         <div className="kdomain">SAJU2027.COM</div>
       </div>
       <div className="kactions"><button onClick={save}>📸 Save Card</button><button onClick={share}>🚀 Share Result</button></div>
+      <StoryCard en quiz={QUIZ} category="16 personality types" title={code+" · "+info.name} body={info.line} animal={code.startsWith("I")?"rabbit":"tiger"} stats={bars.map(b=>[String(b.axis[b.lead]),b.pct+"%"])}/>
       <p role="status">{message}</p>
       <div className="kbox">
         <section><h3>Your four preferences</h3><ol className="klist">{bars.map(b =>
@@ -167,8 +160,8 @@ export default function MbtiQuiz() {
         <section><h3>All 16 types</h3><ol className="klist">{ORDER.map(c =>
           <li key={c}><b>{c}</b> · {TYPES[c].name}: {TYPES[c].line}</li>)}</ol></section>
       </div>
+      <RelatedQuizzes current={QUIZ} signal={{ mbti: code }} />
       <ReturnLinks en/>
-      <RelatedQuizzes current={QUIZ} />
       <p className="khint">A quick, unofficial quiz for fun. It is not the official MBTI® assessment. MBTI® and Myers-Briggs® are registered trademarks of The Myers &amp; Briggs Foundation, which is not affiliated with this site.</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>
       <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17} /></Link>

@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   HeartHandshake,
@@ -15,13 +16,13 @@ import {
   Target,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type IdealKey = "visual" | "tikitaka" | "warmth" | "spark";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface IdealProfile {
   key: IdealKey;
@@ -224,12 +225,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 타고난 연애 오행과 2027 세운 십성 추출 중...",
-  "6가지 답변으로 이상형 촉수 방향과 감도를 측정 중...",
-  "당신만의 2027 연애운 & 이상형 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -241,8 +236,9 @@ function parseElement(raw: string): ElementKey {
 export default function IdealLoveTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -257,10 +253,6 @@ export default function IdealLoveTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "ideal-love", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -269,6 +261,7 @@ export default function IdealLoveTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ visual: 0, tikitaka: 0, warmth: 0, spark: 0 });
@@ -286,7 +279,10 @@ export default function IdealLoveTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "ideal-love", "ko"); }
+      quizEvent("test_complete", "ideal-love", "ko");
+      setStep("result");
+      quizEvent("result_view", "ideal-love", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -389,6 +385,7 @@ export default function IdealLoveTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-pink-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -431,14 +428,6 @@ export default function IdealLoveTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="💞"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -499,6 +488,8 @@ export default function IdealLoveTestPage() {
                 {copied ? "링크 복사됨!" : "친구·연인과 비교하기"}
               </button>
             </div>
+            <StoryCard quiz="ideal-love" category="2027 연애운 & 이상형 촉수" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["연애운",loveLuckScore+"점"],["이상형촉",radarScore+"%"],["연애전환율",convertScore+"%"]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -553,6 +544,7 @@ export default function IdealLoveTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element, profile: resultKey }}
               currentPath="/ideal-love"
               giftTitle={`연애운 끌어올리는 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

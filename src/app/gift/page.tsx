@@ -1,4 +1,5 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 
 import React, { Suspense, useRef, useState } from "react";
 import Link from "next/link";
@@ -144,7 +145,7 @@ function GiftCard({ gift, order }: { gift: GiftPick; order: number }) {
       )}
 
       <a
-        href={gift.url}
+        href={gift.url} data-store="kakao" data-slot={"gift_"+((order-1)%3+1)}
         target="_blank"
         rel="noopener noreferrer sponsored"
         className="w-full py-3 px-4 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-sm font-extrabold flex items-center justify-center gap-1.5 transition"
@@ -153,7 +154,7 @@ function GiftCard({ gift, order }: { gift: GiftPick; order: number }) {
       </a>
       {coupang?.url && (
         <a
-          href={coupang.url}
+          href={coupang.url} data-store="coupang" data-slot={"gift_"+((order-1)%3+1)}
           target="_blank"
           rel="noopener noreferrer sponsored"
           className="flex items-center justify-center gap-1 py-1 text-xs font-semibold text-amber-300 underline"
@@ -349,7 +350,8 @@ function GiftFinder() {
               </button>
             </div>
 
-            <RelatedTests currentPath="/gift" />
+            {visible.length>0&&<StoryCard quiz="gift" category="선물 추천" title="마음을 전하는 선물" body={visible.map(g=>g.name).join(" · ")} animal="rabbit"/>}
+            <RelatedTests currentPath="/gift" signal={{target:style ? ({tired:"recharge",scent:"scent",work:"helper",home:"clutter",cute:"pet",cafe:"foodie"} as Record<string,string>)[style] : "gift-sense"}} />
 
             {/* 배너는 버튼·링크와 떨어뜨려 실수 클릭을 막습니다. */}
             <div className="py-8">

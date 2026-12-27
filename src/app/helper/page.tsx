@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Users,
@@ -15,13 +16,13 @@ import {
   Star,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type HelperTypeKey = "mentor" | "cheer" | "catalyst" | "mirror";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface HelperProfile {
   key: HelperTypeKey;
@@ -213,12 +214,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "2027 정미년 만세력과 당신의 인복 오행 대조 중...",
-  "귀인 시그널과 에너지 뱀파이어(악연) 패턴 판독 중...",
-  "2027년 당신의 귀인 특징과 악연 회피 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -230,8 +225,9 @@ function parseElement(raw: string): ElementKey {
 export default function HelperTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -246,10 +242,6 @@ export default function HelperTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "helper", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -258,6 +250,7 @@ export default function HelperTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ mentor: 0, cheer: 0, catalyst: 0, mirror: 0 });
@@ -275,7 +268,10 @@ export default function HelperTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "helper", "ko"); }
+      quizEvent("test_complete", "helper", "ko");
+      setStep("result");
+      quizEvent("result_view", "helper", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -368,6 +364,7 @@ export default function HelperTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-emerald-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -410,14 +407,6 @@ export default function HelperTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="🧭"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -482,6 +471,8 @@ export default function HelperTestPage() {
                 {copied ? "링크 복사됨!" : "귀인 후보에게 공유"}
               </button>
             </div>
+            <StoryCard quiz="helper" category="2027 귀인 & 악연 판독기" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["귀인운",helperLuckScore+"점"],["사람보는눈",eyeForPeopleScore+"%"],["악연방어력",shieldScore+"%"]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -526,6 +517,7 @@ export default function HelperTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/helper"
               giftTitle={`2027 귀인운 부르는 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

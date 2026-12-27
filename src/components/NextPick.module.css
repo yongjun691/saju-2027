@@ -1,0 +1,6 @@
+.pick.pick{display:grid;gap:8px;padding:20px 21px;background:radial-gradient(ellipse at 94% 0%,#513649 0%,transparent 67%),linear-gradient(125deg,#28233b,#181c31);border:1px solid #9a7557;border-radius:20px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;text-decoration:none;color:#fff9ec;transition:border-color .15s}
+.pick:hover,.pick:focus-visible{border-color:#ffe0aa}
+.label,.action{display:flex;align-items:center;gap:7px;color:#ffdb94;font-size:13px;font-weight:700}
+.title{font-size:clamp(19px,4vw,23px);font-weight:750;letter-spacing:-.025em;line-height:1.25}
+.why{color:#e1d8e5;font-size:14px}
+.action{background:#ffdc9f;color:#291e30;justify-content:center;border-radius:12px;min-height:43px;padding:9px 14px;margin-top:6px;font-size:15px}

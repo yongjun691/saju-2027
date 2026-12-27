@@ -1,4 +1,6 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
+import { useBirthDate } from "@/components/useBirthDate";
 import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "./related";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -13,16 +15,15 @@ import { SOLO, ELEMENT_EN, type SoloId } from "./solo-data";
 // Shared screen for English-only quizzes in solo-data.ts (same flow as korea-match).
 // Amazon links come from <Picks>, which uses the Associates tag set in src/lib/amazon.ts.
 
-type Phase = "birth" | "questions" | "loading" | "result";
+type Phase = "birth" | "questions" | "result";
 const STEM_RR: Record<string, string> = { 갑: "Gap", 을: "Eul", 병: "Byeong", 정: "Jeong", 무: "Mu", 기: "Gi", 경: "Gyeong", 신: "Sin", 임: "Im", 계: "Gye" };
 const BRANCH_RR: Record<string, string> = { 자: "ja", 축: "chuk", 인: "in", 묘: "myo", 진: "jin", 사: "sa", 오: "o", 미: "mi", 신: "sin", 유: "yu", 술: "sul", 해: "hae" };
 
 export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
   const x = SOLO[quiz];
   const [step, setStep] = useState<Phase>("birth");
-  const [date, setDate] = useState("");
-  const [lunar, setLunar] = useState(false);
-  const [leap, setLeap] = useState(false);
+  const birth = useBirthDate("en");
+  const {date, setDate, lunar, setLunar, leap, setLeap} = birth;
   const [day, setDay] = useState<SajuResult | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
   const [message, setMessage] = useState("");
@@ -34,11 +35,6 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
   useEffect(() => {
     if (step !== "birth") { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }, [answers.length, step]);
-  useEffect(() => {
-    if (step !== "loading") return;
-    const timer = setTimeout(() => { setStep("result"); quizEvent("result_view", quiz, "en"); }, 2200);
-    return () => clearTimeout(timer);
-  }, [step, quiz]);
 
   function begin() {
     if (started.current) return;
@@ -55,6 +51,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
     if (!s) { setMessage("Check your birth date and calendar. Please enter a valid date."); return; }
     if (new Date(solar.year, solar.month - 1, solar.day) > new Date()) { setMessage("Choose a birth date no later than today."); return; }
     begin();
+    birth.commit();
     setDay(s); setAnswers([]); setMessage(""); setStep("questions");
   }
   function choose(value: number) {
@@ -68,7 +65,8 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
     scores[x.tieBreak[day.element]] += 0.5;
     setType(scores.indexOf(Math.max(...scores)));
     quizEvent("test_complete", quiz, "en");
-    setStep("loading");
+    setStep("result");
+    quizEvent("result_view", quiz, "en");
   }
   async function save() {
     if (!card.current) return;
@@ -95,7 +93,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
   }
   function reset() {
     started.current = false;
-    setStep("birth"); setDate(""); setAnswers([]); setDay(null); setMessage("");
+    setStep("birth"); birth.reset(); setAnswers([]); setDay(null); setMessage("");
     window.scrollTo(0, 0);
   }
 
@@ -108,7 +106,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
 
   return <main className="kmain kquiz">
     <p className="kover">{step === "questions" ? "Question " + (answers.length + 1) + " of " + x.questions.length : "K-Saju.zip · " + x.kicker + " · GLOBAL"}</p>
-    <h1 tabIndex={-1} ref={heading}>{step === "birth" ? x.title : step === "questions" ? q[0] : step === "loading" ? "Reading your saju…" : x.heading}</h1>
+    <h1 tabIndex={-1} ref={heading}>{step === "birth" ? x.title : step === "questions" ? q[0] : x.heading}</h1>
 
     {step === "birth" && <>
       <p className="klead">{x.lead}</p>
@@ -116,10 +114,11 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
         <label>Birth date (year, month, day)
           <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" value={date}
             onChange={e => { begin(); const n = e.target.value.replace(/[^0-9]/g, "").slice(0, 8); setDate([n.slice(0, 4), n.slice(4, 6), n.slice(6)].filter(Boolean).join("-")); setMessage(""); }} /></label>
-        <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setLeap(false); setMessage(""); }}>
+        <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setMessage(""); }}>
           <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
         </select></label>
         {lunar && <label className="kcheck"><input type="checkbox" checked={leap} onChange={e => setLeap(e.target.checked)} /> Lunar leap month</label>}
+        {birth.controls}
         <p className="khint">No birth time or name needed. Your birth date stays in your browser.</p>
         {message && <p role="alert">{message}</p>}
         <button className="kcta" type="submit">{x.action} <ArrowRight size={18} /></button>
@@ -133,11 +132,6 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
       <button className="kplain" onClick={() => answers.length ? setAnswers(answers.slice(0, -1)) : setStep("birth")}>← Back</button>
     </div>}
 
-    {step === "loading" && <div className="kbox kreveal" aria-live="polite">
-      <div className="kspinner" aria-hidden />
-      <p>{x.loading}</p>
-    </div>}
-
     {step === "result" && day && <>
       <div className="kcard" ref={card}>
         <small>✦ &nbsp; {x.kicker} · {ELEMENT_EN[day.element]} day master &nbsp; ✦</small>
@@ -149,6 +143,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
         <div className="kdomain">SAJU2027.COM</div>
       </div>
       <div className="kactions"><button onClick={save}>📸 Save Card</button><button onClick={share}>🚀 Share Result</button></div>
+      <StoryCard en quiz={quiz} category={x.kicker} title={t.name} body={t.line} branch={day.jiji} stats={x.metrics.slice(0,3).map((m,i)=>[m.label,String(values[i])])}/>
       <p role="status">{message}</p>
       <div className="kbox">
         <section><h3>Your story</h3><p>{t.story}</p></section>
@@ -157,9 +152,9 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
         <section><h3>Your day pillar · {STEM_RR[day.cheongan]}-{BRANCH_RR[day.jiji]} · {ELEMENT_EN[day.element]}</h3><p>{x.dayMaster[day.element]}</p></section>
         <section><h3>Try this in 2027</h3><p>{t.tip}</p></section>
       </div>
-      <ReturnLinks en/>
-      <RelatedQuizzes current={quiz} />
       <Picks items={[...t.items]} quiz={quiz} />
+      <RelatedQuizzes current={quiz} signal={{ element: day.element }} />
+      <ReturnLinks en/>
       <p className="khint">{x.note}</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>
       <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17} /></Link>

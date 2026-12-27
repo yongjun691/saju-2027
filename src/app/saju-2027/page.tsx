@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 
 import { quizEvent } from "@/lib/quiz-events";
-import React, { useState, useRef, useCallback, Suspense } from "react";
+import React, { useState, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toPng } from "html-to-image";
@@ -10,17 +11,11 @@ import { calculateIlju, calculateCompatibility, SajuResult, CompatibilityResult 
 import { getIljuData } from "@/data/iljuData";
 import { IljuData } from "@/types/ilju";
 import AnimalAvatar from "@/components/AnimalAvatar";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
-const LOADING_MESSAGES = [
-  "만세력에서 60갑자 일주 추출 중...",
-  "2027년 정미년의 화(火)·토(土) 기운과 매칭 중...",
-  "당신만의 2027 수호령 카드를 생성하고 있어요...",
-];
-
-type Step = "input" | "loading" | "result";
+type Step = "input" | "result";
 type Tab = "personality" | "fortune" | "scores" | "lucky";
 
 function Saju2027Content() {
@@ -30,8 +25,9 @@ function Saju2027Content() {
 
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const started = useRef(false);
   const begin = () => {
     if (started.current) return;
@@ -47,11 +43,6 @@ function Saju2027Content() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    quizEvent("result_view", "saju-2027", "ko");
-    setStep("result");
-  }, []);
-
   const handleAnalyze = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -62,6 +53,7 @@ function Saju2027Content() {
 
     const data = getIljuData(result.ilju, result.element);
     begin();
+    birth.commit();
     setSaju(result);
     setIljuData(data);
 
@@ -70,7 +62,9 @@ function Saju2027Content() {
     }
 
     quizEvent("test_complete", "saju-2027", "ko");
-    setStep("loading");
+    setStep("result");
+    quizEvent("result_view", "saju-2027", "ko");
+    window.scrollTo(0, 0);
   };
 
   const handleDownloadCard = async () => {
@@ -159,6 +153,7 @@ function Saju2027Content() {
                 onChange={(value) => { begin(); setBirthDate(value); }}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
               />
+              {birth.controls}
               <p className="text-xs text-slate-500">
                 * 태어난 시간을 몰라도 60갑자 일주 수호령은 정확히 나옵니다.
               </p>
@@ -177,14 +172,6 @@ function Saju2027Content() {
               </Link>
             </div>
           </form>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="🔮"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && iljuData && (
@@ -274,6 +261,8 @@ function Saju2027Content() {
                 {copied ? "궁합 링크 복사됨!" : "궁합 링크 공유"}
               </button>
             </div>
+            <StoryCard quiz="saju-2027" category="2027 정미년 사주 수호령 & 궁합" branch={saju.jiji}
+              title={iljuData.characterTitle} body={iljuData.oneLiner2027} stats={[["재물운",iljuData.scores.wealth],["연애운",iljuData.scores.love],["직장운",iljuData.scores.career]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4">
               <div className="grid grid-cols-4 gap-1 bg-slate-950 p-1 rounded-2xl text-xs font-semibold">
@@ -361,6 +350,7 @@ function Saju2027Content() {
             </button>
 
             <TestFooter
+              signal={{ annual: [iljuData.scores.wealth, iljuData.scores.love, iljuData.scores.career] }}
               currentPath="/saju-2027"
               giftTitle={`2027 개운 아이템: ${iljuData.lucky.item}`}
               giftReason={iljuData.lucky.reason}

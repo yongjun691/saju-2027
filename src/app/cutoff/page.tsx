@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Scissors,
@@ -14,13 +15,13 @@ import {
   Flame,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type CutoffTypeKey = "silent" | "ledger" | "direct" | "soft";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface CutoffProfile {
   key: CutoffTypeKey;
@@ -204,12 +205,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 타고난 인간관계 인내심 추출 중...",
-  "6가지 빌런 상황 대처 패턴으로 손절 버튼 분석 중...",
-  "당신의 손절 임계점과 차단 속도 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -221,8 +216,9 @@ function parseElement(raw: string): ElementKey {
 export default function CutoffTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -237,10 +233,6 @@ export default function CutoffTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "cutoff", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -249,6 +241,7 @@ export default function CutoffTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ silent: 0, ledger: 0, direct: 0, soft: 0 });
@@ -266,7 +259,10 @@ export default function CutoffTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setCutoffKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "cutoff", "ko"); }
+      quizEvent("test_complete", "cutoff", "ko");
+      setStep("result");
+      quizEvent("result_view", "cutoff", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -359,6 +355,7 @@ export default function CutoffTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -401,14 +398,6 @@ export default function CutoffTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="✂️"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -469,6 +458,8 @@ export default function CutoffTestPage() {
                 {copied ? "링크 복사됨!" : "친구한테 공유"}
               </button>
             </div>
+            <StoryCard quiz="cutoff" category="내 손절 버튼 & 차단 속도" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["참을성",thresholdScore+"%"],["차단속도",speedScore+"%"],["뒤끝",grudgeScore+"%"]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -514,6 +505,7 @@ export default function CutoffTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/cutoff"
               giftTitle={`멘탈 정화 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

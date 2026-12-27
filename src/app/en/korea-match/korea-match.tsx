@@ -1,4 +1,6 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
+import { useBirthDate } from "@/components/useBirthDate";
 import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "../related";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -13,7 +15,7 @@ import { Picks } from "../shop";
 // (default saju2027-20, override with the AMAZON_TAG_US environment variable).
 
 type City = "seoul" | "busan" | "jeju" | "jeonju";
-type Phase = "birth" | "questions" | "loading" | "result";
+type Phase = "birth" | "questions" | "result";
 const QUIZ = "korea-match";
 const CITY_ORDER: City[] = ["seoul", "busan", "jeju", "jeonju"];
 const ELEMENT_BONUS = 1.5;
@@ -79,9 +81,8 @@ const QUESTIONS: [string, [string, City][]][] = [
 
 export default function KoreaMatch() {
   const [step, setStep] = useState<Phase>("birth");
-  const [date, setDate] = useState("");
-  const [lunar, setLunar] = useState(false);
-  const [leap, setLeap] = useState(false);
+  const birth = useBirthDate("en");
+  const {date, setDate, lunar, setLunar, leap, setLeap} = birth;
   const [day, setDay] = useState<SajuResult | null>(null);
   const [answers, setAnswers] = useState<City[]>([]);
   const [message, setMessage] = useState("");
@@ -93,11 +94,6 @@ export default function KoreaMatch() {
   useEffect(() => {
     if (step !== "birth") { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }, [answers.length, step]);
-  useEffect(() => {
-    if (step !== "loading") return;
-    const timer = setTimeout(() => { setStep("result"); quizEvent("result_view", QUIZ, "en"); }, 2200);
-    return () => clearTimeout(timer);
-  }, [step]);
 
   function begin() {
     if (started.current) return;
@@ -114,6 +110,7 @@ export default function KoreaMatch() {
     if (!s) { setMessage("Check your birth date and calendar. Please enter a valid date."); return; }
     if (new Date(solar.year, solar.month - 1, solar.day) > new Date()) { setMessage("Choose a birth date no later than today."); return; }
     begin();
+    birth.commit();
     setDay(s); setAnswers([]); setMessage(""); setStep("questions");
   }
   function choose(value: City) {
@@ -127,7 +124,8 @@ export default function KoreaMatch() {
     CITY_ORDER.forEach(c => { if (CITIES[c].elements.includes(day.element)) scores[c] += ELEMENT_BONUS; });
     setCity(CITY_ORDER.reduce((best, c) => (scores[c] > scores[best] ? c : best), CITY_ORDER[0]));
     quizEvent("test_complete", QUIZ, "en");
-    setStep("loading");
+    setStep("result");
+    quizEvent("result_view", QUIZ, "en");
   }
   async function save() {
     if (!card.current) return;
@@ -154,7 +152,7 @@ export default function KoreaMatch() {
   }
   function reset() {
     started.current = false;
-    setStep("birth"); setDate(""); setAnswers([]); setDay(null); setMessage("");
+    setStep("birth"); birth.reset(); setAnswers([]); setDay(null); setMessage("");
     window.scrollTo(0, 0);
   }
 
@@ -164,7 +162,7 @@ export default function KoreaMatch() {
 
   return <main className="kmain kquiz">
     <p className="kover">{step === "questions" ? "Question " + (answers.length + 1) + " of " + QUESTIONS.length : "K-Saju.zip · Korea match · GLOBAL"}</p>
-    <h1 tabIndex={-1} ref={heading}>{step === "birth" ? "Korean Saju × Your Korean Soul City & K-Food Match" : step === "questions" ? q[0] : step === "loading" ? "Matching your city…" : "Your Korean soul city"}</h1>
+    <h1 tabIndex={-1} ref={heading}>{step === "birth" ? "Korean Saju × Your Korean Soul City & K-Food Match" : step === "questions" ? q[0] : "Your Korean soul city"}</h1>
 
     {step === "birth" && <>
       <p className="klead">Your birth date reveals your saju day master. Six travel questions do the rest: your Korean city, your lucky K-food and the best time to visit in 2027.</p>
@@ -172,10 +170,11 @@ export default function KoreaMatch() {
         <label>Birth date (year, month, day)
           <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" value={date}
             onChange={e => { begin(); const n = e.target.value.replace(/[^0-9]/g, "").slice(0, 8); setDate([n.slice(0, 4), n.slice(4, 6), n.slice(6)].filter(Boolean).join("-")); setMessage(""); }} /></label>
-        <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setLeap(false); setMessage(""); }}>
+        <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setMessage(""); }}>
           <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
         </select></label>
         {lunar && <label className="kcheck"><input type="checkbox" checked={leap} onChange={e => setLeap(e.target.checked)} /> Lunar leap month</label>}
+        {birth.controls}
         <p className="khint">No birth time or name needed. Your birth date stays in your browser.</p>
         {message && <p role="alert">{message}</p>}
         <button className="kcta" type="submit">Find my Korean city <ArrowRight size={18} /></button>
@@ -187,11 +186,6 @@ export default function KoreaMatch() {
       {q[1].map(([text, value], i) => <button type="button" key={answers.length + "-" + i} className="kanswer" onClick={() => choose(value)}>
         <span>{"ABCD"[i]}</span>{text}</button>)}
       <button className="kplain" onClick={() => answers.length ? setAnswers(answers.slice(0, -1)) : setStep("birth")}>← Back</button>
-    </div>}
-
-    {step === "loading" && <div className="kbox kreveal" aria-live="polite">
-      <div className="kspinner" aria-hidden />
-      <p>Reading your day master and matching your answers…</p>
     </div>}
 
     {step === "result" && day && dm && <>
@@ -207,15 +201,16 @@ export default function KoreaMatch() {
         <div className="kdomain">SAJU2027.COM</div>
       </div>
       <div className="kactions"><button onClick={save}>📸 Save Card</button><button onClick={share}>🚀 Share Result</button></div>
+      <StoryCard en quiz={QUIZ} category="Korea match" title={c.name} body={c.line} branch={day.jiji} stats={[["Lucky food",c.food],["Season",c.season]]}/>
       <p role="status">{message}</p>
       <div className="kbox">
         <section><h3>Why {c.name}</h3><p>{c.story}</p></section>
         <section><h3>Your day pillar · {STEM_RR[day.cheongan]}-{BRANCH_RR[day.jiji]} ({dm[0]})</h3><p>{dm[1]} {c.name} is linked to {c.element} in this quiz{c.elements.includes(day.element) ? ", so your day master added a bonus to this city." : "; your answers carried this result."}</p></section>
         <section><h3>Your 2027 Korea bucket list</h3><ol className="klist">{c.bucket.map(item => <li key={item}>{item}</li>)}</ol></section>
       </div>
-      <ReturnLinks en/>
-      <RelatedQuizzes current={QUIZ} />
       <Picks items={[...c.items]} quiz={QUIZ} />
+      <RelatedQuizzes current={QUIZ} signal={{ element: day.element }} />
+      <ReturnLinks en/>
       <p className="khint">For fun and inspiration. The city–element links are a playful reading, not traditional saju.</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>
       <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17} /></Link>

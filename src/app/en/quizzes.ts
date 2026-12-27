@@ -85,7 +85,7 @@ function weakestElement(s: SajuResult) {
   }
   return [...TIE_ORDER].sort((a, b) => counts[a] - counts[b])[0];
 }
-export type Reading = { title:string; story:string; item:string; scores:(number|string)[]; labels:string[]; units:string[];
+export type Reading = { profile?: number; title:string; story:string; item:string; scores:(number|string)[]; labels:string[]; units:string[];
   element:string; animal:string; lines:[string,string][] };
 function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
   const x = extras[quiz];
@@ -118,7 +118,7 @@ function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
   }
   const [title, line, story, plus, minus, tip, item] = x.r[idx].text;
   const seed = saju.ilju.charCodeAt(0) % 7;
-  const bonus = x.eb[el] ?? [];
+  const bonus = x.branchBonus ? [x.branchBonus[saju.jiji] ?? 0] : x.eb[el] ?? [];
   const value = x.flag ? saju[x.flag.on] : "";
   const hit = x.flag ? x.flag.list.includes(value) ? x.flag : x.flag.alt?.list.includes(value) ? x.flag.alt : null : null;
   const flag: { bonus: number; bonus2: number; yes: string } | null = hit
@@ -171,9 +171,22 @@ function extraReading(quiz:string, saju:SajuResult, answers:number[]): Reading {
     return [t.label, (t.map as Record<string | number, string>)[key] ?? "-"] as const;
   });
   for (const [label, value] of texts) { scores.push(value); labels.push(label); units.push(""); }
+  if (quiz === "zombie") {
+    const days = idx === 3 ? 1 + seed % 3 : [40, 300, 180][idx] + seed * 7;
+    scores.unshift("D+" + days);
+    labels.unshift("Last day");
+    units.unshift("");
+  }
+  if (quiz === "spouse") {
+    const branch = x.branchBonus?.[saju.jiji];
+    lines.push(["Your partnership in 2027", saju.jiji === "오" ? "The Horse and the Sheep traditionally form a pair. Make time for a new shared ritual." :
+      saju.jiji === "축" ? "The Ox and the Sheep traditionally pull in different directions. Talk about small frustrations early." :
+      branch === 1 ? "A new activity together keeps your partnership lively." :
+      branch === 2 ? "Give each other a chance to lead a decision that matters." : "One small promise kept each week adds up to trust."]);
+  }
   const lucky = x.lucky?.[el];
   if (lucky) lines.push(["Your 2027 lucky item", lucky[1]]);
-  return { title, story: line, item: lucky ? lucky[0] : item, scores, labels, units, element, animal: g.animal, lines };
+  return { profile:idx, title, story: line, item: lucky ? lucky[0] : item, scores, labels, units, element, animal: g.animal, lines };
 }
 export function reading(quiz:Quiz, saju:SajuResult, answers:number[]): Reading {
   if (quiz === "soulmate") return soulmateReading(saju, answers);

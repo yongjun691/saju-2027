@@ -1,16 +1,17 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import { Sparkles, Download, Share2, RotateCcw, Check, AlertTriangle, Zap } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface PersonaProfile {
   key: ElementKey;
@@ -144,12 +145,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "생년월일에서 타고난 본캐 오행 추출 중...",
-  "답변 패턴으로 사회생활 부캐 가면 분석 중...",
-  "본캐·부캐 일치율과 번아웃 위험도 계산 완료!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -217,8 +212,9 @@ function calculateGapAnalysis(bonkae: ElementKey, bukae: ElementKey, ilju: strin
 export default function PersonaTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -234,10 +230,6 @@ export default function PersonaTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "persona", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -246,6 +238,7 @@ export default function PersonaTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ wood: 0, fire: 0, earth: 0, metal: 0, water: 0 });
@@ -263,7 +256,10 @@ export default function PersonaTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setBukaeKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "persona", "ko"); }
+      quizEvent("test_complete", "persona", "ko");
+      setStep("result");
+      quizEvent("result_view", "persona", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -352,6 +348,7 @@ export default function PersonaTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-violet-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -394,14 +391,6 @@ export default function PersonaTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="🎭"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && gap && (
@@ -476,6 +465,8 @@ export default function PersonaTestPage() {
                 {copied ? "링크 복사됨!" : "친구한테 공유"}
               </button>
             </div>
+            <StoryCard quiz="persona" category="본캐 vs 부캐" branch={saju.jiji}
+              title={gap.verdictTitle} body={gap.oneLiner} stats={[["일치율",gap.matchRate+"%"],["번아웃 위험",gap.burnoutLevel]]} />
 
             {/* 상세 팩폭 리포트 */}
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
@@ -513,6 +504,7 @@ export default function PersonaTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/persona"
               giftTitle={`멘탈 회복 추천템: ${bonkae.giftItem}`}
               giftReason={bonkae.giftReason}

@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Coffee,
@@ -15,13 +16,13 @@ import {
   Smile,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type KkondaeKey = "stealth" | "latte" | "coolmz" | "eternal";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface KkondaeProfile {
   key: KkondaeKey;
@@ -200,12 +201,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 타고난 고집과 유교 DNA 추출 중...",
-  "6가지 일상 예절 테스트로 숨은 꼰대력 측정 중...",
-  "당신의 진짜 정신연령과 겉MZ 속꼰대 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -217,8 +212,9 @@ function parseElement(raw: string): ElementKey {
 export default function KkondaeTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -233,10 +229,6 @@ export default function KkondaeTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "kkondae", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -245,6 +237,7 @@ export default function KkondaeTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ stealth: 0, latte: 0, coolmz: 0, eternal: 0 });
@@ -262,7 +255,10 @@ export default function KkondaeTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "kkondae", "ko"); }
+      quizEvent("test_complete", "kkondae", "ko");
+      setStep("result");
+      quizEvent("result_view", "kkondae", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -355,6 +351,7 @@ export default function KkondaeTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-orange-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -397,14 +394,6 @@ export default function KkondaeTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="☕"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -465,6 +454,8 @@ export default function KkondaeTestPage() {
                 {copied ? "링크 복사됨!" : "단톡방에 공유"}
               </button>
             </div>
+            <StoryCard quiz="kkondae" category="숨겨진 꼰대력 & 정신연령" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["정신연령",mentalAge+"세"],["꼰대력",kkondaeRate+"%"],["인내심",patienceScore+"%"]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -511,6 +502,7 @@ export default function KkondaeTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/kkondae"
               giftTitle={`여유 챙기는 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

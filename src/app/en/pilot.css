@@ -22,7 +22,7 @@
 .ks .kentry h2{font-size:clamp(23px,4vw,30px);margin:4px 0 7px}
 .ks .kentry p{font-size:14px;line-height:1.42}
 .ks .kentry svg{flex-shrink:0}
-.ks .kentry img,.ks .kcard img,.ks .kreveal img{flex:none;border-radius:50%;box-shadow:0 0 0 1px #94764b,0 0 0 5px #191a2a,0 0 0 6px #a781573b;object-fit:cover;aspect-ratio:1}
+.ks .kentry img,.ks .kcard img{flex:none;border-radius:50%;box-shadow:0 0 0 1px #94764b,0 0 0 5px #191a2a,0 0 0 6px #a781573b;object-fit:cover;aspect-ratio:1}
 .ks .kentry img{width:18%}
 .ks .kentry0{flex-direction:row-reverse;background:linear-gradient(130deg,#59283c,#241d33 86%);border-color:#824455;gap:20px;padding:26px 22px}
 .ks .kentry0 img{width:32%}
@@ -45,9 +45,8 @@
 .ks progress::-webkit-progress-value{background:var(--accent)}
 .ks .kanswer{padding:16px;display:flex;gap:15px;align-items:center;text-align:left;font-size:16px;border-radius:16px;min-height:70px}
 .ks .kanswer span{font-size:13px;color:var(--gold);background:#302d42;border-radius:100%;padding:6px 11px}
-.ks .kreveal{text-align:center}
 .ks .kcard{text-align:center;border:1px solid #866066;background:radial-gradient(ellipse at center top,#58304c,#1e1e36 67%,#151729);border-radius:22px;padding:22px 22px 15px;color:#fff6ed}
-.ks .kcard img,.ks .kreveal img{margin:21px auto}
+.ks .kcard img{margin:21px auto}
 .ks .kcard h2{font-size:clamp(31px,5vw,40px);margin-bottom:13px}
 .ks .kcard p{font-size:15px;color:#e8dce2;margin:0 auto;max-width:370px}
 .ks .kscores{margin:19px auto 12px;padding:15px 0 0;border-top:1px solid #ffffff30;display:grid;grid-template-columns:repeat(3,1fr)}
@@ -74,8 +73,6 @@
 .ks .kbig{font-size:84px;line-height:1;margin:18px auto}
 .ks .klist{margin:6px 0 0;padding-left:20px;color:var(--muted)}
 .ks .klist li{margin:4px 0}
-.ks .kspinner{width:44px;height:44px;margin:12px auto;border-radius:50%;border:4px solid #35394d;border-top-color:var(--gold);animation:kspin .8s linear infinite}
-@keyframes kspin{to{transform:rotate(360deg)}}
 
 /* Seasonal home and result navigation */
 .ks .knav,.ks .khome{max-width:980px}
@@ -144,3 +141,8 @@
   .ks .khero h1{font-size:26px}
   .khalo{width:22%}
 }
+
+.ks .kpicks>div {display:flex;align-items:center;justify-content:space-between;gap:8px 16px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #504354}
+.ks .kpicks>div b {font-size:15px;overflow-wrap:anywhere}
+.ks .kpicks>div a {flex:0 1 auto;font-weight:600;background:#362d3b;border:1px solid #80654c;border-radius:12px;padding:10px 13px;min-height:44px;text-decoration:none}
+.ks .kpicks>div a:hover {border-color:#ffda95}

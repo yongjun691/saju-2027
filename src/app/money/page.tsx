@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Coins,
@@ -14,13 +15,13 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type MoneyTypeKey = "salary" | "investor" | "founder" | "yolo";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface MoneyProfile {
   key: MoneyTypeKey;
@@ -199,12 +200,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 타고난 재물 그릇과 오행 추출 중...",
-  "소비·투자·직장 생존 패턴 정밀 분석 중...",
-  "당신의 부자 DNA와 돈 새는 구멍 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -216,8 +211,9 @@ function parseElement(raw: string): ElementKey {
 export default function MoneyTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -232,10 +228,6 @@ export default function MoneyTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "money", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -244,6 +236,7 @@ export default function MoneyTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ salary: 0, investor: 0, founder: 0, yolo: 0 });
@@ -261,7 +254,10 @@ export default function MoneyTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setMoneyKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "money", "ko"); }
+      quizEvent("test_complete", "money", "ko");
+      setStep("result");
+      quizEvent("result_view", "money", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -354,6 +350,7 @@ export default function MoneyTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -396,14 +393,6 @@ export default function MoneyTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="💰"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -466,6 +455,8 @@ export default function MoneyTestPage() {
                 {copied ? "링크 복사됨!" : "동료한테 공유"}
               </button>
             </div>
+            <StoryCard quiz="money" category="직장인 생존 & 부자 DNA" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["재물그릇",wealthBowlScore+"점"],["사업적성",sideHustleScore+"%"],["지출위험",leakRiskScore+"%"]]} />
 
             {/* 상세 재물 리포트 */}
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
@@ -511,6 +502,7 @@ export default function MoneyTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element, profile: moneyKey }}
               currentPath="/money"
               giftTitle={`재물운 높이는 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

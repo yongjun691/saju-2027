@@ -1,5 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import {useState,useEffect} from "react";
+import {RelatedQuizzes} from "@/app/en/related";
+import {RelatedTests} from "./TestFooter";
 import Link from "next/link";
 import {quizEvent} from "@/lib/quiz-events";
 import s from "./Return.module.css";
@@ -16,9 +19,12 @@ export default function Duo({en=false}:{en?:boolean}){
  const [code,setCode]=useState<number|null>(null),[bits,answer]=useState(""),[url,setUrl]=useState(""),[msg,message]=useState("");
  const ev=(key:Parameters<typeof quizEvent>[0])=>quizEvent(key,"duo",en?"en":"ko");
  useEffect(()=>{
-   const value=new URLSearchParams(location.hash.slice(1)).get("pair");
-   if(value!==null&&/^[0-9]{1,2}$/.test(value)&&Number(value)<64){setCode(Number(value));quizEvent("invite_open","duo",en?"en":"ko")}
-   else if(value!==null)message(en?"Invalid link. Start a new round.":"초대 링크를 확인할 수 없어 새 게임을 시작해요.");
+   const ready=requestAnimationFrame(()=>{
+    const value=new URLSearchParams(location.hash.slice(1)).get("pair");
+    if(value!==null&&/^[0-9]{1,2}$/.test(value)&&Number(value)<64){setCode(Number(value));quizEvent("invite_open","duo",en?"en":"ko")}
+    else if(value!==null)message(en?"Invalid link. Start a new round.":"초대 링크를 확인할 수 없어 새 게임을 시작해요.");
+   });
+   return ()=>cancelAnimationFrame(ready);
  },[en]);
  const n=bits.length,offset=en?3:0;
  const other=code?.toString(2).padStart(6,"0");
@@ -55,6 +61,11 @@ export default function Duo({en=false}:{en?:boolean}){
  <button className={s.primary} onClick={copy}>{t("내 선택으로 초대 링크 복사","Copy my invite link")}</button>
  <button onClick={async()=>{if(!navigator.share)return copy();try{await navigator.share({title:t("우리 취향은 얼마나 같을까?","How alike are we?"),url});ev("share_click")}catch(e){if((e as Error).name!=="AbortError")await copy()}}}>{t("친구에게 바로 공유","Share invitation")}</button>
  <input aria-label={t("초대 링크","Invite link")} type="text" readOnly value={url} onFocus={e=>e.target.select()}/>
+ <StoryCard en={en} quiz="duo" category={t("친구 궁합","Friend match")} animal="dog"
+ title={other?t("6개 중 "+count+"개 일치",count+" out of 6 matches"):t("내 취향을 맞혀 봐","Guess my picks")}
+ body={other?t("같은 취향은 다음 약속에, 다른 취향은 대화 소재로.","Plan a day around what we love and trade stories about our differences."):t("여섯 번의 선택, 우리는 몇 개나 통할까?","Six tiny decisions. How often would we agree?")}/>
+ {en?<RelatedQuizzes current="duo" signal={{target:other?(count>3?"roommate":"empathy"):"impression"}}/>
+ :<RelatedTests currentPath="/duo" signal={{target:other?(count>3?"roommate":"empathy"):"impression"}}/>}
  <button onClick={()=>{answer("");message("")}}>{t("다시 해보기","Try again")}</button>
  </div>}
  <p role="status">{msg}</p>

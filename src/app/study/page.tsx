@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Download,
@@ -14,13 +15,13 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type ResultKey = "cram" | "grind" | "deep" | "smart";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface ResultProfile {
   key: ResultKey;
@@ -290,12 +291,6 @@ const QUESTIONS: Question[] = [
   }
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 일간 오행과 문창귀인 확인 중...",
-  "6가지 공부 습관으로 집중력 패턴 분석 중...",
-  "당신만의 공부 머리 리포트 완성!"
-];
-
 // 문창귀인(文昌貴人): 일간 기준 甲巳 乙午 丙申 丁酉 戊申 己酉 庚亥 辛子 壬寅 癸卯.
 // 일간과 일지가 한 기둥에 함께 올 수 있는 조합은 아래 6개 일주뿐이라, 일주만으로 판단합니다.
 const MUNCHANG_ILJU = ["병신", "정유", "무신", "기유", "임인", "계묘"];
@@ -314,8 +309,9 @@ const EMPTY_SCORES: Record<ResultKey, number> = { cram: 0, grind: 0, deep: 0, sm
 export default function StudyTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -325,10 +321,6 @@ export default function StudyTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "study", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -337,6 +329,7 @@ export default function StudyTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
@@ -354,7 +347,10 @@ export default function StudyTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "study", "ko"); }
+      quizEvent("test_complete", "study", "ko");
+      setStep("result");
+      quizEvent("result_view", "study", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -450,6 +446,7 @@ export default function StudyTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-teal-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -492,14 +489,6 @@ export default function StudyTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="📚"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -563,6 +552,8 @@ export default function StudyTestPage() {
                 {copied ? "링크 복사됨!" : "친구·연인과 비교하기"}
               </button>
             </div>
+            <StoryCard quiz="study" category="공부 머리 & 문창귀인" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={metrics.slice(0,3).map(m=>[m.label,m.value])} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -625,6 +616,7 @@ export default function StudyTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element, profile: resultKey }}
               currentPath="/study"
               giftTitle={`공부 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

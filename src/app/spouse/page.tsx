@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Download,
@@ -14,12 +15,12 @@ import {
   Heart,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ResultKey = "partner" | "sweet" | "space" | "manager";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface ResultProfile {
   key: ResultKey;
@@ -311,19 +312,14 @@ const QUESTIONS: Question[] = [
   }
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 일지(배우자 자리) 확인 중...",
-  "6가지 결혼 생활 장면으로 부부 케미 계산 중...",
-  "당신만의 결혼 생활 리포트 완성!"
-];
-
 const EMPTY_SCORES: Record<ResultKey, number> = { partner: 0, sweet: 0, space: 0, manager: 0 };
 
 export default function SpouseTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -333,10 +329,6 @@ export default function SpouseTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "spouse", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -345,6 +337,7 @@ export default function SpouseTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
@@ -362,7 +355,10 @@ export default function SpouseTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "spouse", "ko"); }
+      quizEvent("test_complete", "spouse", "ko");
+      setStep("result");
+      quizEvent("result_view", "spouse", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -458,6 +454,7 @@ export default function SpouseTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -500,14 +497,6 @@ export default function SpouseTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="💍"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -571,6 +560,8 @@ export default function SpouseTestPage() {
                 {copied ? "링크 복사됨!" : "친구·연인과 비교하기"}
               </button>
             </div>
+            <StoryCard quiz="spouse" category="배우자 자리 & 결혼 생활 케미" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={metrics.slice(0,3).map(m=>[m.label,m.value])} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -622,6 +613,7 @@ export default function SpouseTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/spouse"
               giftTitle={`결혼 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

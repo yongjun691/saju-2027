@@ -1,17 +1,17 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import { Download, Share2, RotateCcw, Check, Sparkles, Target, Brain } from "lucide-react";
-import AdLoading from "@/components/AdLoading";
 import TestFooter from "@/components/TestFooter";
 
 // 질문 8개(축마다 2개)로 MBTI 4글자를 정하는 간단한 비공식 테스트(영어판 /en/mbti와 같은 문항·채점).
 // 각 축의 첫 문항은 ±3/±1점, 두 번째 문항은 ±4/±2점이라 축 합계가 항상 홀수 → 동점이 나오지 않습니다.
 // 양수 = E, S, T, J
 
-type Step = "intro" | "quiz" | "loading" | "result";
+type Step = "intro" | "quiz" | "result";
 type Axis = 0 | 1 | 2 | 3;
 const AXES: [string, string, string, string][] = [
   ["E", "I", "외향", "내향"],
@@ -233,22 +233,12 @@ function groupOf(code: string): Group {
   return code[3] === "J" ? "SJ" : "SP";
 }
 
-const LOADING_MESSAGES = [
-  "8가지 답변으로 에너지 방향 확인 중...",
-  "인식·판단·생활 방식 점수 합산 중...",
-  "당신의 MBTI 유형 리포트 완성!",
-];
-
 export default function MbtiTestPage() {
   const [step, setStep] = useState<Step>("intro");
   const [name, setName] = useState("");
   const [answers, setAnswers] = useState<number[]>([]);
   const [copied, setCopied] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
-
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "mbti", "ko"); }
-  }, []);
 
   const handleStart = (e: React.FormEvent) => {
     e.preventDefault();
@@ -259,7 +249,12 @@ export default function MbtiTestPage() {
   const handleSelectOption = (score: number) => {
     const next = [...answers, score];
     setAnswers(next);
-    if (next.length >= QUESTIONS.length) { setStep("loading"); quizEvent("test_complete", "mbti", "ko"); }
+    if (next.length >= QUESTIONS.length) {
+      quizEvent("test_complete", "mbti", "ko");
+      setStep("result");
+      quizEvent("result_view", "mbti", "ko");
+      window.scrollTo(0, 0);
+    }
   };
 
   const totals = [0, 0, 0, 0];
@@ -379,10 +374,6 @@ export default function MbtiTestPage() {
           </section>
         )}
 
-        {step === "loading" && (
-          <AdLoading emoji="🧩" messages={LOADING_MESSAGES} onComplete={handleLoadingComplete} />
-        )}
-
         {step === "result" && info && (
           <div className="space-y-6">
             <div
@@ -434,6 +425,8 @@ export default function MbtiTestPage() {
                 {copied ? "링크 복사됨!" : "친구·연인과 비교하기"}
               </button>
             </div>
+            <StoryCard quiz="mbti" category="1분 MBTI 테스트 & 16유형 특징" animal={code.startsWith("I")?"rabbit":"tiger"}
+              title={code+" · "+info.name} body={info.line} stats={bars.map(b=>[String(b.axis[b.lead]),b.pct+"%"])} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -492,6 +485,7 @@ export default function MbtiTestPage() {
             </button>
 
             <TestFooter
+              signal={{ mbti: code }}
               currentPath="/mbti"
               giftTitle={`${code} 추천템: ${gift.item}`}
               giftReason={gift.reason}

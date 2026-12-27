@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 
 import { quizEvent } from "@/lib/quiz-events";
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Sparkles,
@@ -15,13 +16,13 @@ import {
   Eye,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type FlirtTypeKey = "sweet" | "tsundere" | "eye" | "humor";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface FlirtProfile {
   key: FlirtTypeKey;
@@ -205,12 +206,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 타고난 도화살과 매력 오행 추출 중...",
-  "무의식 중에 발동되는 유죄 플러팅 패턴 분석 중...",
-  "당신의 도화살 수치와 필살 플러팅 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -222,8 +217,9 @@ function parseElement(raw: string): ElementKey {
 export default function FlirtingTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const started = useRef(false);
   const begin = () => {
     if (started.current) return;
@@ -244,11 +240,6 @@ export default function FlirtingTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    quizEvent("result_view", "flirting", "ko");
-    setStep("result");
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -258,6 +249,7 @@ export default function FlirtingTestPage() {
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
     begin();
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ sweet: 0, tsundere: 0, eye: 0, humor: 0 });
@@ -276,7 +268,9 @@ export default function FlirtingTestPage() {
       );
       setResultKey(sorted[0]);
       quizEvent("test_complete", "flirting", "ko");
-      setStep("loading");
+      setStep("result");
+      quizEvent("result_view", "flirting", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -369,6 +363,7 @@ export default function FlirtingTestPage() {
                 onChange={(value) => { begin(); setBirthDate(value); }}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-fuchsia-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -411,14 +406,6 @@ export default function FlirtingTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="💘"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -479,6 +466,8 @@ export default function FlirtingTestPage() {
                 {copied ? "링크 복사됨!" : "내 매력 자랑하기"}
               </button>
             </div>
+            <StoryCard quiz="flirting" category="내 도화살 & 플러팅 능력치" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["도화살",dohwaScore+"%"],["유죄력",unconsciousScore+"%"],["썸성공률",successScore+"%"]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -526,6 +515,7 @@ export default function FlirtingTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/flirting"
               giftTitle={`도화살 끌어올리는 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

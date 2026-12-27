@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 
 import { quizEvent } from "@/lib/quiz-events";
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   ScrollText,
@@ -15,13 +16,13 @@ import {
   Compass,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type PastLifeKey = "merchant" | "inspector" | "gourmet" | "strategist";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface PastLifeProfile {
   key: PastLifeKey;
@@ -205,12 +206,6 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-const LOADING_MESSAGES = [
-  "60갑자 일주에서 전생의 시간대와 신분 추적 중...",
-  "현생의 습관과 전생 카르마 데이터 대조 중...",
-  "당신의 전생 직업과 현생 치트키 리포트 완성!",
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -222,8 +217,9 @@ function parseElement(raw: string): ElementKey {
 export default function PastLifeTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const started = useRef(false);
   const begin = () => {
     if (started.current) return;
@@ -244,11 +240,6 @@ export default function PastLifeTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    quizEvent("result_view", "pastlife", "ko");
-    setStep("result");
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -258,6 +249,7 @@ export default function PastLifeTestPage() {
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
     begin();
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores({ merchant: 0, inspector: 0, gourmet: 0, strategist: 0 });
@@ -276,7 +268,9 @@ export default function PastLifeTestPage() {
       );
       setResultKey(sorted[0]);
       quizEvent("test_complete", "pastlife", "ko");
-      setStep("loading");
+      setStep("result");
+      quizEvent("result_view", "pastlife", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -369,6 +363,7 @@ export default function PastLifeTestPage() {
                 onChange={(value) => { begin(); setBirthDate(value); }}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-amber-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -411,14 +406,6 @@ export default function PastLifeTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="📜"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -481,6 +468,8 @@ export default function PastLifeTestPage() {
                 {copied ? "링크 복사됨!" : "전생 결과 공유"}
               </button>
             </div>
+            <StoryCard quiz="pastlife" category="내 전생 직업 & 현생 치트키" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={[["희귀도",rarityScore+"%"],["이월재물복",wealthKarmaScore+"점"],["치트력",cheatPowerScore+"%"]]} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -524,6 +513,7 @@ export default function PastLifeTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/pastlife"
               giftTitle={`전생 복 끌어오는 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

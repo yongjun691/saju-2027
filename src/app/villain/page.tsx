@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import { toPng } from "html-to-image";
 import {
   Download,
@@ -14,13 +15,13 @@ import {
   Skull,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type ResultKey = "planner" | "executioner" | "icecold" | "volcano";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface ResultProfile {
   key: ResultKey;
@@ -296,12 +297,6 @@ const QUESTIONS: Question[] = [
   }
 ];
 
-const LOADING_MESSAGES = [
-  "만세력에서 타고난 오행 기질과 역린 포인트 추출 중...",
-  "6가지 분노 상황 답변으로 흑화 패턴과 복수 스타일 분석 중...",
-  "당신 안에 잠든 빌런 리포트 완성!"
-];
-
 function parseElement(raw: string): ElementKey {
   if (raw.includes("목") || raw.includes("木")) return "wood";
   if (raw.includes("화") || raw.includes("火")) return "fire";
@@ -315,8 +310,9 @@ const EMPTY_SCORES: Record<ResultKey, number> = { planner: 0, executioner: 0, ic
 export default function VillainTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -326,10 +322,6 @@ export default function VillainTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "villain", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -338,6 +330,7 @@ export default function VillainTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
@@ -355,7 +348,10 @@ export default function VillainTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "villain", "ko"); }
+      quizEvent("test_complete", "villain", "ko");
+      setStep("result");
+      quizEvent("result_view", "villain", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -451,6 +447,7 @@ export default function VillainTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-red-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -493,14 +490,6 @@ export default function VillainTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="🔥"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -561,6 +550,8 @@ export default function VillainTestPage() {
                 {copied ? "링크 복사됨!" : "친구·연인과 비교하기"}
               </button>
             </div>
+            <StoryCard quiz="villain" category="흑화 빌런 & 역린 판독기" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={metrics.slice(0,3).map(m=>[m.label,m.value])} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -608,6 +599,7 @@ export default function VillainTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element }}
               currentPath="/villain"
               giftTitle={`흑화 진정 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

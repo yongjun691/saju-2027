@@ -1,7 +1,8 @@
 "use client";
 import ReturnLinks from "@/components/ReturnLinks";
 
-import { relatedIds } from "@/lib/related";
+import NextPick from "./NextPick";
+import { nextTests, type Signal } from "@/lib/related";
 import { englishOnly } from "@/lib/pilot";
 
 import Link from "next/link";
@@ -404,6 +405,7 @@ const ALL_TESTS = [
 ];
 
 interface TestFooterProps {
+  signal?: Signal;
   currentPath: string;
   giftTitle?: string;
   giftReason?: string;
@@ -413,12 +415,13 @@ interface TestFooterProps {
 
 export default function TestFooter({
   currentPath,
+  signal,
   giftTitle = "이 유형에게 딱 맞는 행운 선물",
   giftReason = "기운을 보완해 주는 작은 선물로 일상의 흐름을 바꿔보세요.",
   coupangKeyword,
   kakaoUrl,
 }: TestFooterProps) {
-  // Only offer retailer links that match the result.
+  // Keep regular search links separate from affiliate placements.
   const choices = getKakaoGiftLinks(coupangKeyword);
   const words = (coupangKeyword || "").split(/\s+/).filter(w=>w.length>1);
   const score = (name:string)=>words.filter(w=>name.includes(w)).length;
@@ -433,8 +436,6 @@ export default function TestFooter({
 
   return (
     <div className="space-y-6">
-      {currentPath!=="/daily"&&<ReturnLinks />}
-      <RelatedTests currentPath={currentPath} />
       {/* 카카오톡 선물하기 큐레이터 영역 */}
       <section className="p-5 rounded-3xl bg-amber-500/10 border border-amber-500/30 space-y-3">
         <p className="text-xs font-bold text-amber-300">🎁 결과에 어울리는 선물 · 제휴 링크로 구매 시 수수료를 받을 수 있어요</p>
@@ -443,6 +444,7 @@ export default function TestFooter({
 
         <div className="flex flex-col gap-2 pt-1">
           {giftUrl && <> <a
+            data-store="kakao" data-slot="result"
             href={giftUrl}
             target="_blank"
             rel="sponsored noopener noreferrer"
@@ -454,29 +456,26 @@ export default function TestFooter({
 
           <div className="p-2.5 rounded-xl bg-slate-950/80 border border-slate-800 text-[11px] text-slate-400 space-y-1 break-all">
             <p>이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.</p>
-            <a
-              href={giftUrl}
-              target="_blank"
-              rel="sponsored noopener noreferrer"
-              className="text-amber-300 underline block"
-            >
-              {giftUrl}
-            </a>
+            <span className="text-amber-300 block">{giftUrl}</span>
           </div>
 
           </>}
           {coupangKeyword && (
             <a
+              data-store={coupangLink?.url ? "coupang" : undefined} data-slot="result"
               href={coupangUrl}
               target="_blank"
               rel="sponsored noopener noreferrer"
-              className="inline-flex items-center justify-center gap-1 text-xs font-semibold text-amber-300 underline pt-0.5"
+              className="inline-flex items-center justify-center gap-1 text-sm font-bold text-amber-200 border border-amber-300/40 py-3 px-3 rounded-xl hover:bg-amber-300/10"
             >
               쿠팡에서 &lsquo;{coupangLabel}&rsquo; 보기 <ExternalLink className="w-3 h-3" />
             </a>
           )}
         </div>
       </section>
+
+      <RelatedTests currentPath={currentPath} signal={signal} />
+      {currentPath!=="/daily"&&<ReturnLinks />}
 
       {/* 쿠팡 배너: 위아래 버튼·링크와 떨어뜨려 실수 클릭을 막음 */}
       <div className="py-8">
@@ -505,9 +504,9 @@ export default function TestFooter({
   );
 }
 
-export function RelatedTests({currentPath}: {currentPath: string}) {
+export function RelatedTests({currentPath,signal}: {currentPath: string;signal?:Signal}) {
   const choices = ALL_TESTS.filter(test => !englishOnly.includes(test.path.slice(1)));
-  const ids = relatedIds(currentPath.slice(1), choices.map(test => test.path.slice(1)));
+  const {ids,why} = nextTests(currentPath.slice(1), choices.map(test => test.path.slice(1)),signal);
   const recommendedTests = ids.map(id => choices.find(test => test.path === "/" + id)!);
   return (
     <section className="space-y-3">
@@ -525,8 +524,10 @@ export function RelatedTests({currentPath}: {currentPath: string}) {
       </div>
 
       <div className="space-y-2.5">
-        {recommendedTests.map((test) => (
+        <NextPick href={recommendedTests[0].path} title={recommendedTests[0].title} why={why}/>
+        {recommendedTests.slice(1).map((test) => (
           <Link
+            data-recommendation="secondary"
             key={test.path}
             href={test.path}
             className="flex items-center justify-between gap-2 p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-rose-500/50 transition group"

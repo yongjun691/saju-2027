@@ -114,7 +114,10 @@ for (let i=0;i<64;i++){
 }
 assert.equal(seasons.size,4);
 console.log("PASS all zodiac animals, Lunar New Year boundary, 64 soulmate paths and recommendations");
-assert.equal(quizIds.length,39);
+const koreanIds = [...fs.readFileSync("src/app/page.tsx","utf8").matchAll(/"id":\s*"([a-z0-9-]+)"/g)].map(m=>m[1]);
+assert.ok(koreanIds.length>=55);
+for (const id of koreanIds) assert.ok(menu[id], "No English copy for "+id);
+assert.equal(quizIds.length,44);
 let patterns=0;
 for(const quiz of quizIds){
   const qs=questions[quiz];
@@ -158,6 +161,9 @@ const checks=[
   ["/?lang=en","KR","/en"],["/flirting?lang=auto","US","/en/flirting"],
   ["/","US",null,"saju_lang=ko"],["/","KR","/en","saju_lang=en"]
 ];
+for(const id of ["study","roommate","clutter","spouse","zombie"]){
+  checks.push(["/"+id,"US","/en/"+id],["/en/"+id,"KR","/"+id],["/en/"+id,"US",null]);
+}
 for(const name of fs.readdirSync("src/app")){
   if(!["api","en"].includes(name)&&fs.existsSync("src/app/"+name+"/page.tsx")){
     assert.ok(koreanOnly.includes(name)||englishOnly.includes(name)||isPilot("/"+name),name);

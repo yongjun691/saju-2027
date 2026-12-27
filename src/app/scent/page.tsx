@@ -1,7 +1,8 @@
 "use client";
+import StoryCard from "@/components/StoryCard";
 import { quizEvent } from "@/lib/quiz-events";
 
-import React, { useState, useRef, useCallback } from "react";
+import React, { useState, useRef } from "react";
 import Link from "next/link";
 import { toPng } from "html-to-image";
 import {
@@ -16,13 +17,13 @@ import {
   ShieldAlert,
 } from "lucide-react";
 import { calculateIlju, SajuResult } from "@/lib/saju";
-import AdLoading from "@/components/AdLoading";
+import { useBirthDate } from "@/components/useBirthDate";
 import TestFooter from "@/components/TestFooter";
 import BirthDateInput from "@/components/BirthDateInput";
 
 type ElementKey = "wood" | "fire" | "earth" | "metal" | "water";
 type ResultKey = "clean" | "romantic" | "niche" | "space";
-type Step = "input" | "quiz" | "loading" | "result";
+type Step = "input" | "quiz" | "result";
 
 interface ResultProfile {
   key: ResultKey;
@@ -340,12 +341,6 @@ const QUESTIONS: Question[] = [
   }
 ];
 
-const LOADING_MESSAGES = [
-  "생년월일 연·월·일 간지 6글자에서 부족한 오행 찾는 중...",
-  "2027 정미년 기운과 6가지 취향 답변으로 개운 향조 매칭 중...",
-  "당신만의 2027 개운 향기 & 시그니처 퍼퓸 리포트 완성!"
-];
-
 function countElements(saju: SajuResult): Record<ElementKey, number> {
   const counts: Record<ElementKey, number> = { wood: 0, fire: 0, earth: 0, metal: 0, water: 0 };
   [saju.yearGapja, saju.monthGapja, saju.dayGapja].forEach((gapja) => {
@@ -366,8 +361,9 @@ const EMPTY_SCORES: Record<ResultKey, number> = { clean: 0, romantic: 0, niche: 
 export default function ScentTestPage() {
   const [step, setStep] = useState<Step>("input");
   const [name, setName] = useState("");
-  const [calendarType, setCalendarType] = useState<"solar" | "lunar">("solar");
-  const [birthDate, setBirthDate] = useState("");
+  const birth = useBirthDate("ko");
+  const { date: birthDate, setDate: setBirthDate, setCalendarType } = birth;
+  const calendarType = birth.lunar ? "lunar" : "solar";
   const [saju, setSaju] = useState<SajuResult | null>(null);
 
   const [currentQ, setCurrentQ] = useState(0);
@@ -377,10 +373,6 @@ export default function ScentTestPage() {
 
   const cardRef = useRef<HTMLDivElement>(null);
 
-  const handleLoadingComplete = useCallback(() => {
-    { setStep("result"); quizEvent("result_view", "scent", "ko"); }
-  }, []);
-
   const handleStartQuiz = (e: React.FormEvent) => {
     e.preventDefault();
     const [y, m, d] = birthDate.split("-").map(Number);
@@ -389,6 +381,7 @@ export default function ScentTestPage() {
     const result = calculateIlju(y, m, d, calendarType);
     if (!result) return alert("유효하지 않은 날짜입니다.");
 
+    birth.commit();
     setSaju(result);
     setCurrentQ(0);
     setScores(EMPTY_SCORES);
@@ -406,7 +399,10 @@ export default function ScentTestPage() {
         (a, b) => nextScores[b] - nextScores[a]
       );
       setResultKey(sorted[0]);
-      { setStep("loading"); quizEvent("test_complete", "scent", "ko"); }
+      quizEvent("test_complete", "scent", "ko");
+      setStep("result");
+      quizEvent("result_view", "scent", "ko");
+      window.scrollTo(0, 0);
     }
   };
 
@@ -505,6 +501,7 @@ export default function ScentTestPage() {
                 onChange={setBirthDate}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-purple-500"
               />
+              {birth.controls}
             </div>
 
             <button
@@ -555,14 +552,6 @@ export default function ScentTestPage() {
               ))}
             </div>
           </section>
-        )}
-
-        {step === "loading" && (
-          <AdLoading
-            emoji="🧴"
-            messages={LOADING_MESSAGES}
-            onComplete={handleLoadingComplete}
-          />
         )}
 
         {step === "result" && saju && (
@@ -622,6 +611,8 @@ export default function ScentTestPage() {
                 {copied ? "링크 복사됨!" : "친구·연인과 비교하기"}
               </button>
             </div>
+            <StoryCard quiz="scent" category="2027 개운 향기 & 시그니처 퍼퓸" branch={saju.jiji}
+              title={profile.title} body={profile.oneLiner} stats={metrics.slice(0,3).map(m=>[m.label,m.value])} />
 
             <section className="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 text-sm text-slate-300 leading-relaxed">
               <div className="space-y-1.5">
@@ -696,6 +687,7 @@ export default function ScentTestPage() {
             </button>
 
             <TestFooter
+              signal={{ element: saju.element, profile: resultKey }}
               currentPath="/scent"
               giftTitle={`2027 개운 향기 추천템: ${profile.giftItem}`}
               giftReason={profile.giftReason}

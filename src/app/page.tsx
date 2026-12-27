@@ -283,7 +283,7 @@ const items = [
 export default function Home(){
   return <><Hub items={items} /><div className="max-w-xl mx-auto p-6"><section className="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
           <a
-            href={KAKAO_CURATOR_URL}
+            href={KAKAO_CURATOR_URL} data-store="kakao" data-slot="home"
             target="_blank"
             rel="sponsored noopener noreferrer"
             className="w-full py-2.5 px-3 rounded-xl bg-[#FEE500] hover:opacity-95 text-slate-950 text-xs font-extrabold flex items-center justify-center gap-1.5 transition"
@@ -294,14 +294,7 @@ export default function Home(){
           <p className="text-[11px] text-slate-500 text-center leading-relaxed break-all">
             이 포스팅은 선물하기 큐레이터 활동의 일환으로, 주문 발생 시 일정액의 수수료를 제공받습니다.
             <br />
-            <a
-              href={KAKAO_CURATOR_URL}
-              target="_blank"
-              rel="sponsored noopener noreferrer"
-              className="text-amber-300/80 underline"
-            >
-              {KAKAO_CURATOR_URL}
-            </a>
+            <span className="block">{KAKAO_CURATOR_URL}</span>
           </p>
         </section></div></>;
 }
