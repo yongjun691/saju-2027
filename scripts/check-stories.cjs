@@ -11,7 +11,7 @@ function load(path){
   new Function("exports",outputText)(out);
   return out;
 }
-const {calendarText,visitDays}=load("src/lib/daily-visit.ts");
+const {calendarText,googleCalendarLink,visitDays}=load("src/lib/daily-visit.ts");
 const {storyLink,storySize,animalFile,wrapLines}=load("src/lib/story.ts");
 const now=Date.UTC(2026,11,31)/86400000;
 assert.equal(visitDays(null,now),null);
@@ -35,6 +35,12 @@ for(const en of [false,true]){
   assert.equal(url.pathname,(en?"/en":"")+"/saju-2027");
   assert.deepEqual([...url.searchParams.keys()],["utm_source","utm_medium","utm_campaign"]);
   assert.equal(url.searchParams.get("utm_source"),"instagram");
+}
+for(const en of [false,true]){
+  const g=new URL(googleCalendarLink(now,en,origin));
+  assert.equal(g.searchParams.get("dates"),"20270101T090000/20270101T090500");
+  assert.equal(g.searchParams.get("recur"),"RRULE:FREQ=DAILY;COUNT=7");
+  assert.ok(g.searchParams.get("details").startsWith(origin+(en?"/en":"")+"/daily?"));
 }
 assert.ok(calendarText(Date.UTC(2028,1,28)/86400000,true,origin).includes("DTSTART:20280229T090000"));
 for(const [i,b] of Array.from("子丑寅卯辰巳午未申酉戌亥").entries()){

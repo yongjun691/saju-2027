@@ -17,11 +17,13 @@ export default function StoryCard(data: Story) {
   const [status,say]=useState("");
   const [error,fail]=useState(false);
   const [fallback,setFallback]=useState("");
+  // An <img>, unlike a canvas, can be saved with a long press inside in-app browsers.
+  const [preview,show]=useState("");
   const event=(name:Parameters<typeof quizEvent>[0])=>quizEvent(name,quiz,en?"en":"ko",undefined,undefined,"story");
   async function open(){
     if(!dialog.current || !canvas.current)return;
     const token=++request.current;
-    setFile(null);enable(false);say("");fail(false);setFallback("");
+    setFile(null);show("");enable(false);say("");fail(false);setFallback("");
     dialog.current.showModal();
     event("story_open");
     try{
@@ -30,6 +32,7 @@ export default function StoryCard(data: Story) {
       const png=await paintStory(canvas.current,data);
       if(token!==request.current)return;
       const f=new File([png],"saju2027-"+quiz+(data.day?"-"+data.day:"")+".png",{type:"image/png"});
+      show(canvas.current.toDataURL("image/png"));
       setFile(f);
       enable(!!navigator.canShare?.({files:[f]}));
     }catch{if(token===request.current)fail(true);}
@@ -41,7 +44,7 @@ export default function StoryCard(data: Story) {
     a.download=file.name;a.href=url;
     document.body.append(a);a.click();a.remove();
     window.setTimeout(()=>URL.revokeObjectURL(url),60000);
-    say(t("다운로드를 시작했어요. 스토리에서 저장한 이미지를 선택하세요.","Download started. Choose the saved image in Stories."));
+    say(t("저장이 안 되면 위 이미지를 길게 눌러 저장해 주세요.","Nothing saved? Press and hold the image above to save it."));
     event("story_save");
   }
   async function share(){
@@ -61,12 +64,14 @@ export default function StoryCard(data: Story) {
       <Smartphone size={19} aria-hidden/>{t("스토리 카드 만들기","Create a Story card")}<span>9:16</span>
     </button>
     <dialog ref={dialog} aria-label={heading} className={styles.dialog}
-      onClose={()=>{request.current++;setFile(null);}}
+      onClose={()=>{request.current++;setFile(null);show("");}}
       onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
       <div className={styles.inside}>
         <header><strong>{heading}</strong><button type="button" aria-label={t("닫기","Close")} onClick={()=>dialog.current?.close()}><X size={20}/></button></header>
         <div className={styles.preview}>
-          <canvas ref={canvas} width="1080" height="1920" role="img" aria-label={data.title+" · "+data.body} hidden={!file}/>
+          <canvas ref={canvas} width="1080" height="1920" hidden/>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {file&&<img src={preview} width="1080" height="1920" alt={data.title+" · "+data.body}/>}
           {!file&&<span role="status">{error?t("카드를 다시 열어 주세요.","Please reopen the card."):t("카드를 그리고 있어요…","Drawing your card…")}</span>}
         </div>
         <div className={styles.meta}>1080 × 1920 PNG　·　{t("이름·생년월일 미포함","No name or birth date")}</div>

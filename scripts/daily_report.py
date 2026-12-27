@@ -90,6 +90,35 @@ def run_report(client, property_id, dimensions, metrics, date_range, order_metri
     return rows
 
 
+# 결과 공유·재방문·추천 클릭 등 사이트에서 직접 보내는 이벤트
+ENGAGEMENT_EVENTS = {
+    "test_start", "test_complete", "next_quiz", "share_click", "card_save",
+    "story_open", "story_save", "story_share", "story_link",
+    "daily_return", "daily_checkin", "daily_calendar", "tomorrow_preview", "banner_view",
+}
+
+
+def conversion(client, property_id, day) -> dict:
+    """제휴 링크 노출·클릭(페이지별 CTR)과 참여 이벤트 수. 실패해도 나머지 보고서는 보낸다."""
+    from affiliate_ctr import totals
+
+    try:
+        rows = run_report(client, property_id, ["eventName", "pagePath"], ["eventCount"], day, limit=100000)
+    except Exception as error:
+        print(f"[경고] 제휴·참여 이벤트 조회 실패: {error}", file=sys.stderr)
+        return {"affiliate_ctr": [], "engagement_events": []}
+    ctr = [
+        {"pagePath": path, "views": views, "clicks": clicks, "ctr": rate}
+        for path, views, clicks, rate in totals(rows)
+    ]
+    counts: dict[str, int] = {}
+    for row in rows:
+        if row["eventName"] in ENGAGEMENT_EVENTS:
+            counts[row["eventName"]] = counts.get(row["eventName"], 0) + int(row["eventCount"])
+    events = [{"event": k, "count": v} for k, v in sorted(counts.items(), key=lambda x: -x[1])]
+    return {"affiliate_ctr": ctr[:11], "engagement_events": events}
+
+
 def summary(client, property_id, day):
     rows = run_report(client, property_id, [], SUMMARY_METRICS, day)
     if not rows:
@@ -104,6 +133,7 @@ def collect_ga4_data(property_id: str, credentials_json: str) -> dict:
     )
     client = BetaAnalyticsDataClient(credentials=credentials)
     return {
+        **conversion(client, property_id, "today"),
         "today_summary": summary(client, property_id, "today"),
         "yesterday_summary": summary(client, property_id, "yesterday"),
         "top_pages": run_report(
@@ -143,6 +173,7 @@ def build_prompt(data: dict, report_date: str) -> str:
 - 데이터에 없는 수치·사실을 지어내지 마라. 데이터가 0이거나 비어 있으면 "데이터 없음"이라고 쓰고 원인 후보(추적 미설치, 집계 지연 등)만 언급하라.
 - 수익(원) 금액은 데이터에 없으므로 추정 금액을 쓰지 마라.
 - bounceRate는 0~1 비율이니 %로 바꿔 표기하라. averageSessionDuration은 초 단위이니 "N분 N초"로 표기하라.
+- affiliate_ctr의 views·clicks는 제휴 링크(쿠팡·카카오·아마존)가 화면에 1초 이상 보인 횟수와 클릭 수이고, pagePath가 ALL인 행이 전체 합계다. 이 데이터는 2026-12-28부터 모이므로 그 이전과 비교하지 마라. views가 30 미만이면 "표본이 적어 판단 보류"라고 적어라.
 - 오늘 데이터는 밤 10시 기준 집계라 GA4 처리 지연으로 일부 빠질 수 있음을 맨 아래 한 줄로 적어라.
 
 [출력 형식]
@@ -151,7 +182,7 @@ def build_prompt(data: dict, report_date: str) -> str:
 - 섹션 4개, 제목은 다음과 같이:
   1. 📊 당일 핵심 지표 요약 — 오늘 vs 어제(방문자·세션·PV·평균 체류시간·이탈률, 증감 %), 기기 비율
   2. 🔥 인기 테스트 & 유입 경로 — 잘 터진 페이지/부진 페이지(pagePath 기준), 인스타·유튜브·스레드·검색·직접 유입 해석
-  3. 🩺 조회수·수익화 병목 진단 — 유입/회유(체류·이탈)/전환 단계별 병목, 쿠팡 파트너스·카카오톡 선물하기 전환 관점
+  3. 🩺 조회수·수익화 병목 진단 — 유입/회유(체류·이탈)/전환 단계별 병목, 제휴 링크 노출·클릭·CTR 표(affiliate_ctr), 스토리 공유·운세 재방문(engagement_events)
   4. ✅ 내일 당장 실행할 액션 3가지 — 숏츠 주제, 고정댓글 문구, 결과 하단 추천 상품 교체 등 구체적으로
 
 [GA4 데이터]
@@ -213,6 +244,8 @@ def fallback_html(data: dict, reason: str) -> str:
         + "<h3>어제 요약</h3>" + table([data["yesterday_summary"]])
         + "<h3>페이지 TOP 15</h3>" + table(data["top_pages"])
         + "<h3>유입 경로 TOP 10</h3>" + table(data["top_sources"])
+        + "<h3>제휴 링크 노출·클릭</h3>" + table(data["affiliate_ctr"])
+        + "<h3>참여 이벤트</h3>" + table(data["engagement_events"])
         + "<h3>기기별</h3>" + table(data["devices"])
         + "</div>"
     )

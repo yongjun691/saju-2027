@@ -13,4 +13,5 @@
 .week div:last-child{color:#ffe1ae}
 .track.track p{margin:4px 0;color:#bdc4d9;font-size:13px;line-height:1.55}
 .track.track .calendar{display:flex;justify-content:center;align-items:center;gap:8px;padding:12px 8px;text-align:center;color:#ffe1ad;font-size:14px;border:1px solid #635775;margin:14px 0 8px}
+.track.track .google{display:block;width:100%;margin:0 0 8px;padding:10px 8px;font-size:13px;text-align:center;color:#d5d6e4;background:none;border:none;text-decoration:underline;text-underline-offset:3px}
 .visit.visit button:hover{color:#fff;border-color:#deb375;background-color:#2b2c46}

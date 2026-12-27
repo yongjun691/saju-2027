@@ -128,7 +128,9 @@ export async function paintStory(canvas:HTMLCanvasElement,d:Story) {
     star(cx+side*400,cy-side*65,8,cream);
     star(cx+side*300,1645,9,gold);
   }
-  fit(d.en?"K O R E A N   S A J U":"사 주  ×  심 리  .  z i p",231,670,29,1,600,gold);
+  c.letterSpacing=d.en?"9px":"5px";
+  fit(d.en?"KOREAN SAJU":"사주×심리.zip",231,670,29,1,600,gold);
+  c.letterSpacing="0px";
   fit(d.category,306,860,42,1,650,cream);
   ring(cx,cy,264,undefined,gold+"55");
   ring(cx,cy,241,undefined,gold,3);
@@ -157,7 +159,11 @@ export async function paintStory(canvas:HTMLCanvasElement,d:Story) {
       const x=97+(i+.5)*col;
       if(i){c.fillStyle=gold+"50";c.fillRect(96+i*col,1392,2,102);}
       fit(key,1409,col-24,30,1,500,"#e9dfec",sans,x);
-      fit(String(value),1470,col-24,49,1,700,gold,sans,x);
+      // Long values wrap onto two readable lines instead of shrinking to tiny type.
+      const text=String(value);
+      c.font="700 34px "+sans;
+      if(c.measureText(text).width<=col-24)fit(text,1470,col-24,49,1,700,gold,sans,x);
+      else fit(text,1476,col-24,34,2,700,gold,sans,x);
     });
   } else {
     star(cx,1440,26,gold);

@@ -143,7 +143,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
         <div className="kdomain">SAJU2027.COM</div>
       </div>
       <div className="kactions"><button onClick={save}>📸 Save Card</button><button onClick={share}>🚀 Share Result</button></div>
-      <StoryCard en quiz={quiz} category={x.kicker} title={t.name} body={t.line} branch={day.jiji} stats={x.metrics.slice(0,3).map((m,i)=>[m.label,String(values[i])])}/>
+      <StoryCard en quiz={quiz} category={x.kicker} title={t.name} body={t.line} branch={day.jiji} stats={x.metrics.slice(0,3).map((m,i)=>[m.label,String(values[i]).split(" · ")[0]])}/>
       <p role="status">{message}</p>
       <div className="kbox">
         <section><h3>Your story</h3><p>{t.story}</p></section>

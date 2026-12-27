@@ -107,7 +107,7 @@ export default function Daily({en=false}:{en?:boolean}){
  {r.rows.map(([title,text])=><section key={title}><b>{title}</b><p>{text}</p></section>)}</div>
  <h2>{t("하루의 리듬","Daily rhythm")}</h2>
  {r.times.map((x,i)=><p key={x}><b>{t("오전 오후 저녁","Morning Afternoon Evening").split(" ")[i]}</b>　{x}</p>)}
- <div className={s.panel}><b>{t("해볼 일","Try")}</b><p>{r.task.split(". ")[0]}.</p><b>{t("피할 일","Avoid")}</b><p>{r.avoid}</p>
+ <div className={s.panel}><b>{t("해볼 일","Try")}</b><p>{r.task.split(". ")[0].replace(/\.$/,"")}.</p><b>{t("피할 일","Avoid")}</b><p>{r.avoid}</p>
  <section>{r.luck.map((x,i)=><p key={x}>{t("색상 숫자 방향 아이템","Color Number Direction Item").split(" ")[i]}　<b>{x}</b></p>)}</section></div>
  <h2>{t("선택한 주의 흐름","Week at a glance")}</h2>
  <div className={f.grid}>{Array.from({length:7},(_,i)=>{const d=n-weekday(n)+i,x=score(d);return <button key={i} onClick={()=>go(d)} aria-label={show(d)+" "+x} aria-pressed={n===d}>{x}<i style={{height:(x-50)*1.6}}/>{t("월화수목금토일","MTWTFSS")[i]}</button>})}</div>

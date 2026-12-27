@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useState,useSyncExternalStore} from "react";
 import {ArrowUpRight, CalendarPlus, Check, MoonStar} from "lucide-react";
-import {calendarText,visitDays,visitKey} from "@/lib/daily-visit";
+import {calendarText,googleCalendarLink,visitDays,visitKey} from "@/lib/daily-visit";
 import {quizEvent} from "@/lib/quiz-events";
 import css from "./DailyVisit.module.css";
 
@@ -46,8 +46,9 @@ export default function DailyVisit({now,en,chosen,tomorrow,onSelect}:{
       } else record(now,en,true);
     } catch {note(t("브라우저 저장 설정을 확인해 주세요.","Check your browser storage settings."));}
   }
+  const site=()=>location.hostname==="127.0.0.1"||location.hostname==="localhost"?"https://www.saju2027.com":location.origin;
   function remind() {
-    const origin=location.hostname==="127.0.0.1"||location.hostname==="localhost"?"https://www.saju2027.com":location.origin;
+    const origin=site();
     const data=calendarText(now,en,origin);
     const link=document.createElement("a");
     const url=URL.createObjectURL(new Blob([data],{type:"text/calendar;charset=utf-8"}));
@@ -55,6 +56,11 @@ export default function DailyVisit({now,en,chosen,tomorrow,onSelect}:{
     window.setTimeout(()=>URL.revokeObjectURL(url),60000);
     quizEvent("daily_calendar","daily",en?"en":"ko");
     note(t("받은 .ics 파일을 캘린더에서 열어 일정을 추가해 주세요. 알림은 캘린더 설정에 따라 달라져요.","Open the .ics file in your calendar and add the events. Alerts depend on your calendar settings."));
+  }
+  function google() {
+    window.open(googleCalendarLink(now,en,site()),"_blank","noopener,noreferrer");
+    quizEvent("daily_calendar","daily",en?"en":"ko","google");
+    note(t("구글 캘린더에서 저장을 눌러야 일정이 추가돼요.","Tap Save in Google Calendar to add the events."));
   }
   const next=chosen===now+1?now:now+1;
   return <section className={css.visit} aria-label={t("매일 운세 보기","Daily check-ins")}>
@@ -88,6 +94,7 @@ export default function DailyVisit({now,en,chosen,tomorrow,onSelect}:{
         })}
       </div>:<p>{t("켜면 운세를 읽은 날만 이 기기에 기록해요. 생년월일 저장과 별개예요.","Keep the dates you read your fortune in this browser. Your birth date is separate.")}</p>}
       <button type="button" className={css.calendar} onClick={remind}><CalendarPlus size={18}/>{t("내일부터 7일간 오전 9시 알림 받기","7 mornings at 9 AM, starting tomorrow")}</button>
+      <button type="button" className={css.google} onClick={google}>{t("파일이 안 받아지면 구글 캘린더로 추가","No download? Add with Google Calendar")}</button>
       <p role="status">{msg||t("캘린더용 일정 파일을 내려받아요. 직접 추가해야 알림이 시작돼요.","Download a calendar file. Add it to your calendar to enable reminders.")}</p>
     </div>
   </section>;

@@ -8,6 +8,21 @@ export function visitDays(raw:string|null,now:number) {
   } catch {return null;}
 }
 
+// Opens Google Calendar with the same seven reminders. Works where file downloads are blocked, such as in-app browsers.
+export function googleCalendarLink(now:number, en:boolean, origin:string) {
+  const date=new Date((now+1)*86400000).toISOString().slice(0,10).replaceAll("-","");
+  const link=new URL((en?"/en":"")+"/daily",origin);
+  link.searchParams.set("lang",en?"en":"ko");
+  link.searchParams.set("utm_source","calendar");
+  const url=new URL("https://calendar.google.com/calendar/render");
+  url.searchParams.set("action","TEMPLATE");
+  url.searchParams.set("text",en?"My daily Saju reading":"오늘의 사주 운세 보기");
+  url.searchParams.set("dates",date+"T090000/"+date+"T090500");
+  url.searchParams.set("recur","RRULE:FREQ=DAILY;COUNT=7");
+  url.searchParams.set("details",link.href);
+  return url.href;
+}
+
 // Floating local times follow the importing calendar's time zone. No personal details in the event.
 export function calendarText(now:number, en:boolean, origin:string, created=new Date()) {
   const date=new Date((now+1)*86400000).toISOString().slice(0,10).replaceAll("-","");
