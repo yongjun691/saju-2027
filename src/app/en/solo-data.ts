@@ -4,7 +4,7 @@ import type { ElementType } from "@/lib/saju";
 // Six answers pick one of four types (1 point each). The saju day master adds 0.5 to one type,
 // which only breaks ties, so the answers always decide a clear result.
 
-export type SoloId = "roman-empire" | "battery" | "bag" | "flags" | "roadtrip" | "plant";
+export type SoloId = "roman-empire" | "battery" | "bag" | "flags" | "roadtrip" | "plant" | "heist";
 type Four<T> = [T, T, T, T];
 type Metric =
   | { label: string; from: "type"; values: Four<string> }
@@ -371,5 +371,62 @@ export const SOLO: Record<SoloId, Solo> = {
     },
     share: name => "Korean saju says my plant parent type is " + name + ". What’s yours?",
     note: "For fun and inspiration. The colours and directions follow the traditional five-element associations, but the lucky plants are a playful reading. Always give a plant the light and water it actually needs.",
+  },
+  heist: {
+    title: "Korean Saju × Heist Crew Role & Mastermind Level",
+    kicker: "Heist crew role",
+    lead: "You’ve just been cast in a heist movie. Are you the mastermind or the one who trips the laser? Your birth date reveals your saju day master, and six quick questions assign your crew role, your getting-caught risk and the accomplice you have to tag.",
+    action: "Assign my crew role",
+    loading: "Studying the blueprints and reading your day master…",
+    heading: "Your heist crew role",
+    questions: [
+      ["It’s the night before the heist. What are you doing?", [["Checking the escape route for the third time", 0], ["Picking the getaway car playlist", 1], ["Rehearsing my fake identity in the mirror", 2], ["Stress-eating noodles over the blueprints", 3]]],
+      ["Five minutes in, a guard who wasn’t in the plan shows up. You…", [["Walk right up and ask for directions", 2], ["Quietly switch to Plan C", 0], ["Knock over a potted plant", 3], ["Yell “Now!” and run", 1]]],
+      ["Red security lasers fill the hallway. How do you get through?", [["One full-speed slide", 1], ["Dodge every single one, then sneeze", 3], ["I already know when they switch off", 0], ["Smile and ask the caretaker to turn them off", 2]]],
+      ["What does the crew hear from you most on the radio?", [["“Um… I think I pressed something.”", 3], ["“Right on schedule. Next step.”", 0], ["“He made me coffee. I’ll stall five more minutes.”", 2], ["“Everybody hold on!”", 1]]],
+      ["It worked! How do you split the take?", [["By contribution. I made a spreadsheet.", 0], ["Let’s blow it all on one big trip together", 1], ["I explain why my share is bigger, and everyone agrees", 2], ["My bag is empty. Where did I drop it?", 3]]],
+      ["If this were a movie, what’s your final scene?", [["Toasting at a gala under a new name", 2], ["Wandering around lost after the credits", 3], ["Driving down a coastal road at sunset", 1], ["The twist: it was my plan all along", 0]]],
+    ],
+    types: [
+      { emoji: "🧠", name: "The 10-Steps-Ahead Mastermind", line: "Mastermind level 10/10. You planned the exit before the entrance.",
+        story: "While everyone else works out how to get in, you’ve already decided how to get out. The floor plan, the guard rotation and the chance of rain are all in your head. When you say “sit down for a second,” the whole crew sits.",
+        plus: ["Your heist superpower", "When everyone freezes, you’re the one saying “I accounted for this.”"], minus: ["Your blind spot", "One teammate improvising is enough to ruin your evening."],
+        tip: "In 2027, share the reason behind the plan, not just the plan. You won’t have to fix everything yourself.",
+        items: ["strategy board game", "leather journal notebook", "mystery thriller novel"] },
+      { emoji: "🏎️", name: "The Chaotic Getaway Driver", line: "Mastermind level 4/10. No idea what the plan was. Great at leaving.",
+        story: "You listened to half the briefing and started the engine. If the road is blocked, you find another one, and the worse it gets, the louder the music goes. Your passengers scream, but somehow you always arrive first.",
+        plus: ["Your heist superpower", "The plan falls apart and you find a new way out in three seconds."], minus: ["Your blind spot", "You may have left someone behind. Count heads."],
+        tip: "Before every big move in 2027, take ten seconds to ask “is everyone in?”",
+        items: ["magsafe car phone mount charger", "portable bluetooth speaker", "party board game"] },
+      { emoji: "🎩", name: "The Smooth-Talking Distraction", line: "Mastermind level 7/10. Already on first-name terms with the guard.",
+        story: "Five minutes with you and a stranger becomes a friend. You start a story in the lobby, every head turns, and the rest of the crew strolls right past. You’re the most visible person in the room and the last one anyone suspects.",
+        plus: ["Your heist superpower", "You can turn a near-disaster into a joke everyone laughs at."], minus: ["Your blind spot", "You get so into the story that you miss the signal to leave."],
+        tip: "In 2027, follow one of your jokes with one honest sentence. People will remember it.",
+        items: ["codenames board game", "pocket perfume atomizer", "murder mystery party game"] },
+      { emoji: "🚨", name: "The One Who Trips the Laser", line: "Mastermind level 1/10. The crew would still be lost without you.",
+        story: "The moment someone says “don’t touch that,” you’ve already touched it. You dodge every laser, then sneeze. But you’re the star of every story the crew tells afterwards, and now and then your mistake is exactly what saves the day.",
+        plus: ["Your heist superpower", "The button you hit by accident turns out to open the secret passage."], minus: ["Your blind spot", "Your phone is not on silent. It is never on silent."],
+        tip: "On big days in 2027, use a three-line checklist: phone on silent, shoelaces tied, bathroom first.",
+        items: ["escape room board game", "motion sensor night light", "puzzle box"] },
+    ],
+    tieBreak: { 금: 0, 수: 0, 목: 1, 화: 2, 토: 3 },
+    metrics: [
+      { label: "Official Heist Role", from: "type", values: ["The Mastermind · Already Has 3 Backup Plans", "Getaway Driver · Engine Already Running", "The Distraction · Chatting Up the Lobby", "Laser Tripper · Comes With Own Alarm"] },
+      { label: "Getting-Caught Risk", from: "score", base: [2, 42, 20, 88],
+        show: (n, t) => n + "% · " + ["Leaves Zero Fingerprints", "Fast but Way Too Loud", "The Guard Waved Goodbye", "Already on Camera"][t] },
+      { label: "Must-Tag Accomplice", from: "element", values: {
+        목: "Water (水) Sign · Slips past every camera", 화: "Wood (木) Sign · Finds a new way out",
+        토: "Fire (火) Sign · Distracts the guards effortlessly", 금: "Earth (土) Sign · Never says a word",
+        수: "Metal (金) Sign · Cracks the safe with precision" } },
+    ],
+    dayMaster: {
+      목: "Wood day masters push outward and find new paths. In the five-element feeding cycle, Water feeds Wood, so tag a Water friend.",
+      화: "Fire day masters are bold and draw every eye. In the five-element feeding cycle, Wood feeds Fire, so tag a Wood friend.",
+      토: "Earth day masters are steady and unhurried, sometimes one beat late. In the five-element feeding cycle, Fire feeds Earth, so tag a Fire friend.",
+      금: "Metal day masters are sharp and precise. In the five-element feeding cycle, Earth feeds Metal, so tag an Earth friend.",
+      수: "Water day masters run deep and think several moves ahead. In the five-element feeding cycle, Metal feeds Water, so tag a Metal friend.",
+    },
+    share: name => "Korean saju cast me in a heist crew: " + name + ". What’s your role?",
+    note: "For fun, and strictly for the movies. The risk score is playful, and the accomplice match borrows the five-element feeding cycle. It isn’t a traditional compatibility reading.",
   },
 };

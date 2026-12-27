@@ -235,6 +235,11 @@ const items = [
     "title": "조선시대 나랑 닮은 위인 찾기"
   },
   {
+    "id": "heist",
+    "icon": "💎",
+    "title": "하이스트 크루 역할 & 검거 확률"
+  },
+  {
     "id": "korea-match",
     "icon": "🇰🇷",
     "title": "🇰🇷 Korea Soul City & K-Food (EN)"

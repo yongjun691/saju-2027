@@ -10,7 +10,7 @@ const groups = [
   ["dragon","사주·운세","Fortune","saju-2027 helper manifest zodiac scent hwagae intuition study"],
   ["rabbit","연애·궁합","Love","ideal-love soulmate flirting love jealousy breakup reconcile spouse"],
   ["pig","재물·소비","Money","money spending gift-sense"],
-  ["tiger","성격·심리","Personality","persona impression villain charisma pokerface decision kkondae mbti clutter"],
+  ["tiger","성격·심리","Personality","persona impression villain charisma pokerface decision kkondae mbti clutter heist"],
   ["dog","인간관계","Social","cutoff groupchat comfort empathy nunchi secret-keeper drinking roommate battery flags"],
   ["horse","취향·재미","Lifestyle","pastlife joseon-me pet travel korea-match foodie trope soundtrack scent-aura"]
 ];

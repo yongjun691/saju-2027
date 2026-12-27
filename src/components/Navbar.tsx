@@ -54,6 +54,7 @@ const NAV_ITEMS = [
   { href: "/spouse", label: "배우자 자리·결혼" },
   { href: "/clutter", label: "방 꼬라지·정리" },
   { href: "/joseon-me", label: "조선 위인 찾기" },
+  { href: "/heist", label: "하이스트 크루 역할" },
   { href: "/korea-match", label: "🇰🇷 Korea Soul City & K-Food (EN)" },
   { href: "/roman-empire", label: "🏛️ Roman Empire (EN)" },
   { href: "/battery", label: "🪫 Social Battery (EN)" },

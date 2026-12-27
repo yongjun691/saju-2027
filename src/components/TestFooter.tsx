@@ -346,6 +346,13 @@ const ALL_TESTS = [
     desc: "위인 50명 중 나와 닮은 사람은",
   },
   {
+    path: "/heist",
+    emoji: "💎",
+    badge: "NEW",
+    title: "하이스트 크루 역할 & 검거 확률",
+    desc: "설계자일까, 레이저 밟는 사람일까",
+  },
+  {
     path: "/korea-match",
     emoji: "🇰🇷",
     badge: "GLOBAL",

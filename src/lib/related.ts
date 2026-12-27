@@ -25,6 +25,7 @@ const pairings: Record<string, string[]> = {
   mbti: ["empathy", "persona", "battery"],
   spouse: ["ideal-love", "roommate", "love"],
   clutter: ["roommate", "procrastination", "spending"],
+  heist: ["zombie", "villain", "persona", "roadtrip"],
   "joseon-me": ["pastlife", "persona", "mbti"],
   flags: ["soulmate", "ideal-love", "mbti"],
   roadtrip: ["korea-match", "travel", "battery"],

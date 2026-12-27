@@ -5,7 +5,7 @@ export const translated = [
   "jealousy", "groupchat", "drinking", "recharge", "reconcile", "travel",
   "pokerface", "comfort", "dopamine", "hwagae", "breakup", "decision", "nunchi",
   "spending", "charisma", "foodie", "secret-keeper", "gift-sense",
-  "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack", "mbti", "joseon-me",
+  "night-owl", "empathy", "pet", "trope", "manifest", "soundtrack", "mbti", "joseon-me", "heist",
 ] as const;
 export const paths = ["/", "/guide", "/privacy", "/about", "/contact", "/terms", "/daily", "/duo", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
 // English exclusives have no matching Korean quiz. Offer the Korean home instead.
