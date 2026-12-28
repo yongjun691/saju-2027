@@ -152,7 +152,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
         <section><h3>Your day pillar · {STEM_RR[day.cheongan]}-{BRANCH_RR[day.jiji]} · {ELEMENT_EN[day.element]}</h3><p>{x.dayMaster[day.element]}</p></section>
         <section><h3>Try this in 2027</h3><p>{t.tip}</p></section>
       </div>
-      <Picks items={[...t.items]} quiz={quiz} />
+      <Picks day={day} items={[...t.items]} quiz={quiz} />
       <RelatedQuizzes current={quiz} signal={{ element: day.element }} />
       <ReturnLinks en/>
       <p className="khint">{x.note}</p>

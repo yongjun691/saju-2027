@@ -1,6 +1,19 @@
 type Event = "affiliate_view" | "affiliate_click" | "banner_view";
-type Emit = (name:Event,store:string,slot:string)=>void;
+export type AffiliateMeta = { element: string; zodiac: string; item_id: string };
+type Emit = (name:Event,store:string,slot:string,meta?:AffiliateMeta)=>void;
+
+function readMeta(el:Element,store:string):AffiliateMeta | undefined {
+  if (!store.startsWith("amazon_")) return;
+  const item_id=el.getAttribute("data-item-id") || "";
+  const element=el.getAttribute("data-element") || "none";
+  const zodiac=el.getAttribute("data-zodiac") || "none";
+  if (!/^[a-z]+(?:-[a-z]+){1,3}$/.test(item_id) ||
+      !/^(Wood|Fire|Earth|Metal|Water|none)$/.test(element) ||
+      !/^(Rat|Ox|Tiger|Rabbit|Dragon|Snake|Horse|Sheep|Monkey|Rooster|Dog|Pig|none)$/.test(zodiac)) return;
+  return {element,zodiac,item_id};
+}
 type Exposure = {
+  meta?:AffiliateMeta;
   href:string;
   store:string;
   slot:string;
@@ -19,11 +32,15 @@ export function observeAffiliates(emit:Emit) {
     if (x.timer!==undefined) window.clearTimeout(x.timer);
     x.timer=undefined;
   }
+  function report(name:Event,x:Exposure) {
+    if (x.meta) emit(name,x.store,x.slot,x.meta);
+    else emit(name,x.store,x.slot);
+  }
   function view(x:Exposure) {
     if (x.sent) return;
     clear(x);
     x.sent=true;
-    emit(x.slot==="banner"?"banner_view":"affiliate_view",x.store,x.slot);
+    report(x.slot==="banner"?"banner_view":"affiliate_view",x);
   }
   function update(el:Element,x:Exposure) {
     if (!x.visible || document.hidden) { clear(x); return; }
@@ -53,10 +70,13 @@ export function observeAffiliates(emit:Emit) {
     const href=el.getAttribute(banner?"src":"href") || "";
     const store=banner?"coupang":el.getAttribute("data-store") || "";
     const slot=banner?"banner":el.getAttribute("data-slot") || "";
+    const meta=readMeta(el,store);
     const prev=active.get(el);
-    if (prev && prev.href===href && prev.store===store && prev.slot===slot) return prev;
+    if (prev && prev.href===href && prev.store===store && prev.slot===slot &&
+        prev.meta?.item_id===meta?.item_id && prev.meta?.element===meta?.element &&
+        prev.meta?.zodiac===meta?.zodiac) return prev;
     if (prev) remove(el);
-    const x:Exposure={href,store,slot,visible:false,sent:false,clicked:false};
+    const x:Exposure={href,store,slot,meta,visible:false,sent:false,clicked:false};
     active.set(el,x);
     observer.observe(el);
     return x;
@@ -69,7 +89,7 @@ export function observeAffiliates(emit:Emit) {
     for (const [el,x] of active) update(el,x);
   }
   const changes=new MutationObserver(refresh);
-  changes.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["href","src","data-store","data-slot"]});
+  changes.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["href","src","data-store","data-slot","data-item-id","data-element","data-zodiac"]});
   refresh();
   document.addEventListener("visibilitychange",visibility);
   return {
@@ -80,7 +100,7 @@ export function observeAffiliates(emit:Emit) {
       // A quick, intentional click is also evidence the link was seen.
       view(x);
       x.clicked=true;
-      emit("affiliate_click",x.store,x.slot);
+      report("affiliate_click",x);
     },
     disconnect() {
       document.removeEventListener("visibilitychange",visibility);

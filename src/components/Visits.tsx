@@ -1,7 +1,7 @@
 "use client";
 import {useEffect} from "react";
 import {usePathname} from "next/navigation";
-import {quizEvent} from "@/lib/quiz-events";
+import {quizEvent,trackAffiliateClick} from "@/lib/quiz-events";
 import {observeAffiliates} from "@/lib/affiliate-tracking";
 import {paths,englishOnly,koreanOnly,koreanPath} from "@/lib/pilot";
 
@@ -13,7 +13,12 @@ export default function Visits(){
     const id=route.slice(1)||"home";
     if(!paths.includes(route)&&!englishOnly.includes(id)&&!koreanOnly.includes(id))return;
     quizEvent("quiz_visit",id,lang);
-    const affiliates=observeAffiliates((event,store,slot)=>quizEvent(event,id,lang,store,undefined,slot));
+    const affiliates=observeAffiliates((event,store,slot,meta)=>{
+      // usePathname excludes invite codes, campaign parameters and fragments.
+      const fields=lang==="en" && meta ? {...meta,page_path:path} : undefined;
+      if(event==="affiliate_click" && fields) trackAffiliateClick(id,store,slot,fields);
+      else quizEvent(event,id,lang,store,undefined,slot,fields);
+    });
     function click(e:MouseEvent){
       if(!e.isTrusted || (e.type==="auxclick" && e.button!==1))return;
       const a=e.target instanceof Element?e.target.closest("a"):null;

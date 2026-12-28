@@ -116,7 +116,7 @@ export default function Daily({en=false}:{en?:boolean}){
  <div className={f.grid}>{Array.from(t("월화수목금토일","MTWTFSS")).map((v,i)=><span key={i}>{v}</span>)}
  {days.map((d,i)=><button key={d} style={i?{}:{gridColumnStart:weekday(first)+1}} aria-pressed={d===n} onClick={()=>go(d)}>{i+1}<br/><small>{top.includes(d)?"✦":""}{score(d)}</small></button>)}</div>
  <button onClick={reset}>{t("저장한 사주 지우고 다시 보기","Clear saved pillars and start over")}</button>
- {en ? <><Picks quiz="daily" items={[r.luck[3]]}/><RelatedQuizzes current="daily" signal={{daily:a.group}}/></>
+ {en ? <><Picks profile={profile} quiz="daily" items={[r.luck[3]]}/><RelatedQuizzes current="daily" signal={{daily:a.group}}/></>
  : <TestFooter currentPath="/daily" signal={{daily:a.group}} giftTitle={r.luck[3]} giftReason="오늘의 행운 아이템을 일상에서 찾아보세요." coupangKeyword={r.luck[3]}/>}
  <div className={s.shortcuts}><Link href={base+"/duo"}>{t("친구와 취향 궁합","Friend match")} →</Link><Link href={base+"/saju-2027"}>{t("2027 신년운세","2027 reading")} →</Link></div>
  </>}

@@ -1,3 +1,4 @@
+import { visibleCounts, elementOrder } from "@/lib/gift-signals";
 import type { SajuResult } from "@/lib/saju";
 import { details, elements } from "./guardian";
 import { extras } from "./extras";
@@ -72,18 +73,11 @@ const profiles: Record<Exclude<Core,"saju-2027">,Profile[]> = {
   ],
 };
 const ELEMENT_INDEX = { 목:0, 화:1, 토:2, 금:3, 수:4 } as const;
-// Element of each stem and branch, as on the Korean scent page.
-const STEM_EL: Record<string, number> = { 갑:0, 을:0, 병:1, 정:1, 무:2, 기:2, 경:3, 신:3, 임:4, 계:4 };
-const BRANCH_EL: Record<string, number> = { 자:4, 축:2, 인:0, 묘:0, 진:2, 사:1, 오:1, 미:2, 신:3, 유:3, 술:2, 해:4 };
-const TIE_ORDER = [0, 3, 4, 1, 2];        // wood, metal, water, fire, earth
 const CONTROLLED_BY = [3, 4, 0, 1, 2];    // metal controls wood, water fire, wood earth, fire metal, earth water
 function weakestElement(s: SajuResult) {
-  const counts = [0, 0, 0, 0, 0];
-  for (const gapja of [s.yearGapja, s.monthGapja, s.dayGapja]) {
-    if (gapja[0] in STEM_EL) counts[STEM_EL[gapja[0]]]++;
-    if (gapja[1] in BRANCH_EL) counts[BRANCH_EL[gapja[1]]]++;
-  }
-  return [...TIE_ORDER].sort((a, b) => counts[a] - counts[b])[0];
+  const counts = visibleCounts([s.yearGapja, s.monthGapja, s.dayGapja]);
+  if (!counts) return ELEMENT_INDEX[s.element];
+  return [...elementOrder].sort((a, b) => counts[a] - counts[b])[0];
 }
 export type Reading = { profile?: number; title:string; story:string; item:string; scores:(number|string)[]; labels:string[]; units:string[];
   element:string; animal:string; lines:[string,string][] };
