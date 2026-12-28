@@ -54,6 +54,10 @@ function render(props, View=Section) {
   assert.equal((html.match(/<article/g)||[]).length,3);
   assert.doesNotMatch(html,/REPLACE_WITH_|\$\d|Buy Now|Order Here|Prime eligible|[0-9]★/i);
   for (const [link] of html.matchAll(/<a [^>]*>/g)) {
+    if (link.includes('href="/en/')) {
+      assert.doesNotMatch(link,/data-store=/);
+      continue;
+    }
     assert.match(link,/target="_blank"/);
     assert.match(link,/rel="nofollow sponsored noopener noreferrer"/);
     assert.match(link,/data-item-id=/);
@@ -66,7 +70,7 @@ for (const missingElement of [null,...data.elements]) {
     const list=data.candidates(missingElement,zodiac);
     assert.equal(new Set(list.map(p=>p.id)).size,3);
     const html=render({missingElement,zodiac,market:null,searchItems});
-    assert.doesNotMatch(html,/<a |Amazon|Prime|paid link/i);
+    assert.doesNotMatch(html,/data-store=|Amazon|Prime|paid link/i);
     for (const item of list) assert.ok(html.includes(item.title));
     runs++;
   }
@@ -96,7 +100,7 @@ const card=render({missingElement:"Wood",zodiac:"Goat",market,searchItems},fixtu
 assert.match(card,/data-item-id="wood-planter"/);
 assert.match(card,/See Reviews on Amazon/);
 assert.doesNotMatch(card,/search-primary/);
-assert.equal((card.match(/<a /g)||[]).length,1);
+assert.equal((card.match(/data-store=/g)||[]).length,1);
 console.log("PASS 78 recommendation sets, 96 date inputs, multiple gaps, regional display, draft and CTA guards");
 
 const events=[];

@@ -11,6 +11,8 @@ export const translated = [
 export const paths = ["/", "/guide", "/privacy", "/about", "/contact", "/terms", "/daily", "/duo", "/saju-2027", "/pastlife", "/flirting", "/gift", ...translated.map(slug => "/" + slug)];
 // English exclusives have no matching Korean quiz. Offer the Korean home instead.
 export const englishOnly = ["korea-match", "soulmate", "zodiac", "roman-empire", "battery", "bag", "flags", "roadtrip", "plant"];
+// Informational pages should route like English exclusives without counting as quizzes.
+export const englishRoutes = [...englishOnly, "affiliate-disclosure"];
 // Korean-only pages (the 60 day-pillar dictionary).
 export const koreanOnly = ["ilju"];
 export function isPilot(path: string) {

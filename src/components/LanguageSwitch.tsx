@@ -3,7 +3,7 @@
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef } from "react";
 import { Globe2, ChevronDown } from "lucide-react";
-import { englishOnly, koreanPath } from "@/lib/pilot";
+import { englishRoutes, koreanPath } from "@/lib/pilot";
 
 type Props = { locale: "ko" | "en" };
 
@@ -12,7 +12,7 @@ function Options({ locale }: Props) {
   const path = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const en = locale === "en";
-  const exclusive = englishOnly.includes(koreanPath(path).slice(1));
+  const exclusive = englishRoutes.includes(koreanPath(path).slice(1));
   useEffect(() => {
     const el = menu.current;
     function close(e: PointerEvent) {

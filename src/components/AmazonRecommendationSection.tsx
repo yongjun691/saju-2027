@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useId, useState } from "react";
 import {
@@ -9,7 +10,7 @@ import {
   NotebookPen, NotepadText, Paperclip, PenLine, Puzzle, Rabbit, Smartphone,
   Sparkles, Sprout, Star, Sun, Tags, Truck, type LucideIcon,
 } from "lucide-react";
-import { candidates, elements, toZodiac, type ElementName } from "@/data/amazonProducts";
+import { candidates, elements, toZodiac, type ElementName, type Product, type Zodiac } from "@/data/amazonProducts";
 import { productSearch, type Market } from "@/lib/amazon";
 import { verifiedPick } from "@/lib/verified-pick";
 import styles from "./AmazonRecommendationSection.module.css";
@@ -54,20 +55,6 @@ export function AmazonRecommendationSection({
   const choices = elements.filter(e => e === missingElement || otherMissing.includes(e));
   const [chosen, choose] = useState<ElementName>();
   const element = chosen && choices.includes(chosen) ? chosen : missingElement ?? choices[0];
-  const cards = candidates(element, sign).map(product => ({
-    product, listing: verifiedPick(product, market),
-  }));
-  const hasListing = cards.some(card => card.listing);
-  // Preserve the quiz's existing general searches separately from editorial ideas.
-  const searches = market && !hasListing
-    ? [...new Set(searchItems.map(text => text.trim()).filter(Boolean))].slice(0, 3)
-    : [];
-  const hasLinks = hasListing || searches.length > 0;
-  const tracking = {
-    "data-store": market ? "amazon_" + market.country : undefined,
-    "data-element": element ?? "none",
-    "data-zodiac": sign ?? "none",
-  };
   const heading = element ? "A touch of " + element + (sign ? " for the " + sign : "")
     : sign ? "Little gifts for the " + sign : "Three ways to make it personal";
   const subheading = element ? themes[element] : sign
@@ -99,17 +86,55 @@ export function AmazonRecommendationSection({
           We use the elements as inspiration for colors, materials and shapes.</p>
       </details>}
 
+    <GiftCards products={candidates(element,sign)} element={element} sign={sign}
+      market={market} searchItems={searchItems} />
+    <Link className={styles.browse} href={"/en/gift" + (element ? "#element-" + element.toLowerCase()
+      : sign ? "#zodiac-" + sign.toLowerCase() : "")}>
+      Explore the gift guide <ArrowUpRight aria-hidden size={16}/>
+    </Link>
+  </aside>;
+}
+
+type CardsProps = {
+  products: readonly [Product, Product, Product];
+  element?: ElementName | null;
+  sign?: Zodiac;
+  market?: Market | null;
+  searchItems?: readonly string[];
+  placement?: "pick" | "element" | "zodiac" | "budget";
+  renderArt?: (product: Product) => React.ReactNode;
+};
+
+// Results and the gift guide share listing checks, link attributes and analytics.
+export function GiftCards({
+  products, element, sign, market, searchItems = [], placement = "pick", renderArt,
+}: CardsProps) {
+  const cards = products.map(product => ({
+    product, listing: verifiedPick(product, market),
+  }));
+  const hasListing = cards.some(card => card.listing);
+  // Preserve the quiz's existing general searches separately from editorial ideas.
+  const searches = market && !hasListing
+    ? [...new Set(searchItems.map(text => text.trim()).filter(Boolean))].slice(0, 3)
+    : [];
+  const hasLinks = hasListing || searches.length > 0;
+  const tracking = {
+    "data-store": market ? "amazon_" + market.country : undefined,
+    "data-element": element ?? "none",
+    "data-zodiac": sign ?? "none",
+  };
+  const contents = <>
     {hasListing && <div className={styles.notice}>Paid links · I may earn a commission on Amazon purchases.</div>}
     <div className={styles.list}>
       {cards.map(({ product, listing }, index) => {
         const Icon = motifs[product.id] ?? Gift;
         const theme = element && product.id.startsWith(element.toLowerCase() + "-");
-        const label = theme ? element : product.id.startsWith("gift-") ? "Keepsake" : sign;
+        const label = theme ? element : product.id.startsWith("gift-") ? "Keepsake" : sign ?? "Gift idea";
         return <article className={styles.card} key={product.id}>
           <div className={styles.tile} data-kind={theme ? "theme" : "gift"} aria-hidden>
             {listing?.image
               ? <Image src={listing.image} alt="" width={88} height={88} />
-              : <><Icon size={29} strokeWidth={1.5}/><Sparkles size={12}/></>}
+              : renderArt ? renderArt(product) : <><Icon size={29} strokeWidth={1.5}/><Sparkles size={12}/></>}
           </div>
           <div className={styles.copy}>
             <span>{label}</span>
@@ -118,8 +143,9 @@ export function AmazonRecommendationSection({
           </div>
           {listing && <a className={styles.cta} href={listing.href} {...external} {...tracking}
             aria-label={product.cta + " for " + product.title + " (paid link)"}
-            data-slot={"pick_" + (index + 1)} data-item-id={product.id}>
-            {product.cta}<ArrowUpRight size={16} aria-hidden/>
+            data-slot={placement + "_" + (index + 1)} data-item-id={product.id}>
+            <span>{product.cta} <span className="text-xs font-normal">(paid link)</span></span>
+            <ArrowUpRight size={16} aria-hidden/>
           </a>}
         </article>;
       })}
@@ -140,7 +166,10 @@ export function AmazonRecommendationSection({
         <span><Truck size={15} aria-hidden/>Check Prime eligibility</span>
         <span><Star size={14} aria-hidden/>See ratings on Amazon</span>
       </div>
-      <p>As an Amazon Associate, I earn from qualifying purchases.</p>
+      <p>As an Amazon Associate, I earn from qualifying purchases.{" "}
+        <Link href="/en/affiliate-disclosure" className="underline underline-offset-4">Affiliate disclosure</Link></p>
     </div>}
-  </aside>;
+  </>;
+  if (placement === "pick") return contents;
+  return <div className={styles.wrap+" "+styles.collection} data-theme={element}>{contents}</div>;
 }

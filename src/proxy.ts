@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { englishOnly, englishPath, isPilot, koreanOnly, koreanPath, preferredLocale } from "./lib/pilot";
+import { englishRoutes, englishPath, isPilot, koreanOnly, koreanPath, preferredLocale } from "./lib/pilot";
 
 export function proxy(request: NextRequest) {
   if (!["GET","HEAD"].includes(request.method)) return NextResponse.next();
   const url = request.nextUrl.clone();
   const path = koreanPath(url.pathname);
-  const exclusive = englishOnly.includes(path.slice(1));
+  const exclusive = englishRoutes.includes(path.slice(1));
   const other = koreanOnly.includes(path.slice(1)) || path.startsWith("/ilju/");
   if (!isPilot(path) && !other && !exclusive) return NextResponse.next();
 

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 252" fill="none">
+  <defs>
+    <radialGradient id="halo"><stop stop-color="#ffbc82" stop-opacity=".28"/><stop offset="1" stop-color="#c574b4" stop-opacity="0"/></radialGradient>
+    <linearGradient id="silk" x2=".75" y2="1"><stop stop-color="#ffcead"/><stop offset=".48" stop-color="#ea8c88"/><stop offset="1" stop-color="#ac466a"/></linearGradient>
+    <linearGradient id="night" x2="1" y2="1"><stop stop-color="#49708a"/><stop offset=".5" stop-color="#28506c"/><stop offset="1" stop-color="#132b45"/></linearGradient>
+    <linearGradient id="ribbon"><stop stop-color="#bf5471"/><stop offset=".65" stop-color="#fa9c89"/><stop offset="1" stop-color="#ffe6ba"/></linearGradient>
+    <pattern id="stitch" width="26" height="26" patternUnits="userSpaceOnUse">
+      <path d="M0 0L26 26M26 0L0 26" stroke="#fff2cb" stroke-width=".7" opacity=".38"/>
+      <circle cx="13" cy="13" r="1.4" fill="#fff2cb"/>
+    </pattern>
+    <path id="star" d="M0-9Q1-1 7 0Q1 1 0 9Q-1 1-7 0Q-1-1 0-9" fill="#ffe2a0"/>
+    <g id="petal" fill="#ffdeb4"><ellipse cy="-5" rx="3" ry="5"/><ellipse cy="-5" rx="3" ry="5" transform="rotate(72)"/><ellipse cy="-5" rx="3" ry="5" transform="rotate(144)"/><ellipse cy="-5" rx="3" ry="5" transform="rotate(216)"/><ellipse cy="-5" rx="3" ry="5" transform="rotate(288)"/><circle r="2" fill="#a64d5e"/></g>
+  </defs>
+  <ellipse cx="186" cy="128" rx="180" ry="122" fill="url(#halo)"/>
+  <g stroke="#ffdfa7" stroke-width=".9" opacity=".52"><circle cx="188" cy="120" r="99"/><circle cx="188" cy="120" r="105" stroke-dasharray="1 6"/>
+    <path d="M21 103h57a6 6 0 1 1-6 6h-24m243 30h57m-36-7h17a5 5 0 1 0-5-5h-23M43 184h104m95 4h84"/>
+  </g>
+  <g fill="#ffda9e"><circle cx="95" cy="37" r="2"/><circle cx="277" cy="64" r="2.5"/><circle cx="56" cy="141" r="2"/><circle cx="301" cy="160" r="2"/><circle cx="251" cy="24" r="1.4"/></g>
+  <use href="#star" x="120" y="61"/><use href="#star" x="70" y="81"/><use href="#star" x="301" y="83"/><use href="#star" x="209" y="27"/>
+  <path fill="#ffda9c" d="M247 40a19 19 0 1 1-19 32 21 21 0 0 0 19-32"/>
+  <ellipse cx="186" cy="215" rx="130" ry="14" fill="#090f23" opacity=".64"/>
+  <ellipse cx="186" cy="211" rx="111" ry="10" stroke="#c98772" opacity=".6"/>
+  <path d="M183 114C139 110 132 86 121 57c35 0 61 14 62 57Z" fill="url(#night)" stroke="#7db0b4"/>
+  <path d="M178 106c2-42 22-49 38-60 6 23-2 41-30 64" fill="url(#silk)" stroke="#ffcaa5"/>
+  <path d="M190 100c13-27 54-26 68-17-22 10-42 28-68 23Z" fill="url(#ribbon)" stroke="#ffcead"/>
+  <path d="M229 89q-10 1-34 15m-63-40q20 21 42 37m35-44-22 37" stroke="#ffd5a0" stroke-width="1.5"/>
+  <path d="M179 109c-30-2-91 17-96 43l7 41c4 23 171 30 185 3l13-44c3-18-72-46-96-43Z" fill="url(#night)" stroke="#8fb1bc"/>
+  <path d="M179 109c-30-2-91 17-96 43l7 41c4 23 171 30 185 3l13-44c3-18-72-46-96-43Z" fill="url(#stitch)" opacity=".5"/>
+  <path d="M183 107c-29 23-79 18-100 45q23 20 75 12c27-7 26-51 25-57Z" fill="url(#silk)" stroke="#ffc49d"/>
+  <path d="M191 106q27 16 69 22 33 12 28 26-28 17-70 9-23-16-27-57Z" fill="url(#night)" stroke="#8fb1bc"/>
+  <path d="M179 109c11 44-54 61-86 75q-9 9 4 16c37 19 148 19 177-3 0-18-73-38-81-90Z" fill="url(#silk)" stroke="#ffccaa"/>
+  <path d="M184 113q19 57 79 76-39 7-97-10 20-22 18-66Z" fill="#ae4563" opacity=".45"/>
+  <path d="M189 111c-12 60-50 62-80 80m76-80c12 39 45 62 70 71" stroke="#ffdbad" opacity=".74" stroke-width="2"/>
+  <path d="M181 108C149 117 112 145 76 112q30-13 50-16 32-3 55 12Z" fill="url(#ribbon)" stroke="#ffc89c"/>
+  <path d="M175 106q-46-7-87 6 23 10 87-6" fill="#903b5d"/>
+  <path d="M196 110q68 47 107-3-39 5-50-4-29-14-57 7Z" fill="url(#night)" stroke="#85bab9"/>
+  <path d="M210 110q57 3 79 4-23 15-79-4" fill="#122e4b"/>
+  <rect x="171" y="94" width="32" height="26" rx="10" fill="url(#ribbon)" stroke="#ffe3ac" transform="rotate(-12 187 107)"/>
+  <path d="M188 119c18 9 23 40 22 53" stroke="#fee1a4" stroke-width="2"/>
+  <g transform="translate(210 165)">
+    <path d="M0-15 13 0 0 15-13 0Z" fill="#264361" stroke="#ffdf9a" stroke-width="2"/>
+    <circle r="5" fill="#86e2c0" stroke="#ffe1a0"/><path d="M0 14v7m-2-1-5 23 14 1-5-24Z" fill="#73d9c0" stroke="#c0f5d2"/><rect x="-4" y="18" width="8" height="5" rx="2" fill="#ffe09e"/>
+  </g>
+  <use href="#petal" x="143" y="187"/><use href="#petal" x="123" y="142"/><use href="#petal" x="175" y="199"/>
+  <use href="#petal" x="306" y="208"/><use href="#petal" x="69" y="198"/>
+</svg>
