@@ -1,6 +1,7 @@
 "use client";
 import StoryCard from "@/components/StoryCard";
 import { useBirthDate } from "@/components/useBirthDate";
+import { DateEcho } from "@/components/DateEcho";
 import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "../related";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -170,6 +171,7 @@ export default function KoreaMatch() {
         <label>Birth date (year, month, day)
           <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" value={date}
             onChange={e => { begin(); const n = e.target.value.replace(/[^0-9]/g, "").slice(0, 8); setDate([n.slice(0, 4), n.slice(4, 6), n.slice(6)].filter(Boolean).join("-")); setMessage(""); }} /></label>
+        <DateEcho value={date} lunar={lunar}/>
         <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setMessage(""); }}>
           <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
         </select></label>

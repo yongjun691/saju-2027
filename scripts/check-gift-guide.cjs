@@ -69,12 +69,12 @@ assert.doesNotMatch(render(GiftSearch,{picks,market:kr}),/amazon_|<a |paid link/
 for (const [country,vars] of [["US",{}],["GB",{AMAZON_TAG_GB:"unit-test-21"}],["CA",{AMAZON_TAG_CA:"unit-test-20"}]]) {
   const market=marketFor(country,vars);
   const html=render(GiftSearch,{picks,market});
-  assert.match(html,/As an Amazon Associate, I earn from qualifying purchases\./);
+  assert.match(html,/As an Amazon Associate I earn from qualifying purchases\./);
   assert.ok(html.includes('href="/en/affiliate-disclosure"'));
   const links=[...html.matchAll(/<a [^>]*data-store=[^>]+>/g)];
   assert.equal(links.length,3);
   for (const [i,[link]] of links.entries()) {
-    assert.match(link,/target="_blank" rel="nofollow sponsored noopener noreferrer"/);
+    assert.match(link,/target="_blank" rel="nofollow sponsored noopener"/);
     assert.ok(link.includes('data-store="amazon_'+country+'"'));
     const url=new URL(link.match(/href="([^"]+)"/)[1].replaceAll("&amp;","&"));
     assert.equal(url.host,market.host);

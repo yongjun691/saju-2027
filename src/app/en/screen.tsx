@@ -1,6 +1,7 @@
 "use client";
 import StoryCard from "@/components/StoryCard";
 import { useBirthDate } from "@/components/useBirthDate";
+import { DateEcho } from "@/components/DateEcho";
 import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "./related";
 import { useRef, useState, useEffect, type FormEvent } from "react";
@@ -10,6 +11,7 @@ import Link from "next/link";
 import { ArrowRight, Copy, Download, RotateCcw } from "lucide-react";
 import { calculateIlju, calculateCompatibility, type SajuResult } from "@/lib/saju";
 import { quizEvent } from "@/lib/quiz-events";
+import { forgetResult, keepResult, returningResult } from "@/lib/result-return";
 import { menu, questions, reading, type Quiz } from "./quizzes";
 import { guardian } from "./guardian";
 import { Picks } from "./shop";
@@ -43,8 +45,22 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
     }
   },[answers.length,step]);
 
+  // Restoring is not a new completion, so it sends no quiz events.
+  useEffect(()=>{
+    const frame=requestAnimationFrame(()=>{
+      const saved=returningResult(quiz);
+      if(!saved || !guardian(saved.day.ilju) || saved.answers.length!==qs.length) return;
+      setDay(saved.day);
+      setAnswers(saved.answers);
+      setResult(reading(quiz,saved.day,saved.answers));
+      setStep("result");
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[quiz,qs.length]);
+
   function finish(s:SajuResult, choices:number[]){
     setResult(reading(quiz,s,choices));
+    keepResult(quiz,s,choices);
     quizEvent("test_complete",quiz,"en");
     setStep("result");
     quizEvent("result_view",quiz,"en");
@@ -132,6 +148,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
               setDate([n.slice(0,4),n.slice(4,6),n.slice(6)].filter(Boolean).join("-"));
               setMessage("");
             }} /></label>
+        <DateEcho value={date} lunar={lunar}/>
         <label>Calendar<select value={lunar?"lunar":"solar"} onChange={e=>{setLunar(e.target.value==="lunar");setMessage("");}}>
           <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
         </select></label>
@@ -172,7 +189,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
       <Picks day={day} items={[result.item]} quiz={quiz}/>
       <RelatedQuizzes current={quiz} signal={{ element: day.element, profile: result.profile, annual: quiz==="saju-2027" ? result.scores.map(Number) : undefined }} />
       <ReturnLinks en/>
-      <button className="kplain" onClick={()=>{started.current=false;setStep("birth");setResult(null);setMessage("");setShareFallback("");birth.reset();setAnswers([]);setDay(null);window.scrollTo(0,0);}}><RotateCcw size={15}/>Try again</button>
+      <button className="kplain" onClick={()=>{forgetResult();started.current=false;setStep("birth");setResult(null);setMessage("");setShareFallback("");birth.reset();setAnswers([]);setDay(null);window.scrollTo(0,0);}}><RotateCcw size={15}/>Try again</button>
       <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17}/></Link>
     </>}
   </main>;

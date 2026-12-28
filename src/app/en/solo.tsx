@@ -1,6 +1,7 @@
 "use client";
 import StoryCard from "@/components/StoryCard";
 import { useBirthDate } from "@/components/useBirthDate";
+import { DateEcho } from "@/components/DateEcho";
 import ReturnLinks from "@/components/ReturnLinks";
 import { RelatedQuizzes } from "./related";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -9,6 +10,7 @@ import Link from "next/link";
 import { ArrowRight, RotateCcw } from "lucide-react";
 import { calculateIlju, type SajuResult } from "@/lib/saju";
 import { quizEvent } from "@/lib/quiz-events";
+import { forgetResult, keepResult, returningResult } from "@/lib/result-return";
 import { Picks } from "./shop";
 import { SOLO, ELEMENT_EN, type SoloId } from "./solo-data";
 
@@ -18,6 +20,14 @@ import { SOLO, ELEMENT_EN, type SoloId } from "./solo-data";
 type Phase = "birth" | "questions" | "result";
 const STEM_RR: Record<string, string> = { 갑: "Gap", 을: "Eul", 병: "Byeong", 정: "Jeong", 무: "Mu", 기: "Gi", 경: "Gyeong", 신: "Sin", 임: "Im", 계: "Gye" };
 const BRANCH_RR: Record<string, string> = { 자: "ja", 축: "chuk", 인: "in", 묘: "myo", 진: "jin", 사: "sa", 오: "o", 미: "mi", 신: "sin", 유: "yu", 술: "sul", 해: "hae" };
+
+// 6 answers (1 point each) + 0.5 from the day master, which only breaks ties.
+function typeFor(quiz: SoloId, day: SajuResult, answers: number[]) {
+  const scores = [0, 0, 0, 0];
+  answers.forEach(t => { scores[t] += 1; });
+  scores[SOLO[quiz].tieBreak[day.element]] += 0.5;
+  return scores.indexOf(Math.max(...scores));
+}
 
 export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
   const x = SOLO[quiz];
@@ -35,6 +45,16 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
   useEffect(() => {
     if (step !== "birth") { heading.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }, [answers.length, step]);
+
+  // Restoring is not a new completion, so it sends no quiz events.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      const saved = returningResult(quiz);
+      if (!saved || saved.answers.length !== SOLO[quiz].questions.length || saved.answers.some(n => n < 0 || n > 3)) return;
+      setDay(saved.day); setAnswers(saved.answers); setType(typeFor(quiz, saved.day, saved.answers)); setStep("result");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [quiz]);
 
   function begin() {
     if (started.current) return;
@@ -59,11 +79,8 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
     const next = [...answers, value];
     setAnswers(next);
     if (next.length < x.questions.length) return;
-    // 6 answers (1 point each) + 0.5 from the day master, which only breaks ties.
-    const scores = [0, 0, 0, 0];
-    next.forEach(t => { scores[t] += 1; });
-    scores[x.tieBreak[day.element]] += 0.5;
-    setType(scores.indexOf(Math.max(...scores)));
+    setType(typeFor(quiz, day, next));
+    keepResult(quiz, day, next);
     quizEvent("test_complete", quiz, "en");
     setStep("result");
     quizEvent("result_view", quiz, "en");
@@ -92,6 +109,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
     }
   }
   function reset() {
+    forgetResult();
     started.current = false;
     setStep("birth"); birth.reset(); setAnswers([]); setDay(null); setMessage("");
     window.scrollTo(0, 0);
@@ -114,6 +132,7 @@ export default function SoloQuiz({ quiz }: { quiz: SoloId }) {
         <label>Birth date (year, month, day)
           <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" value={date}
             onChange={e => { begin(); const n = e.target.value.replace(/[^0-9]/g, "").slice(0, 8); setDate([n.slice(0, 4), n.slice(4, 6), n.slice(6)].filter(Boolean).join("-")); setMessage(""); }} /></label>
+        <DateEcho value={date} lunar={lunar}/>
         <label>Calendar<select value={lunar ? "lunar" : "solar"} onChange={e => { setLunar(e.target.value === "lunar"); setMessage(""); }}>
           <option value="solar">Gregorian (standard)</option><option value="lunar">Korean lunar</option>
         </select></label>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { quizMeta } from "@/lib/siteInfo";
 import QuizScreen from "../screen";
 import { extras } from "../extras";
 import { seasonal } from "../seasonal";
@@ -13,7 +14,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ quiz: string }> }): Promise<Metadata> {
   const { quiz } = await params;
   const x = ids.has(quiz) ? menu[quiz] : null;
-  return x ? { title: x.title + " | K-Saju.zip", description: x.sub } : {};
+  return x ? quizMeta(quiz, x.title, x.sub) : {};
 }
 export default async function Page({ params }: { params: Promise<{ quiz: string }> }) {
   const { quiz } = await params;

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { shareImage } from "@/lib/siteInfo";
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from "lucide-react";
 
 const title = "Affiliate Disclosure | K-Saju.zip";
@@ -7,7 +8,7 @@ const description = "How K-Saju.zip earns commissions on Amazon links, selects g
 const canonical = "https://www.saju2027.com/en/affiliate-disclosure";
 export const metadata: Metadata = {
   title, description, alternates: { canonical },
-  openGraph: { title, description, url: canonical, siteName: "K-Saju.zip", type: "website", locale: "en_US" },
+  openGraph: { title, description, url: canonical, siteName: "K-Saju.zip", type: "website", locale: "en_US", images: [shareImage] },
 };
 
 export default function AffiliateDisclosure() {

@@ -146,3 +146,4 @@
 .ks .kpicks>div b {font-size:15px;overflow-wrap:anywhere}
 .ks .kpicks>div a {flex:0 1 auto;font-weight:600;background:#362d3b;border:1px solid #80654c;border-radius:12px;padding:10px 13px;min-height:44px;text-decoration:none}
 .ks .kpicks>div a:hover {border-color:#ffda95}
+.ks .khint:empty{display:none}

@@ -5,6 +5,7 @@ import { ArrowUpRight, Gift } from "lucide-react";
 import { productSearch, type Market } from "@/lib/amazon";
 
 import type { SajuResult } from "@/lib/saju";
+import { paidLink } from "@/utils/affiliateLink";
 import { giftSignals } from "@/lib/gift-signals";
 import { AmazonRecommendationSection } from "@/components/AmazonRecommendationSection";
 
@@ -42,13 +43,13 @@ export function GiftSearch({picks,market}:{picks:readonly string[];market:Market
     <small><Gift size={15}/> Three ideas for them</small>
     {market && <p>Paid links · I may earn a commission if you shop through these links.</p>}
     {picks.map((item,i)=><div key={item}><b>{item}</b>
-      {market && <a href={productSearch(market,item)} target="_blank" rel="nofollow sponsored noopener noreferrer"
+      {market && <a href={productSearch(market,item)} {...paidLink}
         aria-label={"Search Amazon for "+item+" (paid link)"}
         data-item-id={["finder-first","finder-second","finder-third"][i]}
         data-store={"amazon_"+market.country} data-slot={"gift_"+(i+1)}>
         Search {market.host.slice(4)} (paid link) <ArrowUpRight aria-hidden size={16}/></a>}
       </div>)}
-    {market && <p>As an Amazon Associate, I earn from qualifying purchases.{" "}
+    {market && <p>As an Amazon Associate I earn from qualifying purchases.{" "}
       <Link className="underline underline-offset-4" href="/en/affiliate-disclosure">Affiliate disclosure</Link></p>}
   </aside>;
 }

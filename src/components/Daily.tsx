@@ -19,7 +19,9 @@ export default function Daily({en=false}:{en?:boolean}){
  const [now,tick]=useState(0),[profile,set]=useState<string[]>([]),[offset,choose]=useState(0),[msg,note]=useState(""),[remember,save]=useState(false);
  const birth=useBirthDate(en?"daily-en":"daily-ko");
  const card=useRef<HTMLDivElement>(null);
+ const started=useRef(false);
  const event=(k:Parameters<typeof quizEvent>[0])=>quizEvent(k,"daily",en?"en":"ko");
+ function begin(){if(started.current)return;started.current=true;event("test_start")}
  useEffect(()=>{
   function refresh(){if(!document.hidden)tick(today())}
   const timer=setInterval(refresh,30000);
@@ -34,7 +36,7 @@ export default function Daily({en=false}:{en?:boolean}){
   });
   return ()=>{cancelAnimationFrame(initial);clearInterval(timer);document.removeEventListener("visibilitychange",refresh)};
  },[en]);
- function reset(){note("");try{localStorage.removeItem(key);localStorage.removeItem(old)}catch{note(t("저장소 삭제를 확인해 주세요.","Check your browser storage."))}set([]);save(false);choose(0)}
+ function reset(){note("");try{localStorage.removeItem(key);localStorage.removeItem(old)}catch{note(t("저장소 삭제를 확인해 주세요.","Check your browser storage."))}set([]);save(false);choose(0);started.current=false}
  const n=now+offset;
  const show=(d:number)=>new Date(d*86400000).toLocaleDateString(en?"en-US":"ko-KR",{timeZone:"UTC",month:"short",day:"numeric",weekday:"short"});
  const a=profile.length?inspect(profile,n,en):null,r=a&&reading(a,en);
@@ -69,11 +71,11 @@ export default function Daily({en=false}:{en?:boolean}){
   if(!now||date<"1900-01-01"||date>iso(now)){note(t("생년월일을 확인해 주세요.","Check your date."));return}
   const p=pillars(date,String(data.get("time")||""));birth.commit(date);set(p);note("");
   if(remember)try{localStorage.setItem(key,JSON.stringify(p));localStorage.removeItem(old)}catch{note(t("이 기기에 저장할 수 없어요.","Storage unavailable."))}
-  event("test_complete");event("result_view");
+  begin();event("test_complete");event("result_view");
  }}>
  <h2>{t("오늘은 어디에 힘을 쓸까요?","Where will you focus today?")}</h2>
  <p>{t("내 사주와 오늘의 일진을 나란히 읽어봐요. 연애와 돈, 일에 대한 조언부터 이번 달 눈여겨볼 세 날까지.","Read your birth pillars alongside today’s signs. Explore love, money, work and three dates to notice this month.")}</p>
- <label>{t("양력 생년월일","Birth date (Gregorian)")}{en ? <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" name="day" value={birth.date} onChange={e=>birth.setDate(e.target.value)} onFocus={()=>event("test_start")}/> : <input required type="date" min="1900-01-01" max={now?iso(now):undefined} name="day" value={birth.date} onChange={e=>birth.setDate(e.target.value)} onFocus={()=>event("test_start")}/>}</label>
+ <label>{t("양력 생년월일","Birth date (Gregorian)")}{en ? <input required type="text" inputMode="numeric" autoComplete="bday" maxLength={10} placeholder="YYYYMMDD · e.g. 19950715" name="day" value={birth.date} onChange={e=>birth.setDate(e.target.value)} onFocus={begin}/> : <input required type="date" min="1900-01-01" max={now?iso(now):undefined} name="day" value={birth.date} onChange={e=>birth.setDate(e.target.value)} onFocus={begin}/>}</label>
  <label>{t("출생 시각 · 모르면 비워두세요","Birth time · optional")}<input type="time" name="time"/></label>
  {birth.controls}
  <label><input type="checkbox" checked={remember} onChange={e=>save(e.target.checked)}/> {t("계산된 사주를 저장하고 다음에는 바로 보기","Save my calculated pillars and skip this form next time")}</label>

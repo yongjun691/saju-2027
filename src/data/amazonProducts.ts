@@ -1,3 +1,5 @@
+import { published } from "./amazonListings";
+
 export const elements = ["Wood", "Fire", "Earth", "Metal", "Water"] as const;
 export const signs = [
   "Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake",
@@ -19,7 +21,7 @@ const REVIEWS = "See Reviews on Amazon";
 export const URL_SLOT = "REPLACE_WITH_SITESTRIPE_URL";
 export const IMAGE_SLOT = "REPLACE_WITH_LICENSED_IMAGE_URL";
 
-type Listing = {
+export type Listing = {
   readonly siteStripeUrl: string;
   readonly imageUrl: string;
   readonly status: "draft" | "verified";
@@ -45,7 +47,7 @@ function item(
 ): Product {
   return {
     id, title, reason, keyword, cta,
-    listings: { US: draft, CA: draft, GB: draft, ...listings },
+    listings: { US: draft, CA: draft, GB: draft, ...listings, ...published[id] },
   };
 }
 

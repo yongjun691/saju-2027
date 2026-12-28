@@ -15,8 +15,9 @@ function load(path, imports = {}, globals = {}) {
     out, key => imports[key] ?? require(key), ...Object.values(globals));
   return out;
 }
-const data = load("src/data/amazonProducts.ts");
+const data = load("src/data/amazonProducts.ts", { "./amazonListings": load("src/data/amazonListings.ts") });
 const imports = { "@/data/amazonProducts": data };
+imports["@/utils/affiliateLink"] = load("src/utils/affiliateLink.ts");
 const { giftSignals, visibleCounts } = load("src/lib/gift-signals.ts", imports);
 const { marketFor, productSearch } = load("src/lib/amazon.ts");
 const { verifiedPick } = load("src/lib/verified-pick.ts", imports);
@@ -59,7 +60,7 @@ function render(props, View=Section) {
       continue;
     }
     assert.match(link,/target="_blank"/);
-    assert.match(link,/rel="nofollow sponsored noopener noreferrer"/);
+    assert.match(link,/rel="nofollow sponsored noopener"/);
     assert.match(link,/data-item-id=/);
   }
   return html;
@@ -80,7 +81,7 @@ assert.equal(data.toZodiac("Goat"),"Sheep");
 const fallback=render({...multiple,market,searchItems});
 assert.equal((fallback.match(/aria-pressed=/g)||[]).length,3);
 assert.match(fallback,/data-element="Metal" data-zodiac="Rat"/);
-assert.match(fallback,/As an Amazon Associate, I earn from qualifying purchases\./);
+assert.match(fallback,/As an Amazon Associate I earn from qualifying purchases\./);
 assert.match(fallback,/Your birth hour could change that/);
 assert.match(fallback,/data-item-id="search-primary"/);
 assert.doesNotMatch(fallback,/Check Current Price on Amazon|See Reviews on Amazon/);

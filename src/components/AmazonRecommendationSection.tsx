@@ -13,6 +13,7 @@ import {
 import { candidates, elements, toZodiac, type ElementName, type Product, type Zodiac } from "@/data/amazonProducts";
 import { productSearch, type Market } from "@/lib/amazon";
 import { verifiedPick } from "@/lib/verified-pick";
+import { paidLink } from "@/utils/affiliateLink";
 import styles from "./AmazonRecommendationSection.module.css";
 
 const motifs: Record<string, LucideIcon> = {
@@ -44,7 +45,6 @@ type Props = {
   searchItems?: readonly string[];
 };
 
-const external = { target: "_blank", rel: "nofollow sponsored noopener noreferrer" } as const;
 const searchIds = ["search-primary", "search-secondary", "search-tertiary"];
 
 export function AmazonRecommendationSection({
@@ -141,7 +141,7 @@ export function GiftCards({
             <h3>{product.title}</h3>
             <p>{product.reason}</p>
           </div>
-          {listing && <a className={styles.cta} href={listing.href} {...external} {...tracking}
+          {listing && <a className={styles.cta} href={listing.href} {...paidLink} {...tracking}
             aria-label={product.cta + " for " + product.title + " (paid link)"}
             data-slot={placement + "_" + (index + 1)} data-item-id={product.id}>
             <span>{product.cta} <span className="text-xs font-normal">(paid link)</span></span>
@@ -154,7 +154,7 @@ export function GiftCards({
     {market && searches.length > 0 && <div className={styles.searches}>
       <div className={styles.notice}>Search {market.host.slice(4)} for more ideas · Paid links</div>
       <div className="flex flex-wrap gap-2">
-        {searches.map((item, i) => <a key={item} href={productSearch(market, item)} {...external} {...tracking}
+        {searches.map((item, i) => <a key={item} href={productSearch(market, item)} {...paidLink} {...tracking}
           aria-label={"Search Amazon for " + item + " (paid link)"}
           data-slot={i === 0 ? "result" : "extra"} data-item-id={searchIds[i]}>
           {item}<ArrowUpRight aria-hidden size={16}/>
@@ -166,7 +166,7 @@ export function GiftCards({
         <span><Truck size={15} aria-hidden/>Check Prime eligibility</span>
         <span><Star size={14} aria-hidden/>See ratings on Amazon</span>
       </div>
-      <p>As an Amazon Associate, I earn from qualifying purchases.{" "}
+      <p>As an Amazon Associate I earn from qualifying purchases.{" "}
         <Link href="/en/affiliate-disclosure" className="underline underline-offset-4">Affiliate disclosure</Link></p>
     </div>}
   </>;
