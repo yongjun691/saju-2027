@@ -32,6 +32,9 @@ assert.equal(errors("US", ready), "");
 assert.match(errors("US", { ...ready, sitestripe_url: "https://amzn.to/x" }), /short-link/);
 assert.match(errors("US", { ...ready, sitestripe_url: link.replace("saju2027", "other") }), /wrong-tag/);
 assert.match(errors("US", { ...ready, criteria_checked: "" }), /criteria_checked/);
+// The owner may approve a pick without the full checklist, and the sheet says so.
+assert.equal(errors("US", { ...ready, criteria_checked: "owner-approved" }), "");
+assert.match(errors("US", { ...ready, criteria_checked: "no" }), /criteria_checked/);
 assert.match(errors("US", { ...ready, checked_on: "yesterday" }), /checked_on/);
 assert.match(errors("US", { ...ready, image_path: "https://m.media-amazon.com/x.jpg" }), /image_path/);
 assert.match(errors("US", { status: "done" }), /status/);

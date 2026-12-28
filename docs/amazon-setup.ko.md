@@ -81,7 +81,7 @@ Amazon 링크는 `target="_blank"`와 `rel="nofollow sponsored noopener"`를 씁
 3. 페이지 위 SiteStripe에서 **Full Link**를 복사합니다. `amzn.to` 단축 링크는 검사에서 거부됩니다.
 4. CSV 해당 행에 입력합니다.
    - `sitestripe_url`: 복사한 전체 링크
-   - `criteria_checked`: `yes`
+   - `criteria_checked`: `yes` (2번 조건을 직접 확인함) 또는 `owner-approved` (확인 없이 운영자가 사용을 승인함)
    - `checked_on`: `2026-12-30` 형식
    - `status`: `verified`
 5. Excel에서는 **CSV UTF-8(쉼표로 분리)**로 저장합니다.
@@ -98,3 +98,7 @@ node scripts/amazon-catalog.cjs publish
 `check`는 스토어, 상품 주소, Tracking ID, 확인 항목을 검사합니다. `publish`는 `verified` 행만 `src/data/amazonListings.ts`에 기록합니다. 이후 빌드와 배포를 하면 화면에 나옵니다.
 
 **별점과 리뷰 수는 파일에 적지 마세요.** 정책 6(t)는 API 없이 별점과 리뷰를 표시하거나 사용하는 것을 제한합니다. 그래서 숫자 대신 직접 확인했다는 표시와 날짜만 기록합니다. 상품 이미지는 사용 허가가 있는 파일만 `/images/` 아래에 두고, 없으면 `image_path`를 비워 기본 그림을 씁니다.
+
+## 2026-12-28 직접 링크 9개
+
+운영자 결정에 따라 우선순위 1~10위 중 6번 화병을 뺀 9개는 SiteStripe 대신 `https://www.amazon.com/dp/ASIN?tag=saju2027-20` 형식을 씁니다. ASIN은 검색 결과에서 가져왔고 상품 페이지의 가격, 재고, 별점, 옵션은 확인하지 않았습니다. 그래서 `yes`가 아니라 `owner-approved`로 기록했습니다. 배포 전에 관리표 `notes`의 확인 항목을 보고, 맞지 않는 상품은 `status`를 `draft`로 되돌린 뒤 `publish`를 다시 실행하세요.

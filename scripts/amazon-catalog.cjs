@@ -103,7 +103,7 @@ function review(rows, env) {
     if (market?.country !== row.country) { fail("set AMAZON_TAG_" + row.country + " to this store's own tracking ID first"); continue; }
     const link = checkProductLink(row.sitestripe_url, market);
     if (!link.ok) fail("sitestripe_url " + link.reason);
-    if (row.criteria_checked.toLowerCase() !== "yes") fail("criteria_checked must be yes");
+    if (!["yes", "owner-approved"].includes(row.criteria_checked.toLowerCase())) fail("criteria_checked must be yes or owner-approved");
     if (!/^20\d\d-\d\d-\d\d$/.test(row.checked_on)) fail("checked_on must be YYYY-MM-DD");
     if (row.image_path && !/^\/images\/(?:[\w-]+\/)*[\w-]+\.(?:webp|avif|png|jpe?g)$/i.test(row.image_path)) {
       fail("image_path must be a licensed file under /images/");

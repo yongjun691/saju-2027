@@ -78,7 +78,8 @@ for (const missingElement of [null,...data.elements]) {
 }
 assert.equal(runs,78);
 assert.equal(data.toZodiac("Goat"),"Sheep");
-const fallback=render({...multiple,market,searchItems});
+// Without a published listing, the general searches stay.
+const fallback=render({...multiple,market,searchItems},component(()=>null));
 assert.equal((fallback.match(/aria-pressed=/g)||[]).length,3);
 assert.match(fallback,/data-element="Metal" data-zodiac="Rat"/);
 assert.match(fallback,/As an Amazon Associate I earn from qualifying purchases\./);
@@ -89,6 +90,15 @@ assert.ok(!render({ ...multiple,market:marketFor("KR",{}),searchItems }).include
 for (const country of ["CA","GB"]) {
   const local=marketFor(country,{["AMAZON_TAG_"+country]:"unit-test-21"});
   assert.ok(render({...multiple,market:local,searchItems}).includes(local.host));
+}
+// Every published listing passes the link check, renders its own link and disappears without a store.
+const all=[...Object.values(data.byElement).flat(),...Object.values(data.byZodiac),...data.shared];
+for (const item of all.filter(p=>p.listings.US.status==="verified")) {
+  const href=verifiedPick(item,market)?.href;
+  assert.ok(href,item.id);
+  assert.equal(verifiedPick(item,null),null);
+  const element=data.elements.find(e=>data.byElement[e].includes(item));
+  if (element && data.candidates(element,null).includes(item)) assert.ok(render({missingElement:element,market,searchItems}).includes('href="'+href+'"'),item.id);
 }
 const product=data.byElement.Wood[0];
 for (const siteStripeUrl of [data.URL_SLOT,"javascript:void(0)","https://example.invalid",productSearch(market,"Pen")]) {
