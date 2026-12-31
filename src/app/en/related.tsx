@@ -28,15 +28,17 @@ export function RelatedQuizzes({ current,signal,children }: { current:string;sig
     section.current.querySelectorAll("a[data-recommendation]").forEach(link=>observer.observe(link));
     return () => observer.disconnect();
   },[current,destinations]);
-  return <><section ref={section} className="krelated" aria-label="Explore your results">
-    <NextPick href={"/en/"+first} title={menu[first].title} why={why} en/>
+  return <><section ref={section} aria-label="Explore your results">
+    <div className="krelated"><NextPick href={"/en/"+first} title={menu[first].title} why={why} en/></div>
     {children}
+    <div className="krelated">
     <h2>More quizzes to try</h2>
     {more.map(id => <Link key={id} className="kfeature" href={"/en/" + id} data-recommendation="secondary">
       <Image src={"/images/animals/" + menu[id].animal + ".webp"} width={52} height={52} alt=""/>
       <span>{menu[id].title}</span>
       <ArrowUpRight size={18} aria-hidden />
     </Link>)}
+    </div>
   </section>
     <FortuneBanner key={current} quiz={current} />
   </>;
