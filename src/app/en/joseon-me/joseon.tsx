@@ -238,8 +238,9 @@ export default function JoseonQuiz() {
         <section><h3>Your type</h3><p>{group.group}</p></section>
         <section><h3>Your top 3 matches</h3><p>{ranked.slice(0, 3).map((r, i) => (i + 1) + ". " + r.f.emoji + " " + r.f.name).join("   ")}</p></section>
       </div>
-      <Picks day={day} items={[...group.items]} quiz={QUIZ} />
-      <RelatedQuizzes current={QUIZ} signal={{ element: day.element }} />
+      <RelatedQuizzes current={QUIZ} signal={{ element: day.element }}>
+        <Picks day={day} items={[...group.items]} quiz={QUIZ} />
+      </RelatedQuizzes>
       <ReturnLinks en/>
       <p className="khint">Just for fun. Each figure’s trait profile is our playful interpretation, not a historical judgment, and has nothing to do with their actual birth chart. The “real” facts are widely documented ones.</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>

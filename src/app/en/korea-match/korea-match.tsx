@@ -210,8 +210,9 @@ export default function KoreaMatch() {
         <section><h3>Your day pillar · {STEM_RR[day.cheongan]}-{BRANCH_RR[day.jiji]} ({dm[0]})</h3><p>{dm[1]} {c.name} is linked to {c.element} in this quiz{c.elements.includes(day.element) ? ", so your day master added a bonus to this city." : "; your answers carried this result."}</p></section>
         <section><h3>Your 2027 Korea bucket list</h3><ol className="klist">{c.bucket.map(item => <li key={item}>{item}</li>)}</ol></section>
       </div>
-      <Picks day={day} items={[...c.items]} quiz={QUIZ} />
-      <RelatedQuizzes current={QUIZ} signal={{ element: day.element }} />
+      <RelatedQuizzes current={QUIZ} signal={{ element: day.element }}>
+        <Picks day={day} items={[...c.items]} quiz={QUIZ} />
+      </RelatedQuizzes>
       <ReturnLinks en/>
       <p className="khint">For fun and inspiration. The city–element links are a playful reading, not traditional saju.</p>
       <button className="kplain" onClick={reset}><RotateCcw size={15} />Try again</button>

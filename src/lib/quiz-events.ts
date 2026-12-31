@@ -6,7 +6,7 @@ export function trackAffiliateClick(quiz:string, store:string, slot:string, fiel
   quizEvent("affiliate_click",quiz,"en",store,undefined,slot,fields);
 }
 
-type EventName="story_open"|"story_save"|"story_share"|"story_link"|"daily_checkin"|"daily_calendar"|"tomorrow_preview"|"test_start"|"test_complete"|"result_view"|"share_click"|"card_save"|"affiliate_view"|"affiliate_click"|"invite_open"|"invite_copy"|"daily_return"|"period_select"|"quiz_visit"|"home_select"|"next_quiz"|"banner_view";
+type EventName="story_open"|"story_save"|"story_share"|"story_link"|"daily_checkin"|"daily_calendar"|"tomorrow_preview"|"test_start"|"test_complete"|"result_view"|"share_click"|"card_save"|"affiliate_view"|"affiliate_click"|"invite_open"|"invite_copy"|"daily_return"|"period_select"|"quiz_visit"|"home_select"|"next_quiz"|"banner_view"|"recommendation_view"|"ad_slot_view";
 export function quizEvent(event:EventName,quiz:string,locale:"ko"|"en",store?:string,destination?:string,placement?:string,fields?:AffiliateFields){
  if(!process.env.NEXT_PUBLIC_GA_ID)return;
  const send=()=>sendGAEvent("event",event,{quiz_id:quiz,quiz_language:locale,...fields,...(placement?{placement}:{}),...(store?{store}:{}),...(destination?{next_quiz_id:destination}:{})});
