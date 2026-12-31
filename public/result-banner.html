@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="origin">
+<title>Advertisement</title>
+<style>body{margin:0;overflow:hidden}iframe{display:block;border:0}</style></head>
+<body>
+<script>
+  // Only run inside the site's isolated result frame, never on direct visits.
+  if (parent !== window && self.origin === "null" && document.referrer &&
+      new URL(document.referrer).origin === location.origin) {
+    const site = location.origin;
+    function empty() { parent.postMessage("saju-banner-empty", site); }
+    window.setTimeout(function () {
+      const frame = document.querySelector("iframe");
+      if (!frame) return empty();
+      try {
+        const doc = frame.contentDocument;
+        if (doc && doc.URL === "about:blank" && !doc.body?.innerText.trim() &&
+            !doc.querySelector("img,video,canvas,svg,iframe,a,object")) empty();
+      } catch { /* Cross-origin ad contents are private. */ }
+    }, 12000);
+    window.atOptions = {
+      key: "21c8a0429c27202992e8ad2460e7c02d", format: "iframe",
+      height: 250, width: 300, params: {}
+    };
+    // The vendor expects a parser-inserted script, not an asynchronous loader.
+    document.write('<script data-cfasync="false" src="https://bauval.org/22/21c8a0429c27202992e8ad2460e7c02d"><\/script>');
+  }
+</script>
+</body></html>
