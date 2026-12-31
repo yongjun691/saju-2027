@@ -1,4 +1,5 @@
 "use client";
+import FortuneBanner from "./FortuneBanner";
 import StoryCard from "@/components/StoryCard";
 import { useBirthDate } from "@/components/useBirthDate";
 import { DateEcho } from "@/components/DateEcho";
@@ -188,6 +189,7 @@ export default function QuizScreen({quiz}:{quiz:Quiz}) {
       <div className="kbox">{result.lines.map(([title,body])=><section key={title}><h3>{title}</h3><p>{body}</p></section>)}</div>
       <Picks day={day} items={[result.item]} quiz={quiz}/>
       <RelatedQuizzes current={quiz} signal={{ element: day.element, profile: result.profile, annual: quiz==="saju-2027" ? result.scores.map(Number) : undefined }} />
+      {quiz === "saju-2027" && <FortuneBanner />}
       <ReturnLinks en/>
       <button className="kplain" onClick={()=>{forgetResult();started.current=false;setStep("birth");setResult(null);setMessage("");setShareFallback("");birth.reset();setAnswers([]);setDay(null);window.scrollTo(0,0);}}><RotateCcw size={15}/>Try again</button>
       <Link href="/en" className="kcta">Explore all quizzes <ArrowRight size={17}/></Link>
