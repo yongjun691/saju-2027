@@ -117,7 +117,8 @@ console.log("PASS 78 recommendation sets, 96 date inputs, multiple gaps, regiona
 const events=[];
 const {trackAffiliateClick,quizEvent}=load("src/lib/quiz-events.ts", {
   "@next/third-parties/google":{sendGAEvent:(...args)=>events.push(args)},
-},{window:{dataLayer:[]},process:{env:{NEXT_PUBLIC_GA_ID:"offline"}}});
+  "./consent":{readConsent:()=>({decided:true,analytics:true,ads:false}),subscribeConsent(){}},
+},{window:{gtag(){}},process:{env:{NEXT_PUBLIC_GA_ID:"offline"}}});
 let meta = { "data-store":"amazon_US","data-slot":"pick_1","data-item-id":product.id,
   "data-element":"Wood","data-zodiac":"Rat",href:"#fixture" };
 const anchor = {matches:()=>true, isConnected:true, getAttribute:key=>meta[key]};

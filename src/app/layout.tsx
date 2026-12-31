@@ -1,13 +1,12 @@
 import SiteFooter from "@/components/SiteFooter";
 import Visits from "@/components/Visits";
 import type { Metadata } from "next";
-import { Analytics } from "@vercel/analytics/next";
-import { GoogleAnalytics } from "@next/third-parties/google";
+import { ConsentProvider } from "@/components/Consent";
+import { ADSENSE_CLIENT } from "@/lib/siteInfo";
 import Navbar from "@/components/Navbar";
 import "./globals.css";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://saju2027.com";
-const ADSENSE_CLIENT = "ca-pub-1150977996356081";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,23 +30,15 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ko">
-      <head>
-        <script
-          async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-          crossOrigin="anonymous"
-        ></script>
-      </head>
       <body className="bg-slate-950 text-white antialiased">
-        <Visits />
-        <Navbar />
-        {children}
-        <SiteFooter />
-        <Analytics />
+        {/* Analytics and ad scripts load inside the provider, only after consent. */}
+        <ConsentProvider>
+          <Visits />
+          <Navbar />
+          {children}
+          <SiteFooter />
+        </ConsentProvider>
       </body>
-      {process.env.NEXT_PUBLIC_GA_ID && (
-        <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />
-      )}
     </html>
   );
 }

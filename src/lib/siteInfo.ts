@@ -1,4 +1,5 @@
 import {englishOnly} from "@/lib/pilot";
+export const ADSENSE_CLIENT="ca-pub-1150977996356081";
 export const info={
  guide:["사주 읽는 법","Reading saju"],
  about:["서비스 소개","About"],
