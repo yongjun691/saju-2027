@@ -1,4 +1,4 @@
-.ks{--gold:#ffda95;--muted:#bec3d6;--line:#35394d;--paper:#151b31;--accent:#ffb1ae;color:#fff8ed;background:radial-gradient(ellipse at 55% -6%,#37244a 0%,transparent 36rem),#090e20;min-height:100dvh;line-height:1.55;font:16px/1.55 Arial,sans-serif;padding:0 20px 28px;color-scheme:dark}
+.ks{--gold:#ffda95;--muted:#bec3d6;--line:#35394d;--paper:#151b31;--accent:#ffb1ae;color:#fff8ed;background:#0b1521;min-height:100dvh;line-height:1.55;font:16px/1.55 Arial,sans-serif;padding:0 20px 28px;color-scheme:dark}
 .ks *{box-sizing:border-box}
 .ks button,.ks select{cursor:pointer}
 .ks :is(button,a,input,select):focus-visible{outline:3px solid #ffd294;outline-offset:4px}
@@ -147,3 +147,74 @@
 .ks .kpicks>div a {flex:0 1 auto;font-weight:600;background:#362d3b;border:1px solid #80654c;border-radius:12px;padding:10px 13px;min-height:44px;text-decoration:none}
 .ks .kpicks>div a:hover {border-color:#ffda95}
 .ks .khint:empty{display:none}
+
+/* Annual print and shared quiz controls */
+.ks .ksbrand span{font:700 13px/1.1 serif;color:#fff3d3;letter-spacing:-.08em;background:#b74332;padding:5px 4px;border-radius:4px;transform:rotate(-4deg)}
+.ks .knav{padding-block:12px;border-color:#30414b}
+.ks .kquiz{--paper:#122331;--line:#364954;--muted:#c5d2d4;--gold:#ffce9c;--accent:#8fd0bd;padding-top:28px}
+.ks .kquiz .kcta{background:#ffcc94;border-radius:9px;color:#251d1a}
+.ks .kquiz .kbox,.ks .kquiz .kanswer{border-radius:14px}
+.ks .kquiz .kanswer span{background:#273d46}
+.ks .kquiz .kcard{background:#102f36;border:1px solid #5e7c78;border-radius:14px}
+.ks .kquiz .kcard img{width:108px;height:108px;margin:16px auto;box-shadow:0 0 0 1px #e9b27c}
+.ks .kquiz .kactions button{background:#152735;border-color:#3c545e;border-radius:9px}
+.ks .kquiz .kactions button:hover{border-color:var(--gold)}
+.ks .phase-birth .klead{margin:0 0 20px;line-height:1.45;text-wrap:pretty}
+.ks .phase-birth h1{margin:10px 0 12px}
+.ks .phase-birth form.kbox{display:flex;flex-direction:column;gap:10px;min-width:0;padding:22px}
+.ks .phase-birth form>div:not(.kcalendar){margin:0}
+.ks .phase-birth form .khint{margin:0}
+.ks .phase-birth .kformat{float:right;font-weight:400;color:#c5d2d4;font-size:13px}
+.ks .phase-birth form input[type=text]{border-color:#5b6e77;background:#0b1825;font-size:19px;border-radius:8px;letter-spacing:.08em;padding-inline:14px}
+.ks .phase-birth form input::placeholder{color:#98acb7}
+.kcalendar label{display:flex;align-items:center;position:relative}
+.ks .kcalendar select{width:auto;flex:1;appearance:none;background:transparent;font-size:14px;margin:0;padding:6px 24px 6px 0;min-height:40px;border:none;text-align:right;text-align-last:right;color:#def0e9;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#72938a}
+.kcalendar select option{color:white;background:#152735}
+.kcalendar svg{position:absolute;right:0;pointer-events:none}
+.ks .ksaju-2027.phase-birth{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(345px,1fr);max-width:980px;gap:18px 24px}
+.ksaju-2027.phase-birth .kopening{background:linear-gradient(#102833 0%,#102833f5 32%,transparent 65%),url(/morning-ridge.svg) center bottom/100% auto no-repeat,#112932;padding:32px;border-radius:14px;min-height:398px}
+.ks .ksaju-2027.phase-birth h1{font-size:clamp(36px,4.2vw,54px)}
+.ks .ksaju-2027.phase-birth .klead{max-width:360px;color:#f2f1df;text-shadow:0 1px 4px #102432}
+@media(min-width:781px){
+ .ksaju-2027.phase-birth form.kbox{justify-content:center;gap:13px;padding:28px}
+}
+.kafter{grid-column:1/-1}
+.kafter details{padding:12px 0;border-bottom:1px solid #334452}
+.kafter summary{cursor:pointer;font-weight:600}
+.kafter details p{color:var(--muted);max-width:64ch;margin:12px 0}
+.kafter details a,.knotes a{color:var(--gold);display:inline-flex;gap:8px;align-items:center;min-height:42px}
+.knotes{padding:15px 0 8px;border-block:1px solid var(--line);margin:18px 0}
+.ks .knotes h2{font-size:26px}
+.knotes>div{display:flex;gap:8px;margin:14px 0}
+.knotes button{flex:1;min-height:44px;color:#cededd;border-radius:7px;border:1px solid #435761;font-size:15px}
+.knotes button[aria-pressed=true]{background:#b6e1d1;color:#10242e;font-weight:700}
+.knotes p{line-height:1.55;color:var(--muted)}
+.knotes strong{display:block;color:#fff9ea;margin-bottom:4px}
+@media(max-width:780px){
+ .ks .kquiz{padding-top:18px}
+ .ks .ksaju-2027.phase-birth{grid-template-columns:minmax(0,1fr);max-width:530px;padding-top:12px;gap:12px}
+ .ksaju-2027.phase-birth .kopening{background:linear-gradient(90deg,#102833 5%,#102833f7 43%,#1028339c 65%,transparent 89%),url(/morning-ridge.svg) right center/60% auto no-repeat,#112932;min-height:0;padding:16px}
+ .ks .ksaju-2027.phase-birth .kover{font-size:10px;letter-spacing:.085em}
+ .ks .ksaju-2027.phase-birth h1{font-size:clamp(28px,7.6vw,37px);margin:7px 0}
+ .ks .ksaju-2027.phase-birth .klead{font-size:14px;max-width:70%;margin:0;line-height:1.36}
+ .ks .phase-birth form.kbox{padding:14px;gap:6px}
+ .ks .phase-birth form>div label{font-size:13px}
+ .ks .kquiz .kcard{padding:16px}
+}
+@media(max-width:460px){
+ .ksaju-2027.phase-birth .kopening{background-size:auto,auto 100%,auto;background-position:center,right -37px center,center}
+ .ks .knav{padding-block:8px}
+ .ks .ksaju-2027.phase-birth h1{font-size:clamp(25px,7.35vw,32px);text-shadow:0 1px 4px #0a1920}
+ .ks .ksaju-2027.phase-birth .klead{font-size:13px}
+ .ks .ksaju-2027.phase-birth .kover{font-size:9px}
+}
+@media(max-width:360px){.ks .knav>div{gap:6px}.ks .knav{font-size:11px}.ks .ksbrand{font-size:14px}.ks .ksbrand span{font-size:11px}.ks .ksaju-2027.phase-birth .klead{max-width:78%}}
+
+@media(max-height:700px) and (max-width:460px){
+ .ks .ksaju-2027.phase-birth{padding-top:6px;gap:7px}
+ .ksaju-2027.phase-birth .kopening{padding:10px 12px}
+ .ks .ksaju-2027.phase-birth .kover{display:none}
+ .ks .ksaju-2027.phase-birth h1{margin:0 0 4px}
+ .ks .phase-birth form.kbox{gap:3px;padding:10px 12px}
+ .ks .phase-birth form>div label{font-size:12px}
+}

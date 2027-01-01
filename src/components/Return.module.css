@@ -14,8 +14,8 @@
 .panel section{padding:12px 0;border-top:1px solid #393c58}
 .frame .note{font-size:13px;color:#aab3cb}
 .shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:3px;background:linear-gradient(110deg,#262645,#15192f);border:1px solid #3a3e59;padding:16px;border-radius:16px;color:#ffdfa6;font-size:16px;font-weight:700;line-height:1.4}
-.shortcuts a:last-child{color:#ffc3cc;background:linear-gradient(110deg,#392337,#19172e)}
+.shortcuts a{display:flex;align-items:center;justify-content:space-between;gap:3px;background:#132633;border:1px solid #3a3e59;padding:15px;border-radius:10px;color:#ffdfa6;font-size:16px;font-weight:700;line-height:1.4}
+.shortcuts a:last-child{color:#ffc3cc;background:#251f2d}
 .shortcuts a:hover{border-color:currentColor}
 .shortcuts span{display:block;font-weight:400;font-size:13px;color:#ced0e1;margin-top:4px}
 @media(max-width:560px){.shortcuts a{font-size:14px;padding:13px 9px}.shortcuts span{display:none}.shortcuts{gap:7px}.shortcuts svg{width:14px}.frame form,.panel{padding:15px}}

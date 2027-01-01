@@ -6,7 +6,7 @@ import React, { useState, useRef, Suspense } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { toPng } from "html-to-image";
-import { Sparkles, Download, Share2, Heart, RotateCcw, Check } from "lucide-react";
+import { Download, Share2, Heart, RotateCcw, Check } from "lucide-react";
 import { calculateIlju, calculateCompatibility, SajuResult, CompatibilityResult } from "@/lib/saju";
 import { getIljuData } from "@/data/iljuData";
 import { IljuData } from "@/types/ilju";
@@ -93,16 +93,15 @@ function Saju2027Content() {
   };
 
   return (
-    <main className="min-h-screen bg-slate-950 text-slate-100 flex justify-center px-4 py-8">
-      <div className="w-full max-w-md space-y-6">
-        <header className="text-center space-y-2">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs font-semibold">
-            <Sparkles className="w-3.5 h-3.5" />
-            2027 정미년(丁未年) 붉은 양의 해
-          </div>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            내 2027 사주 수호령 찾기
+    <main className="min-h-screen bg-slate-950 text-slate-100 flex justify-center px-4 py-4">
+      <div className="w-full max-w-md space-y-4">
+        <header className="rounded-2xl bg-[#112932] px-4 py-4 text-left"
+          style={{backgroundImage:"linear-gradient(90deg,#112932 30%,#11293299 63%,transparent 88%),url(/morning-ridge.svg)",backgroundSize:"100% 100%,auto 135%",backgroundPosition:"center,right center",backgroundRepeat:"no-repeat"}}>
+          <div className="text-xs font-bold text-amber-200">정미년 · 붉은 양의 해</div>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white">
+            2027 사주 수호령
           </h1>
+          <p className="text-sm mt-1 text-slate-100">내 생일에 깃든 수호령은 누구일까?</p>
           {inviterIlju && step === "input" && (
             <p className="text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl py-2 px-3">
               💌 <strong>{inviterName}</strong>님({inviterIlju} 일주)이 궁합을 요청했어요!
@@ -113,30 +112,19 @@ function Saju2027Content() {
         {step === "input" && (
           <form
             onSubmit={handleAnalyze}
-            className="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5 shadow-xl"
+            className="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3"
           >
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">이름 또는 닉네임</label>
-              <input
-                type="text"
-                placeholder="예: 홍길동 (미입력 시 '당신')"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">양력 / 음력</label>
+            <div>
+              <div className="sr-only">양력 / 음력</div>
               <div className="grid grid-cols-2 gap-2">
                 {(["solar", "lunar"] as const).map((type) => (
                   <button
-                    key={type}
+                    key={type} aria-pressed={calendarType===type}
                     type="button"
                     onClick={() => setCalendarType(type)}
                     className={`py-2.5 rounded-xl text-sm font-semibold border transition cursor-pointer ${
                       calendarType === type
-                        ? "bg-rose-600 border-rose-500 text-white"
+                        ? "bg-[#b6e1d1] border-[#b6e1d1] text-slate-950"
                         : "bg-slate-950 border-slate-800 text-slate-400"
                     }`}
                   >
@@ -147,23 +135,32 @@ function Saju2027Content() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-medium text-slate-300">생년월일</label>
+              <label className="block text-sm font-medium text-slate-300">생년월일
               <BirthDateInput
                 value={birthDate}
                 onChange={(value) => { begin(); setBirthDate(value); }}
                 className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
               />
+              </label>
               {birth.controls}
-              <p className="text-xs text-slate-500">
-                * 태어난 시간을 몰라도 60갑자 일주 수호령은 정확히 나옵니다.
-              </p>
+
             </div>
 
+            <details>
+              <summary className="text-sm text-slate-300 cursor-pointer py-2">결과 카드에 이름 넣기 (선택)</summary>
+              <input
+                type="text"
+                aria-label="이름 또는 닉네임" placeholder="이름 또는 닉네임"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-rose-500"
+              />
+            </details>
             <button
               type="submit"
-              className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 hover:opacity-95 text-white font-bold text-base shadow-lg shadow-rose-900/30 transition cursor-pointer"
+              className="w-full py-3.5 rounded-lg bg-[#ffcc94] hover:opacity-95 text-slate-950 font-bold text-base transition cursor-pointer"
             >
-              {inviterIlju ? `${inviterName}님과 2027 궁합 확인하기` : "내 2027 수호령 소환하기"}
+              {inviterIlju ? `${inviterName}님과 2027 궁합 확인하기` : "수호령과 올해 운세 보기"}
             </button>
 
             <div className="text-center pt-1">
