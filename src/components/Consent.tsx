@@ -18,7 +18,7 @@ const copy = {
     heading: "Cookie Settings", save: "Save preferences", close: "Close", privacy: "Privacy policy", on: "Always on",
     essential: ["Essential", "Remembers your language and choices, and keeps quizzes working."],
     analytics: ["Analytics", "Google Analytics and Vercel measure visits and quiz use."],
-    ads: ["Advertising", "Google AdSense, Adsterra and their partners may use cookies, your IP address and browser details to show and measure ads."],
+    ads: ["Advertising", "Google AdSense, Adsterra, Coupang and their partners may use cookies, your IP address and browser details to show and measure ads."],
   },
   ko: {
     title: "쿠키 사용을 선택해 주세요",
@@ -27,7 +27,7 @@ const copy = {
     heading: "쿠키 설정", save: "선택 저장", close: "닫기", privacy: "개인정보처리방침", on: "항상 사용",
     essential: ["필수", "언어와 선택을 기억하고 테스트가 작동하는 데 필요해요."],
     analytics: ["방문 분석", "Google Analytics와 Vercel로 방문과 테스트 이용을 측정해요."],
-    ads: ["광고", "Google AdSense와 Adsterra 및 협력사가 광고 표시와 측정에 쿠키, IP 주소, 브라우저 정보를 사용할 수 있어요."],
+    ads: ["광고", "Google AdSense, Adsterra, 쿠팡 및 협력사가 광고 표시와 측정에 쿠키, IP 주소, 브라우저 정보를 사용할 수 있어요."],
   },
 } as const;
 
@@ -52,13 +52,26 @@ export function ConsentProvider({ children }: { children: ReactNode }) {
 }
 
 function Trackers({ ready, decided, analytics, ads }: Consent) {
+  // The site's own choice is not a Google-certified CMP. Keep Google ad
+  // signals denied until the current request's region permits this setup.
+  const [eligible, setEligible] = useState(false);
+  useEffect(() => {
+    if (!ready || !ads) return;
+    const controller = new AbortController();
+    fetch("/api/ad-region", { cache: "no-store", signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(result => { if (!controller.signal.aborted) setEligible(result?.googleAds === true); })
+      .catch(() => { if (!controller.signal.aborted) setEligible(false); });
+    return () => controller.abort();
+  }, [ready, ads]);
+  const googleAds = ads && eligible;
   // Runs before the Google tag below is added, so its first read already has the choice.
   useLayoutEffect(() => {
     if (!ready) return;
-    applyConsentMode({ analytics, ads }, GA_ID);
+    applyConsentMode({ analytics, ads: googleAds }, GA_ID);
     if (decided) clearCookies({ analytics, ads });
-  }, [ready, decided, analytics, ads]);
-  useEffect(() => { if (ready) setAdsense(ads, ADSENSE_CLIENT); }, [ready, ads]);
+  }, [ready, decided, analytics, ads, googleAds]);
+  useEffect(() => { if (ready) setAdsense(googleAds, ADSENSE_CLIENT); }, [ready, googleAds]);
   if (!analytics) return null;
   return <>
     {GA_ID && <GoogleAnalytics gaId={GA_ID} />}

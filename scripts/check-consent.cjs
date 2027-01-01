@@ -155,3 +155,16 @@ for (const text of ["Your privacy matters", "We use cookies to improve your expe
   "Accept All", "Reject All", "Settings"]) assert.ok(ui.includes('"' + text + '"'), text);
 assert.match(read("src/components/SiteFooter.tsx"), /Cookie Settings/);
 console.log("PASS consent storage, Consent Mode v2, script gating, held events and banner wording");
+
+// Only a boolean leaves the server. Never cache one visitor's region for others.
+{
+  const policy = load("src/lib/consent.ts", {}, {});
+  const route = load("src/app/api/ad-region/route.ts", { "@/lib/consent": policy }, { Response });
+  for (const country of ["US", "CA", "KR", "GB", "FR", "DE", "NO", "CH", "XX", ""]) {
+    const response = route.GET(new Request("https://example.test/api/ad-region", {
+      headers: country ? { "x-vercel-ip-country": country } : {}
+    }));
+    assert.match(response.headers.get("Cache-Control"), /no-store/);
+    response.json().then(body => assert.deepEqual(body, { googleAds: ["US","CA","KR"].includes(country) }));
+  }
+}
